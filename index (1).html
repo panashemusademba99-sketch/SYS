@@ -1,0 +1,2917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mathematics Clinic — School Management &amp; Student Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      /* Charter Navy & Gold Institutional Palette */
+      --background: #f7f4ec;
+      --surface-container-low: #fffdf8;
+      --surface-container: #ece5d4;
+      --surface-container-high: #e3dac4;
+      --on-surface: #1c1f26;
+      --on-surface-variant: #4f5360;
+      --outline: #b08d57;
+      --outline-variant: #d9cfb8;
+      --primary: #14213d;
+      --primary-hover: #1d2f56;
+      --on-primary: #f7f4ec;
+      --primary-container: #e3e6ee;
+      --on-primary-container: #14213d;
+      --secondary: #2d5a4a;
+      --secondary-container: #e2ede8;
+      --tertiary: #8a6a35;
+      --gold-bright: #d4a243;
+      --gold-soft: #f5ebd4;
+      --error: #9b2c2c;
+      --error-container: #fae8e8;
+      --on-error: #f7f4ec;
+      --positive: #2d5a4a;
+      --warning: #8a6a35;
+      --focus: #14213d;
+
+      /* Data series */
+      --data-1: #14213d;
+      --data-2: #8a6a35;
+      --data-3: #2d5a4a;
+      --data-4: #5b7aa0;
+
+      /* Fonts */
+      --font-headline: 'Libre Caslon Text', Georgia, serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-label: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      /* Type Scale */
+      --display-size: clamp(1.65rem, 1.3rem + 1vw, 2.2rem);
+      --headline-size: clamp(1.2rem, 1.08rem + 0.45vw, 1.45rem);
+      --subhead-size: clamp(1.02rem, 0.96rem + 0.2vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.12vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape & Rules */
+      --rounded: 0.2rem;
+      --rounded-lg: 0.35rem;
+      --brass-rule: 2px solid var(--outline);
+      --gold-band-rule: 3px solid var(--gold-bright);
+      --hairline: 1px solid var(--outline-variant);
+      --leaf-underline: 0 1px 0 var(--outline-variant);
+      --shadow-toast: 0 6px 20px rgba(20, 33, 61, 0.25);
+
+      /* Spacing */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Title Band */
+    .title-band {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-bottom: var(--gold-band-rule);
+      padding: var(--space-lg) var(--space-xl);
+    }
+    .title-band-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .brand-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+      margin-bottom: var(--space-xs);
+    }
+    .title-band h1 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--display-size);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      margin: 0;
+      color: var(--on-primary);
+    }
+    .title-band .lede {
+      margin: var(--space-xs) 0 0;
+      color: rgba(247, 244, 236, 0.82);
+      max-width: 62ch;
+      font-size: 0.92rem;
+    }
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .header-pill {
+      background: rgba(247, 244, 236, 0.1);
+      border: 1px solid var(--outline);
+      color: var(--on-primary);
+      padding: 0.3rem 0.65rem;
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .header-btn {
+      background: var(--gold-bright);
+      color: var(--primary);
+      border: 1px solid var(--outline);
+      padding: 0.35rem 0.8rem;
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+    .header-btn:hover { background: var(--outline); color: var(--on-primary); }
+
+    /* Auth Gateway */
+    .auth-shell {
+      max-width: 980px;
+      margin: var(--space-xl) auto;
+      padding: 0 var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .auth-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: 4px solid var(--gold-bright);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      box-shadow: 0 8px 28px rgba(20, 33, 61, 0.08);
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-lg);
+      background: var(--surface-container);
+      padding: 4px;
+      border-radius: var(--rounded);
+    }
+    .auth-tab {
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      padding: 0.65rem;
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      border-radius: var(--rounded);
+    }
+    .auth-tab.active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .feature-list {
+      list-style: none;
+      padding: 0;
+      margin: var(--space-md) 0 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .feature-list li {
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--gold-bright);
+      border-top: var(--hairline);
+      border-right: var(--hairline);
+      border-bottom: var(--hairline);
+      border-radius: var(--rounded);
+      font-size: 0.9rem;
+    }
+
+    /* Module Navigation */
+    .nav-strip {
+      background: var(--surface-container-low);
+      border-bottom: var(--hairline);
+      padding: 0 var(--space-xl);
+    }
+    .nav-strip-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.85rem 0.65rem;
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: color 120ms ease, background-color 120ms ease;
+    }
+    .nav-btn:hover { color: var(--primary); background: var(--primary-container); }
+    .nav-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--gold-bright);
+      background: var(--gold-soft);
+    }
+
+    /* Main Shell */
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg) var(--space-xl);
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .figure-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .figure-value {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: clamp(1.45rem, 1.15rem + 0.8vw, 1.95rem);
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.15;
+    }
+    .figure-delta {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--tertiary);
+      margin-top: var(--space-xs);
+    }
+    .figure-delta.positive { color: var(--positive); }
+    .figure-delta.error { color: var(--error); }
+
+    /* Section Headings */
+    .section-head {
+      border-top: var(--brass-rule);
+      border-bottom: var(--hairline);
+      padding: var(--space-md) 0 var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .section-head h2 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--headline-size);
+      margin: 0;
+      color: var(--primary);
+    }
+    .section-sub {
+      color: var(--on-surface-variant);
+      font-size: 0.92rem;
+      margin: var(--space-xs) 0 0;
+    }
+
+    /* Panels & Layouts */
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(285px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .panel {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--brass-rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      margin: 0 0 var(--space-md);
+      color: var(--primary);
+    }
+
+    /* Forms */
+    .form-grid { display: grid; gap: var(--space-md); }
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .field { display: flex; flex-direction: column; gap: var(--space-xs); }
+    .field label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+    input, select, textarea {
+      font-family: inherit;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: 0.55rem 0.75rem;
+      min-height: 44px;
+      width: 100%;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 0.55rem 1rem;
+      min-height: 44px;
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-gold { background: var(--gold-bright); color: var(--primary); border-color: var(--outline); }
+    .btn-gold:hover { background: var(--outline); color: var(--on-primary); }
+    .btn-secondary { background: transparent; color: var(--primary); border-color: var(--primary); }
+    .btn-secondary:hover { background: var(--primary-container); }
+    .btn-ok { background: var(--secondary); color: var(--on-primary); }
+    .btn-ok:hover { opacity: 0.92; }
+    .btn-danger { background: transparent; color: var(--error); border-color: var(--error); }
+    .btn-danger:hover { background: var(--error-container); }
+    .btn-sm { min-height: 36px; padding: 0.35rem 0.65rem; font-size: var(--label-size); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+      text-align: left;
+      padding: 0.65rem 0.8rem;
+      border-bottom: var(--brass-rule);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 0.65rem 0.8rem;
+      border-bottom: var(--hairline);
+      vertical-align: middle;
+    }
+    tbody tr:hover { background: var(--gold-soft); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Tags */
+    .tag {
+      display: inline-block;
+      border: 1px solid var(--outline);
+      color: var(--tertiary);
+      background: transparent;
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--rounded);
+      white-space: nowrap;
+    }
+    .tag-navy { background: var(--primary-container); color: var(--primary); border-color: var(--primary); }
+    .tag-ok { background: var(--secondary-container); color: var(--secondary); border-color: var(--secondary); }
+    .tag-alert { background: var(--error-container); color: var(--error); border-color: var(--error); }
+    .tag-gold { background: var(--gold-soft); color: var(--tertiary); border-color: var(--gold-bright); }
+
+    /* Alerts & Banners */
+    .status-banner {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border-left: 4px solid var(--primary);
+      background: var(--surface-container);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .status-banner.alert { border-left-color: var(--error); background: var(--error-container); color: var(--error); }
+    .status-banner.ok { border-left-color: var(--positive); background: var(--secondary-container); color: var(--secondary); }
+    .empty-state {
+      background: var(--surface-container-low);
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      text-align: left;
+    }
+    .empty-state h3 { font-family: var(--font-headline); margin: 0 0 var(--space-xs); color: var(--primary); }
+    .empty-state p { margin: 0 0 var(--space-md); color: var(--on-surface-variant); max-width: 60ch; }
+
+    /* Sub-tabs */
+    .subnav { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-bottom: var(--space-md); }
+    .subtab {
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      padding: 0.45rem 0.85rem;
+      min-height: 40px;
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+    .subtab.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+
+    /* Attendance Grid */
+    .att-btn {
+      min-width: 44px;
+      min-height: 36px;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .att-btn[data-state="P"] { background: var(--secondary-container); color: var(--secondary); border-color: var(--secondary); }
+    .att-btn[data-state="A"] { background: var(--error-container); color: var(--error); border-color: var(--error); }
+    .att-btn[data-state="L"] { background: var(--gold-soft); color: var(--tertiary); border-color: var(--outline); }
+
+    /* Google Drive & E-Learning Reader / Viewer */
+    .reader-box {
+      background: var(--surface-container-low);
+      border: 2px solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+    .reader-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--brass-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .reader-body { max-height: 520px; overflow-y: auto; }
+    .reader-body pre { white-space: pre-wrap; font-family: var(--font-body); line-height: 1.6; margin: 0; }
+    .drive-iframe {
+      width: 100%;
+      height: 560px;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: #ffffff;
+    }
+
+    /* Printable Sheet */
+    .print-sheet {
+      background: var(--surface-container-low);
+      border: 2px solid var(--primary);
+      border-top: 6px solid var(--gold-bright);
+      padding: var(--space-xl);
+      border-radius: var(--rounded-lg);
+    }
+    .print-sheet-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: var(--brass-rule);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-md);
+      gap: var(--space-md);
+    }
+
+    .chart-box { position: relative; min-height: 270px; width: 100%; }
+
+    .toast-bar {
+      position: fixed;
+      bottom: var(--space-lg);
+      right: var(--space-lg);
+      background: var(--primary);
+      color: var(--on-primary);
+      border-left: 4px solid var(--gold-bright);
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--rounded);
+      z-index: 1000;
+      display: none;
+      max-width: 390px;
+      box-shadow: var(--shadow-toast);
+    }
+    .toast-bar.visible { display: block; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 860px) {
+      .split-layout, .auth-shell { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .title-band, .nav-strip, .page-grid { padding-left: var(--space-md); padding-right: var(--space-md); }
+    }
+    @media print {
+      .no-print, .nav-strip, .title-band { display: none !important; }
+      body { background: #fff; }
+      .page-grid { max-width: 100%; padding: 0; }
+      .print-sheet { border: 1px solid #000; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="title-band no-print">
+  <div class="title-band-inner">
+    <div>
+      <div class="brand-kicker">Academic &amp; E-Learning Institution Portal</div>
+      <h1>Mathematics Clinic</h1>
+      <p class="lede">O-Level (4004 / 4075) &amp; A-Level (6042 / 9709) Tuition Management, Student Portal &amp; Google Drive Past-Paper Vault</p>
+    </div>
+    <div class="header-meta">
+      <span class="header-pill" id="hdr-month-pill">Month of December 2026</span>
+      <span class="header-pill" id="hdr-user-pill">Portal Gateway</span>
+      <button class="header-btn hidden" id="hdr-signout-btn" onclick="signOut()">Sign Out</button>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== AUTHENTICATION GATEWAY ==================== -->
+<section id="auth-gateway" class="auth-shell">
+  <div class="auth-card">
+    <div class="auth-tabs" role="tablist">
+      <button class="auth-tab active" id="tab-student-login" onclick="switchAuthTab('student')">Student / Parent Login</button>
+      <button class="auth-tab" id="tab-admin-login" onclick="switchAuthTab('admin')">Admin / Tutor Login</button>
+    </div>
+
+    <!-- Student Login Form -->
+    <form id="form-student-login" class="form-grid" onsubmit="handleStudentLogin(event)">
+      <div>
+        <h2 style="margin:0; font-family:var(--font-headline); color:var(--primary);">Student School Portal Sign In</h2>
+        <p class="section-sub">Sign in with your Student ID (e.g. <strong>MC-101</strong>) or Full Name and your 4-digit Portal PIN to access O-Level &amp; A-Level Google Drive past papers, marks, attendance, and report cards.</p>
+      </div>
+      <div id="student-login-err" class="status-banner alert hidden"></div>
+      <div class="field">
+        <label for="login-stu-id">Student ID or Full Name</label>
+        <input type="text" id="login-stu-id" required placeholder="e.g. MC-101 or Tatenda Moyo">
+      </div>
+      <div class="field">
+        <label for="login-stu-pin">4-Digit Portal PIN</label>
+        <input type="password" id="login-stu-pin" required placeholder="Enter your PIN (e.g. 1234)" maxlength="12">
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary" style="flex:1;">Sign In to Student Portal</button>
+      </div>
+      <div style="border-top:var(--hairline); padding-top:var(--space-md); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+        <span style="font-size:0.84rem; color:var(--on-surface-variant);">Want to preview the student experience immediately?</span>
+        <button type="button" class="btn btn-gold btn-sm" onclick="launchDemoStudent()">Try Demo Student</button>
+      </div>
+    </form>
+
+    <!-- Admin Login Form -->
+    <form id="form-admin-login" class="form-grid hidden" onsubmit="handleAdminLogin(event)">
+      <div>
+        <h2 style="margin:0; font-family:var(--font-headline); color:var(--primary);">Admin &amp; Lead Tutor Sign In</h2>
+        <p class="section-sub">Manage student enrollments, portal PINs, marks, fees, Monday–Friday attendance, and Google Drive past-paper links.</p>
+      </div>
+      <div id="admin-login-err" class="status-banner alert hidden"></div>
+      <div class="field">
+        <label for="login-admin-user">Admin Username</label>
+        <input type="text" id="login-admin-user" required placeholder="admin" value="admin">
+      </div>
+      <div class="field">
+        <label for="login-admin-pass">Password</label>
+        <input type="password" id="login-admin-pass" required placeholder="Default: 2026">
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary" style="flex:1;">Sign In as Lead Tutor</button>
+      </div>
+      <div style="font-size:0.82rem; color:var(--on-surface-variant);">
+        Default credentials: <strong>admin</strong> / <strong>2026</strong> (change anytime in <em>8. Settings</em>).
+      </div>
+    </form>
+  </div>
+
+  <div>
+    <div class="panel">
+      <h3>Google Drive Exam Vault Connected</h3>
+      <p style="margin:0; font-size:0.9rem; color:var(--on-surface-variant);">
+        Enrolled students gain full in-portal browsing, reading, and downloading for both O-Level and A-Level Mathematics archives directly from Google Drive:
+      </p>
+      <ul class="feature-list">
+        <li><strong>O-Level (4004 Syl B &amp; 4075 Syl A):</strong> Master folders, 2024–2030 Syllabus, Greenbooks (1996–2023), 2024–2025 Papers &amp; Marking Schemes, Worked Solutions &amp; Study Packs.</li>
+        <li><strong>A-Level Pure Maths (6042 &amp; 9709):</strong> Form 5–6 Study Materials, 2011–2021 Bluebooks (Paper 1 &amp; 2), 2024–2026 Past Papers &amp; Marking Guides, Topical Revision &amp; HBC Project Titles.</li>
+        <li><strong>Live Student Records:</strong> Personal marks dashboard, Paper 1 vs. Paper 2 logs, Mon–Fri attendance rate, tuition receipts, and printable monthly report cards.</li>
+        <li><strong>Offline-Ready Persistence:</strong> Runs cleanly in any browser, saves automatically to device storage, and supports full JSON export/import backup.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== STUDENT PORTAL SHELL ==================== -->
+<div id="student-shell" class="hidden">
+  <nav class="nav-strip no-print" aria-label="Student Portal Navigation">
+    <div class="nav-strip-inner" id="student-nav">
+      <button class="nav-btn active" data-smod="sdash" onclick="switchStudentModule('sdash')">My Dashboard</button>
+      <button class="nav-btn" data-smod="svault" onclick="switchStudentModule('svault')">Past Exam Papers (Google Drive)</button>
+      <button class="nav-btn" data-smod="smarks" onclick="switchStudentModule('smarks')">My Marks &amp; Progress</button>
+      <button class="nav-btn" data-smod="satt" onclick="switchStudentModule('satt')">Attendance &amp; Topics</button>
+      <button class="nav-btn" data-smod="sfees" onclick="switchStudentModule('sfees')">Fees &amp; Receipts</button>
+      <button class="nav-btn" data-smod="sreport" onclick="switchStudentModule('sreport')">My Report Card</button>
+      <button class="nav-btn" data-smod="ssec" onclick="switchStudentModule('ssec')">Account &amp; PIN</button>
+    </div>
+  </nav>
+
+  <main class="page-grid">
+    <!-- Admin impersonation banner if previewing as student -->
+    <div id="admin-impersonate-bar" class="status-banner ok hidden no-print">
+      <span id="impersonate-label">Previewing Student Portal</span>
+      <button class="btn btn-primary btn-sm" onclick="exitStudentPreview()">Return to Admin Dashboard</button>
+    </div>
+
+    <!-- Student: Dashboard -->
+    <section id="smod-sdash" class="smodule-view">
+      <div class="section-head">
+        <div>
+          <h2 id="stu-welcome-title">Welcome</h2>
+          <p class="section-sub" id="stu-welcome-sub"></p>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-gold" onclick="switchStudentModule('svault')">Open Google Drive Past Papers</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" style="margin-top:var(--space-lg);" id="stu-dash-kpis"></div>
+
+      <div class="card-grid" style="margin-top:var(--space-lg);">
+        <div class="panel">
+          <h3>Quick Access — Google Drive Master Folders</h3>
+          <div id="stu-quick-folders" style="display:grid; gap:var(--space-sm);"></div>
+        </div>
+        <div class="panel">
+          <h3>Recent Assessments &amp; Tutor Remarks</h3>
+          <div id="stu-recent-activity"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Student: Google Drive Vault & E-Learning -->
+    <section id="smod-svault" class="smodule-view hidden">
+      <div class="section-head">
+        <div>
+          <h2>Google Drive Mathematics Past Papers &amp; E-Learning Vault</h2>
+          <p class="section-sub">Browse complete O-Level (4004 / 4075) and A-Level (6042 / 9709) Google Drive folders, preview PDFs right inside the portal, or open and download directly.</p>
+        </div>
+      </div>
+
+      <div class="subnav" style="margin-top:var(--space-md);" id="svault-tabs">
+        <button class="subtab active" data-vtab="folders" onclick="switchVaultTab('folders', 'stu')">Google Drive Folders</button>
+        <button class="subtab" data-vtab="drivefiles" onclick="switchVaultTab('drivefiles', 'stu')">Direct Past Papers (PDF &amp; Docs)</button>
+        <button class="subtab" data-vtab="concepts" onclick="switchVaultTab('concepts', 'stu')">Topic Concept Guides</button>
+        <button class="subtab" data-vtab="studio" onclick="switchVaultTab('studio', 'stu')">Studio Mastery &amp; HP Analyzer</button>
+      </div>
+
+      <div class="form-row" style="margin-bottom:var(--space-md);">
+        <div class="field">
+          <label for="svault-search">Search Past Papers, Years, Codes, or Topics</label>
+          <input type="text" id="svault-search" oninput="renderVault('stu')" placeholder="e.g. 2025, 2024, 4004, 6042, Greenbook, Marking Scheme…">
+        </div>
+        <div class="field">
+          <label for="svault-level">Filter Level</label>
+          <select id="svault-level" onchange="renderVault('stu')">
+            <option value="ALL">All Levels (O-Level &amp; A-Level)</option>
+            <option value="O-Level">O-Level (4004 / 4075 / 4008)</option>
+            <option value="A-Level">A-Level (6042 Pure Maths / 9709)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="stu-vault-viewer" class="hidden"></div>
+      <div id="stu-vault-list" class="card-grid"></div>
+      <div id="stu-hp-panel" class="panel hidden" style="margin-top:var(--space-md); background:var(--gold-soft);">
+        <h3>Interactive Hire Purchase Analyzer (Studio Companion)</h3>
+        <div class="form-row">
+          <div class="field"><label for="shp-cash">Cash Price ($)</label><input type="number" id="shp-cash" value="600" oninput="calcHP('s')"></div>
+          <div class="field"><label for="shp-dep">Deposit (%)</label><input type="number" id="shp-dep" value="20" oninput="calcHP('s')"></div>
+          <div class="field"><label for="shp-mos">Months</label><input type="number" id="shp-mos" value="12" oninput="calcHP('s')"></div>
+          <div class="field"><label for="shp-inst">Monthly Instalment ($)</label><input type="number" id="shp-inst" value="45" oninput="calcHP('s')"></div>
+        </div>
+        <div id="shp-result" class="status-banner ok" style="margin-top:var(--space-sm);"></div>
+      </div>
+    </section>
+
+    <!-- Student: Marks & Progress -->
+    <section id="smod-smarks" class="smodule-view hidden">
+      <div class="section-head">
+        <div>
+          <h2>My Marks &amp; Examination Progress</h2>
+          <p class="section-sub">Your topical assessment trend, examination ledger, and Paper 1 vs. Paper 2 past-paper practice breakdown.</p>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:var(--space-lg);">
+        <h3>Score Trend (%)</h3>
+        <div class="chart-box"><canvas id="chart-stu-progress"></canvas></div>
+      </div>
+      <div class="card-grid" style="margin-top:var(--space-lg);">
+        <div class="panel">
+          <h3>Topical Tests &amp; Exams</h3>
+          <div id="stu-marks-table"></div>
+        </div>
+        <div class="panel">
+          <h3>Past Paper Attempts (P1 vs. P2)</h3>
+          <div id="stu-pp-table"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Student: Attendance & Topics -->
+    <section id="smod-satt" class="smodule-view hidden">
+      <div class="section-head">
+        <div>
+          <h2>My Attendance &amp; Syllabus Topics Covered</h2>
+          <p class="section-sub">Monday–Friday attendance register summary and syllabus coverage timeline.</p>
+        </div>
+      </div>
+      <div class="card-grid" style="margin-top:var(--space-lg);">
+        <div class="panel">
+          <h3>Monday–Friday Attendance History</h3>
+          <div id="stu-att-history"></div>
+        </div>
+        <div class="panel">
+          <h3>Syllabus Topics Covered</h3>
+          <div id="stu-topics-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Student: Fees & Receipts -->
+    <section id="smod-sfees" class="smodule-view hidden">
+      <div class="section-head">
+        <div>
+          <h2>Tuition Fees &amp; Official Receipts</h2>
+          <p class="section-sub">View monthly tuition balance and print or download official fee receipts.</p>
+        </div>
+      </div>
+      <div id="stu-fees-body" style="margin-top:var(--space-lg);"></div>
+      <div id="stu-receipt-preview" class="hidden" style="margin-top:var(--space-lg);"></div>
+    </section>
+
+    <!-- Student: Report Card -->
+    <section id="smod-sreport" class="smodule-view hidden">
+      <div class="section-head no-print">
+        <div>
+          <h2>My Monthly Report Card</h2>
+          <p class="section-sub">Official Mathematics Clinic academic report ready for printing or PDF export.</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-gold" onclick="window.print()">Print / Save PDF</button>
+          <button class="btn btn-secondary" onclick="downloadReportText(activeStudentId)">Download .TXT</button>
+        </div>
+      </div>
+      <div id="stu-report-output" style="margin-top:var(--space-lg);"></div>
+    </section>
+
+    <!-- Student: Security / PIN -->
+    <section id="smod-ssec" class="smodule-view hidden">
+      <div class="section-head">
+        <div>
+          <h2>Account Profile &amp; Portal PIN</h2>
+          <p class="section-sub">Update your personal portal sign-in PIN.</p>
+        </div>
+      </div>
+      <div class="split-layout" style="margin-top:var(--space-lg);">
+        <form class="panel form-grid" onsubmit="changeStudentPin(event)">
+          <h3>Change Portal PIN</h3>
+          <div class="field">
+            <label for="sp-old">Current PIN</label>
+            <input type="password" id="sp-old" required>
+          </div>
+          <div class="field">
+            <label for="sp-new">New PIN (4–8 digits/characters)</label>
+            <input type="password" id="sp-new" required minlength="4" maxlength="12">
+          </div>
+          <div class="field">
+            <label for="sp-confirm">Confirm New PIN</label>
+            <input type="password" id="sp-confirm" required minlength="4" maxlength="12">
+          </div>
+          <button type="submit" class="btn btn-primary">Update PIN</button>
+        </form>
+        <div class="panel" id="stu-account-details"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ==================== ADMIN / TUTOR SHELL ==================== -->
+<div id="admin-shell" class="hidden">
+  <nav class="nav-strip no-print" aria-label="Admin Portal Modules">
+    <div class="nav-strip-inner" id="main-nav">
+      <button class="nav-btn active" data-mod="overview" onclick="switchModule('overview')">Overview</button>
+      <button class="nav-btn" data-mod="students" onclick="switchModule('students')">1. Students &amp; Logins</button>
+      <button class="nav-btn" data-mod="academics" onclick="switchModule('academics')">2. Academics</button>
+      <button class="nav-btn" data-mod="fees" onclick="switchModule('fees')">3. Fees &amp; Receipts</button>
+      <button class="nav-btn" data-mod="attendance" onclick="switchModule('attendance')">4. Attendance</button>
+      <button class="nav-btn" data-mod="elearning" onclick="switchModule('elearning')">5. Drive Vault &amp; E-Learning</button>
+      <button class="nav-btn" data-mod="reports" onclick="switchModule('reports')">6. Reports</button>
+      <button class="nav-btn" data-mod="portal" onclick="switchModule('portal')">7. Family View</button>
+      <button class="nav-btn" data-mod="settings" onclick="switchModule('settings')">8. Settings</button>
+      <button class="nav-btn" data-mod="topics" onclick="switchModule('topics')">9. Topics Covered</button>
+    </div>
+  </nav>
+
+  <main class="page-grid">
+    <!-- MODULE: OVERVIEW -->
+    <section id="mod-overview" class="module-view">
+      <div class="kpi-grid">
+        <div class="figure-card">
+          <div class="figure-label">Enrolled Students</div>
+          <div class="figure-value" id="kpi-students">0</div>
+          <div class="figure-delta" id="kpi-students-sub">0 active logins</div>
+        </div>
+        <div class="figure-card">
+          <div class="figure-label">Monthly Fee Collection</div>
+          <div class="figure-value" id="kpi-fees">$0</div>
+          <div class="figure-delta" id="kpi-fees-sub">$0 outstanding</div>
+        </div>
+        <div class="figure-card">
+          <div class="figure-label">Average Attendance (Mon–Fri)</div>
+          <div class="figure-value" id="kpi-att">—</div>
+          <div class="figure-delta" id="kpi-att-sub">0 sessions logged</div>
+        </div>
+        <div class="figure-card">
+          <div class="figure-label">Google Drive Vault Resources</div>
+          <div class="figure-value" id="kpi-vault">0</div>
+          <div class="figure-delta positive" id="kpi-exams-sub">O-Level &amp; A-Level linked</div>
+        </div>
+      </div>
+
+      <div id="overview-alerts" style="margin-top: var(--space-lg); display: grid; gap: var(--space-sm);"></div>
+
+      <div id="overview-empty" class="empty-state" style="margin-top: var(--space-lg);">
+        <h3>Welcome to Mathematics Clinic Admin</h3>
+        <p>Enroll O-Level Syllabus A, O-Level Syllabus B, and A-Level students to issue each learner their own Student ID and Portal PIN for accessing the full Google Drive Past Papers Vault.</p>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="switchModule('students')">Enroll First Student</button>
+          <button class="btn btn-gold" onclick="switchModule('elearning')">Browse Google Drive Vault</button>
+        </div>
+      </div>
+
+      <div id="overview-charts" class="card-grid hidden" style="margin-top: var(--space-lg);">
+        <div class="panel">
+          <h3>Enrollment by Syllabus Track</h3>
+          <div class="chart-box"><canvas id="chart-tracks"></canvas></div>
+        </div>
+        <div class="panel">
+          <h3>Average Assessment Score by Track</h3>
+          <div class="chart-box"><canvas id="chart-scores"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 1: STUDENT MANAGEMENT & PORTAL LOGINS -->
+    <section id="mod-students" class="module-view hidden">
+      <div class="section-head">
+        <div>
+          <h2>1. Student Management &amp; Portal Login Credentials</h2>
+          <p class="section-sub">Enroll students, generate/edit Portal PINs, lock or activate portal accounts, copy login details for WhatsApp, or preview any student's portal.</p>
+        </div>
+      </div>
+
+      <div class="split-layout" style="margin-top: var(--space-lg);">
+        <form class="panel form-grid" id="student-form" onsubmit="saveStudent(event)">
+          <h3 id="student-form-title">Enroll New Student</h3>
+          <input type="hidden" id="stu-edit-id">
+          <div class="field">
+            <label for="stu-name">Full Name</label>
+            <input type="text" id="stu-name" required placeholder="e.g. Tatenda Moyo">
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="stu-syllabus">Syllabus Track</label>
+              <select id="stu-syllabus" onchange="updateDefaultFeeForSyllabus()">
+                <option value="O-Level Syllabus A">O-Level Syllabus A (4075)</option>
+                <option value="O-Level Syllabus B">O-Level Syllabus B (4004)</option>
+                <option value="A-Level">A-Level (6042 / 9709)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="stu-form">Form / Level</label>
+              <select id="stu-form">
+                <option value="Form 1">Form 1</option>
+                <option value="Form 2">Form 2</option>
+                <option value="Form 3">Form 3</option>
+                <option value="Form 4" selected>Form 4</option>
+                <option value="Form 5 (Lower 6)">Form 5 (Lower 6)</option>
+                <option value="Form 6 (Upper 6)">Form 6 (Upper 6)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="stu-fee">Monthly Fee ($ USD)</label>
+              <input type="number" id="stu-fee" min="0" step="1" value="15" required>
+            </div>
+            <div class="field">
+              <label for="stu-pin">Student Portal PIN</label>
+              <input type="text" id="stu-pin" placeholder="Auto 4-digit PIN" maxlength="12">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="stu-parent">Parent / Guardian Name</label>
+              <input type="text" id="stu-parent" required placeholder="e.g. Mrs. C. Moyo">
+            </div>
+            <div class="field">
+              <label for="stu-status">Portal Access</label>
+              <select id="stu-status">
+                <option value="Active">Active (Can Sign In)</option>
+                <option value="Locked">Locked (Blocked)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="stu-phone">Parent Contact (Phone / WhatsApp)</label>
+            <input type="text" id="stu-phone" placeholder="e.g. +263 77 000 0000">
+          </div>
+          <div class="field">
+            <label for="stu-neg-note">Negotiated Rate / Concession Note</label>
+            <input type="text" id="stu-neg-note" placeholder="e.g. Standard rate or Agreed $25/mo">
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" id="stu-submit-btn">Enroll &amp; Create Login</button>
+            <button type="button" class="btn btn-secondary hidden" id="stu-cancel-btn" onclick="resetStudentForm()">Cancel Edit</button>
+          </div>
+        </form>
+
+        <div class="panel">
+          <div class="form-row" style="margin-bottom: var(--space-md);">
+            <div class="field">
+              <label for="stu-search">Search Roster</label>
+              <input type="text" id="stu-search" oninput="renderStudents()" placeholder="Filter by name, ID, or parent…">
+            </div>
+            <div class="field">
+              <label for="stu-filter-track">Filter Syllabus</label>
+              <select id="stu-filter-track" onchange="renderStudents()">
+                <option value="ALL">All Syllabuses</option>
+                <option value="O-Level Syllabus A">O-Level Syllabus A</option>
+                <option value="O-Level Syllabus B">O-Level Syllabus B</option>
+                <option value="A-Level">A-Level</option>
+              </select>
+            </div>
+          </div>
+          <div id="students-table-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 2: ACADEMICS -->
+    <section id="mod-academics" class="module-view hidden">
+      <div class="section-head">
+        <div>
+          <h2>2. Academic Management &amp; Assessment Ledger</h2>
+          <p class="section-sub">Record Topical Tests using official syllabus topics and track Paper 1 vs. Paper 2 past-paper attempts.</p>
+        </div>
+      </div>
+      <div class="subnav" style="margin-top: var(--space-md);">
+        <button class="subtab active" data-ac="topical" onclick="switchAcademicTab('topical')">Topical Tests &amp; Exams</button>
+        <button class="subtab" data-ac="pastpapers" onclick="switchAcademicTab('pastpapers')">Past Paper &amp; Marking Guide Tracker</button>
+      </div>
+
+      <div id="ac-tab-topical" class="split-layout">
+        <form class="panel form-grid" onsubmit="saveTopicalScore(event)">
+          <h3>Log Topical Test / Exam</h3>
+          <div class="field"><label for="ac-student">Student</label><select id="ac-student" onchange="populateTopicsForSelectedStudent('ac-student','ac-topic')"></select></div>
+          <div class="field">
+            <label for="ac-exam-type">Exam Taken</label>
+            <select id="ac-exam-type">
+              <option value="Topical Mastery Test">Topical Mastery Test</option>
+              <option value="Monthly Assessment">Monthly Assessment</option>
+              <option value="Mid-Month Diagnostic">Mid-Month Diagnostic</option>
+              <option value="Mock Examination">Mock Examination</option>
+            </select>
+          </div>
+          <div class="field"><label for="ac-topic">Top-Level Syllabus Topic</label><select id="ac-topic"></select></div>
+          <div class="form-row">
+            <div class="field"><label for="ac-score">Score Obtained</label><input type="number" id="ac-score" min="0" step="0.5" required></div>
+            <div class="field"><label for="ac-total">Total Marks</label><input type="number" id="ac-total" min="1" value="50" required></div>
+          </div>
+          <div class="field"><label for="ac-date">Assessment Date</label><input type="date" id="ac-date" required></div>
+          <button type="submit" class="btn btn-primary">Record Assessment</button>
+        </form>
+        <div class="panel"><h3>Topical &amp; Examination Ledger</h3><div id="topical-ledger-wrap"></div></div>
+      </div>
+
+      <div id="ac-tab-pastpapers" class="split-layout hidden">
+        <form class="panel form-grid" onsubmit="savePastPaperAttempt(event)">
+          <h3>Log Past Paper Attempt (P1 vs. P2)</h3>
+          <div class="field"><label for="pp-student">Student (or Whole Class)</label><select id="pp-student"></select></div>
+          <div class="field"><label for="pp-paper">Past Paper Reference</label><select id="pp-paper"></select></div>
+          <div class="form-row">
+            <div class="field"><label for="pp-p1-score">Paper 1 Score (/100)</label><input type="number" id="pp-p1-score" min="0" max="100" placeholder="e.g. 68"></div>
+            <div class="field"><label for="pp-p2-score">Paper 2 Score (/100)</label><input type="number" id="pp-p2-score" min="0" max="100" placeholder="e.g. 74"></div>
+          </div>
+          <div class="field">
+            <label for="pp-guide-used">Marking Guide Reviewed?</label>
+            <select id="pp-guide-used">
+              <option value="Yes — Reviewed with Tutor">Yes — Reviewed with Tutor</option>
+              <option value="Self-Marked via Portal Guide">Self-Marked via Portal Guide</option>
+              <option value="Pending Marking">Pending Marking</option>
+            </select>
+          </div>
+          <div class="field"><label for="pp-date">Date Attempted</label><input type="date" id="pp-date" required></div>
+          <button type="submit" class="btn btn-primary">Log Past Paper Breakdown</button>
+        </form>
+        <div class="panel"><h3>Past Paper &amp; Marking Guide Tracker</h3><div id="pp-ledger-wrap"></div></div>
+      </div>
+    </section>
+
+    <!-- MODULE 3: FEES -->
+    <section id="mod-fees" class="module-view hidden">
+      <div class="section-head">
+        <div>
+          <h2>3. School Fees, Receipts &amp; Balance Alerts</h2>
+          <p class="section-sub">O-Level: $15/month · A-Level: $30/month (negotiable). Issue official receipts automatically synced to the student portal.</p>
+        </div>
+      </div>
+      <div id="fee-alerts-box" style="margin-top: var(--space-md); display: grid; gap: var(--space-sm);"></div>
+      <div class="split-layout" style="margin-top: var(--space-lg);">
+        <form class="panel form-grid" onsubmit="recordPayment(event)">
+          <h3>Record Fee Payment</h3>
+          <div class="field"><label for="fee-student">Student</label><select id="fee-student" onchange="showStudentFeeContext()"></select></div>
+          <div id="fee-student-context" class="status-banner hidden"></div>
+          <div class="form-row">
+            <div class="field"><label for="fee-amount">Amount Paid ($ USD)</label><input type="number" id="fee-amount" min="1" step="0.5" required></div>
+            <div class="field">
+              <label for="fee-method">Method</label>
+              <select id="fee-method">
+                <option value="Cash">Cash</option>
+                <option value="EcoCash / Mobile Money">EcoCash / Mobile Money</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="USD Card">USD Card</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fee-month">Billing Month</label>
+            <select id="fee-month">
+              <option value="Month of December">Month of December</option>
+              <option value="Month of November">Month of November</option>
+              <option value="Month of October">Month of October</option>
+              <option value="Month of January">Month of January</option>
+            </select>
+          </div>
+          <div class="field"><label for="fee-note">Payment Note</label><input type="text" id="fee-note" placeholder="Optional receipt note"></div>
+          <button type="submit" class="btn btn-primary">Issue Official Receipt</button>
+        </form>
+        <div class="panel">
+          <h3>Student Fee Balances</h3>
+          <div id="fee-balances-wrap" style="margin-bottom: var(--space-lg);"></div>
+          <h3>Receipts Ledger</h3>
+          <div id="receipts-table-wrap"></div>
+        </div>
+      </div>
+      <div id="receipt-preview-wrap" class="hidden" style="margin-top: var(--space-lg);"></div>
+    </section>
+
+    <!-- MODULE 4: ATTENDANCE -->
+    <section id="mod-attendance" class="module-view hidden">
+      <div class="section-head">
+        <div>
+          <h2>4. Monday–Friday Attendance Register</h2>
+          <p class="section-sub">Click any day button to toggle Present (P), Absent (A), or Late (L). Syncs immediately to Student Portal &amp; Report Cards.</p>
+        </div>
+        <div class="field" style="min-width: 220px;">
+          <label for="att-week">Week Commencing (Monday)</label>
+          <input type="date" id="att-week" onchange="renderAttendance()">
+        </div>
+      </div>
+      <div class="panel" style="margin-top: var(--space-lg);"><div id="attendance-table-wrap"></div></div>
+    </section>
+
+    <!-- MODULE 5: GOOGLE DRIVE VAULT & E-LEARNING -->
+    <section id="mod-elearning" class="module-view hidden">
+      <div class="section-head">
+        <div>
+          <h2>5. Google Drive Past Papers Vault &amp; E-Learning Publisher</h2>
+          <p class="section-sub">All O-Level &amp; A-Level Google Drive folders, past papers, marking schemes, concept guides, and Studio guides are pre-linked below. Add new Drive links anytime.</p>
+        </div>
+        <button class="btn btn-gold btn-sm" onclick="toggleDrivePublisher()">+ Add Google Drive Paper / Folder</button>
+      </div>
+
+      <form id="drive-publisher-form" class="panel form-grid hidden" style="margin-top:var(--space-md); background:var(--gold-soft);" onsubmit="addCustomDriveResource(event)">
+        <h3>Publish New Google Drive Folder or Exam Paper</h3>
+        <div class="form-row">
+          <div class="field"><label for="pub-title">Resource Title</label><input type="text" id="pub-title" required placeholder="e.g. ZIMSEC June 2026 Paper 1 (4004/1)"></div>
+          <div class="field">
+            <label for="pub-level">Level</label>
+            <select id="pub-level">
+              <option value="O-Level">O-Level (4004 / 4075)</option>
+              <option value="A-Level">A-Level (6042 / 9709)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pub-kind">Type</label>
+            <select id="pub-kind">
+              <option value="file">PDF / Google Doc Paper</option>
+              <option value="folder">Google Drive Folder</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="pub-url">Google Drive Share Link</label><input type="url" id="pub-url" required placeholder="https://drive.google.com/file/d/... or /drive/folders/..."></div>
+          <div class="field"><label for="pub-code">Paper Code / Year</label><input type="text" id="pub-code" placeholder="e.g. 4004/1 · J2026"></div>
+        </div>
+        <div class="field"><label for="pub-summary">Short Description</label><input type="text" id="pub-summary" placeholder="Brief description shown to students"></div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">Publish to Student Vault</button>
+          <button type="button" class="btn btn-secondary" onclick="toggleDrivePublisher()">Cancel</button>
+        </div>
+      </form>
+
+      <div class="subnav" style="margin-top: var(--space-md);" id="avault-tabs">
+        <button class="subtab active" data-vtab="folders" onclick="switchVaultTab('folders', 'adm')">Google Drive Folders</button>
+        <button class="subtab" data-vtab="drivefiles" onclick="switchVaultTab('drivefiles', 'adm')">Direct Past Papers (PDF &amp; Docs)</button>
+        <button class="subtab" data-vtab="concepts" onclick="switchVaultTab('concepts', 'adm')">Topic Concept Guides</button>
+        <button class="subtab" data-vtab="studio" onclick="switchVaultTab('studio', 'adm')">Studio Mastery &amp; HP Analyzer</button>
+      </div>
+
+      <div class="form-row" style="margin-bottom: var(--space-md);">
+        <div class="field"><label for="avault-search">Search Vault</label><input type="text" id="avault-search" oninput="renderVault('adm')" placeholder="Search by year, paper code, topic, or title…"></div>
+        <div class="field">
+          <label for="avault-level">Filter Level</label>
+          <select id="avault-level" onchange="renderVault('adm')">
+            <option value="ALL">All Levels (O-Level &amp; A-Level)</option>
+            <option value="O-Level">O-Level (4004 / 4075 / 4008)</option>
+            <option value="A-Level">A-Level (6042 Pure Maths / 9709)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="adm-vault-viewer" class="hidden"></div>
+      <div id="adm-vault-list" class="card-grid"></div>
+      <div id="adm-hp-panel" class="panel hidden" style="margin-top:var(--space-md); background:var(--gold-soft);">
+        <h3>Interactive Hire Purchase Analyzer (Studio Companion)</h3>
+        <div class="form-row">
+          <div class="field"><label for="ahp-cash">Cash Price ($)</label><input type="number" id="ahp-cash" value="600" oninput="calcHP('a')"></div>
+          <div class="field"><label for="ahp-dep">Deposit (%)</label><input type="number" id="ahp-dep" value="20" oninput="calcHP('a')"></div>
+          <div class="field"><label for="ahp-mos">Months</label><input type="number" id="ahp-mos" value="12" oninput="calcHP('a')"></div>
+          <div class="field"><label for="ahp-inst">Monthly Instalment ($)</label><input type="number" id="ahp-inst" value="45" oninput="calcHP('a')"></div>
+        </div>
+        <div id="ahp-result" class="status-banner ok" style="margin-top:var(--space-sm);"></div>
+      </div>
+    </section>
+
+    <!-- MODULE 6: REPORTS -->
+    <section id="mod-reports" class="module-view hidden">
+      <div class="section-head">
+        <div>
+          <h2>6. Monthly Report Cards &amp; Analytics</h2>
+          <p class="section-sub">Generate printable month-based student reports with exam marks, past papers, attendance, and tutor remarks.</p>
+        </div>
+      </div>
+      <div class="split-layout" style="margin-top: var(--space-lg);">
+        <div class="panel form-grid no-print">
+          <h3>Configure Student Report Card</h3>
+          <div class="field"><label for="rep-student">Select Student</label><select id="rep-student" onchange="renderReportCard()"></select></div>
+          <div class="field">
+            <label for="rep-month">Reporting Period</label>
+            <select id="rep-month" onchange="renderReportCard()">
+              <option value="Month of December">Month of December</option>
+              <option value="Month of November">Month of November</option>
+              <option value="Month of October">Month of October</option>
+              <option value="Month of January">Month of January</option>
+            </select>
+          </div>
+          <div class="field"><label for="rep-bank">Teacher / Tutor Comment Bank</label><select id="rep-bank" onchange="applyCommentFromBank()"><option value="">— Insert standard remark —</option></select></div>
+          <div class="field"><label for="rep-remark">Teacher / Tutor Notes &amp; Remarks</label><textarea id="rep-remark" placeholder="Enter personalised tutor feedback…"></textarea></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" onclick="saveTutorRemark()">Save Remark</button>
+            <button type="button" class="btn btn-gold" onclick="window.print()">Export PDF / Print</button>
+            <button type="button" class="btn btn-secondary" onclick="downloadReportText()">Download .TXT</button>
+          </div>
+        </div>
+        <div id="report-card-output"></div>
+      </div>
+    </section>
+
+    <!-- MODULE 7: FAMILY VIEW -->
+    <section id="mod-portal" class="module-view hidden">
+      <div class="section-head">
+        <div>
+          <h2>7. Parent &amp; Student Quick View</h2>
+          <p class="section-sub">Preview any learner's family summary or launch their full authenticated Student Portal.</p>
+        </div>
+        <div class="field" style="min-width: 260px;">
+          <label for="portal-student">Viewing Family Account For</label>
+          <select id="portal-student" onchange="renderParentPortal()"></select>
+        </div>
+      </div>
+      <div id="portal-content" style="margin-top: var(--space-lg);"></div>
+    </section>
+
+    <!-- MODULE 8: SETTINGS -->
+    <section id="mod-settings" class="module-view hidden">
+      <div class="section-head">
+        <div>
+          <h2>8. Settings, Admin Security &amp; Data Backup</h2>
+          <p class="section-sub">Configure reporting month, fee policy, admin sign-in credentials, comment bank, and JSON backup/restore.</p>
+        </div>
+      </div>
+      <div class="card-grid" style="margin-top: var(--space-lg);">
+        <form class="panel form-grid" onsubmit="saveSettings(event)">
+          <h3>Institution, Fee Policy &amp; Admin Login</h3>
+          <div class="field"><label for="set-month">Active Reporting Month</label><input type="text" id="set-month"></div>
+          <div class="form-row">
+            <div class="field"><label for="set-olevel-fee">O-Level Monthly Fee ($)</label><input type="number" id="set-olevel-fee" min="1"></div>
+            <div class="field"><label for="set-alevel-fee">A-Level Standard Fee ($)</label><input type="number" id="set-alevel-fee" min="1"></div>
+          </div>
+          <div class="field"><label for="set-tutor">Lead Tutor / Principal Name</label><input type="text" id="set-tutor"></div>
+          <div class="form-row">
+            <div class="field"><label for="set-admin-user">Admin Username</label><input type="text" id="set-admin-user"></div>
+            <div class="field"><label for="set-admin-pass">Admin Password</label><input type="text" id="set-admin-pass"></div>
+          </div>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </form>
+
+        <div class="panel form-grid">
+          <h3>Comment Bank &amp; Backup / Restore</h3>
+          <div class="field">
+            <label for="new-bank-comment">Add Tutor Remark to Comment Bank</label>
+            <div class="btn-row">
+              <input type="text" id="new-bank-comment" placeholder="e.g. Strong mastery of Circle Geometry theorems.">
+              <button type="button" class="btn btn-secondary" onclick="addBankComment()">Add</button>
+            </div>
+          </div>
+          <div id="bank-list-wrap" style="display: grid; gap: var(--space-xs);"></div>
+          <div class="btn-row" style="margin-top: var(--space-sm);">
+            <button type="button" class="btn btn-gold" onclick="exportWorkspaceJSON()">Export Backup (.JSON)</button>
+            <label class="btn btn-secondary" style="cursor:pointer;">
+              Import Backup (.JSON)
+              <input type="file" accept=".json" onchange="importWorkspaceJSON(event)" class="hidden">
+            </label>
+            <button type="button" class="btn btn-danger" onclick="resetWorkspace(this)">Reset Workspace</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 9: TOPICS COVERED -->
+    <section id="mod-topics" class="module-view hidden">
+      <div class="section-head">
+        <div>
+          <h2>9. Topics Covered per Student</h2>
+          <p class="section-sub">Track syllabus topics covered for each learner with explicit start date, end date, and mastery status.</p>
+        </div>
+      </div>
+      <div class="split-layout" style="margin-top: var(--space-lg);">
+        <form class="panel form-grid" onsubmit="saveTopicCoverage(event)">
+          <h3>Assign Covered Topic</h3>
+          <div class="field"><label for="tc-student">Student</label><select id="tc-student" onchange="populateTopicsForSelectedStudent('tc-student','tc-topic')"></select></div>
+          <div class="field"><label for="tc-topic">Syllabus Topic</label><select id="tc-topic"></select></div>
+          <div class="form-row">
+            <div class="field"><label for="tc-start">Topic Start Date</label><input type="date" id="tc-start" required></div>
+            <div class="field"><label for="tc-end">Topic End Date</label><input type="date" id="tc-end" required></div>
+          </div>
+          <div class="field">
+            <label for="tc-status">Completion Status</label>
+            <select id="tc-status">
+              <option value="Completed">Completed</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Revision Needed">Revision Needed</option>
+            </select>
+          </div>
+          <div class="field"><label for="tc-notes">Coverage Notes</label><input type="text" id="tc-notes" placeholder="e.g. Completed past-paper questions on 4004/2"></div>
+          <button type="submit" class="btn btn-primary">Save Topic Coverage</button>
+        </form>
+        <div class="panel">
+          <div class="form-row" style="margin-bottom: var(--space-md);">
+            <div class="field"><label for="tc-filter-student">Filter by Student</label><select id="tc-filter-student" onchange="renderTopicsCovered()"></select></div>
+          </div>
+          <div id="topics-covered-wrap"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast-bar" id="toast-bar" role="status" aria-live="polite"></div>
+
+<script>
+const STORAGE_KEY = "math_clinic_portal_v2_state";
+
+const SYLLABUS_TOPICS = {
+  "O-Level Syllabus A": [
+    "Number Systems",
+    "Set Language and Notation",
+    "Financial Mathematics",
+    "Measures and Mensuration",
+    "Graphs of Linear Functions",
+    "Algebra",
+    "Geometry",
+    "Statistics and Probability",
+    "Matrices"
+  ],
+  "O-Level Syllabus B": [
+    "Number & Operations (Standard Form, Approximation & Ratios)",
+    "Sets & Venn Diagrams",
+    "Financial Mathematics (Bills, Interest & Hire Purchase)",
+    "Measures and Mensuration",
+    "Variation (Direct, Inverse, Joint & Partial)",
+    "Algebra (Manipulation, Equations, Inequalities, Indices & Logs)",
+    "Functional & Travel Graphs",
+    "Geometry (Angles, Bearings, Polygons, Circle Theorems & Similarity)",
+    "Trigonometry & Vectors",
+    "Statistics and Probability",
+    "Matrices & Transformations"
+  ],
+  "A-Level": [
+    "Pure: Algebra",
+    "Pure: Geometry and Vectors",
+    "Pure: Series and Sequences",
+    "Pure: Trigonometry",
+    "Pure: Calculus",
+    "Pure: Numerical Methods",
+    "Pure: Complex Numbers",
+    "Mechanics: Vectors",
+    "Mechanics: Forces and Equilibrium",
+    "Mechanics: Kinematics of Motion in a Straight Line",
+    "Mechanics: Newton's Laws of Motion",
+    "Mechanics: Motion of a Projectile",
+    "Statistics: Representation of Data",
+    "Statistics: Probability",
+    "Statistics: Discrete Random Variables",
+    "Statistics: Continuous Random Variables"
+  ]
+};
+
+// Pre-linked Google Drive Master & Year Folders (O-Level & A-Level)
+const GOOGLE_DRIVE_FOLDERS = [
+  { id: "gdf-o-master", driveId: "198rMYupeG_H94oHljSk_f9ITisl1x-eA", level: "O-Level", code: "4004 (B) & 4075 (A)", title: "MATHS 4004 (B) & MATHS 4075 (A) — Master Archive", summary: "Top-level Google Drive library containing all O-Level Syllabus A & Syllabus B syllabuses, textbooks, greenbooks, and past papers." },
+  { id: "gdf-o-sub", driveId: "1lRT5F0zEo11ppHX2PWVINJTofkO0PGIO", level: "O-Level", code: "4004 / 4075", title: "MATHS 4004 (Syllabus B) & 4075 (Syllabus A)", summary: "Organized curriculum folder holding the 2024–2030 syllabus and ZJC/O-Level study materials." },
+  { id: "gdf-o-green", driveId: "1GjNvWnHipLm_NHP6f94Jv4rTmLoxMDge", level: "O-Level", code: "Greenbooks", title: "O-Level GREENBOOKS AND PAPERS", summary: "Full collection of ZIMSEC O-Level Mathematics Greenbooks, Paper 1, Paper 2, and marking schemes." },
+  { id: "gdf-o-level", driveId: "1LlCtedinYW30fkeV5XSZbM81Wk1BsysJ", level: "O-Level", code: "O-Level Hub", title: "O LEVEL — Complete Resource Folder", summary: "Central O-Level folder containing Greenbooks, Past Papers, Textbooks, and Study Packs." },
+  { id: "gdf-o-syl", driveId: "1dffOQgsbvgbgYYdEpjYXY1D9Z0vM-3ZF", level: "O-Level", code: "2024–2030", title: "O-Level 2024 to 2030 SYLLABUS", summary: "Official updated ZIMSEC 2024–2030 Heritage-Based Curriculum (HBC) O-Level Mathematics syllabus documents." },
+  { id: "gdf-o-study", driveId: "1N-8EkkKBSVWHgxXHqI_rnUd9788mdwem", level: "O-Level", code: "ZJC & O-Level", title: "STUDY MATERIALS (ZJC & O LEVEL)", summary: "Structured revision notes and study materials from Form 1 to Form 4." },
+  { id: "gdf-o-books", driveId: "1GiQuHHhbDtcy1GClalFw5dNUMgTuAf3Q", level: "O-Level", code: "Textbooks", title: "TEXTBOOKS & STUDYPACKS", summary: "O-Level Mathematics textbooks, answer books, and compiled revision study packs." },
+  { id: "gdf-o-rev", driveId: "1tEzuEWlFG4uuH4nXdIL9ShB_gxwWT0nT", level: "O-Level", code: "Revision Guides", title: "STUDYPACKS & REVISION GUIDES", summary: "Topic-by-topic revision guides and worked exam practice booklets." },
+  { id: "gdf-a-master", driveId: "1kEQgAHhD7VS11ew8OrQuVz-HWeWEcRJE", level: "A-Level", code: "Pure Maths 6042", title: "PURE MATHEMATICS 6042 — Master Archive", summary: "Top-level A-Level Pure Mathematics Google Drive library for Form 5 & Form 6 learners." },
+  { id: "gdf-a-blue", driveId: "1LZnbCg3JxSCwL-gvW0o-t3E4FxlbKZi1", level: "A-Level", code: "Bluebooks P1 & P2", title: "A-Level BLUEBOOKS & PAPERS : PAPER 1 & 2", summary: "Complete A-Level Pure Mathematics Bluebooks and yearly Paper 1 & Paper 2 folders." },
+  { id: "gdf-a-topical", driveId: "1BF1PKawBrrKriTuvr3ZzEvE_BZ1WNiCL", level: "A-Level", code: "Topical Revision", title: "A-Level Math Topical Questions for Revision", summary: "Sorted A-Level Pure Maths topical past-paper questions by syllabus chapter." },
+  { id: "gdf-a-study", driveId: "1DD8xoj6GMpztryEeEAsMaDeGh27nXDLV", level: "A-Level", code: "Form 5 & 6", title: "A-Level STUDY MATERIALS (FORM 5 & 6)", summary: "Form 5 and Form 6 Pure Mathematics notes, Bluebooks, and topical packs." },
+  { id: "gdf-a-syl", driveId: "1IXYVXKOriYTYBqi79WWZO-4zurdj5j9p", level: "A-Level", code: "2024–2030", title: "A-Level 2024 to 2030 SYLLABUS", summary: "Official ZIMSEC Form 5–6 Pure Mathematics 6042 syllabus (2024–2030)." },
+  { id: "gdf-a-2026", driveId: "1ZS8W0slCxTpSs2WKEYncJiMxqxMWxrk7", level: "A-Level", code: "Year 2026", title: "A-Level Pure Maths — 2026 Papers & Solutions", summary: "2026 A-Level Pure Mathematics examination papers and worked marking guides." },
+  { id: "gdf-a-2023", driveId: "12M7XPlsk7GNYYkP_yK6HakULaVnPdOvu", level: "A-Level", code: "Year 2023", title: "A-Level Pure Maths — 2023 Papers Folder", summary: "2023 ZIMSEC A-Level Pure Mathematics Paper 1 & Paper 2 archive." },
+  { id: "gdf-a-2020", driveId: "1CZ1G-TupuHKg0c8cc6IapeFG-c8E51ql", level: "A-Level", code: "Year 2020", title: "A-Level Pure Maths — 2020 Papers Folder", summary: "2020 ZIMSEC A-Level Pure Mathematics examination papers." },
+  { id: "gdf-a-2017", driveId: "1TcrnKayxmBeBVwoflEVOluU76auZYrNc", level: "A-Level", code: "Year 2017", title: "A-Level Pure Maths — 2017 Papers Folder", summary: "2017 ZIMSEC A-Level Pure Mathematics examination papers." },
+  { id: "gdf-a-2012", driveId: "1GckrQhwjb5yl5Qq_bKOvav9MzZ6bbhYZ", level: "A-Level", code: "Year 2012", title: "A-Level Pure Maths — 2012 Papers Folder", summary: "2012 ZIMSEC A-Level Pure Mathematics examination papers." }
+];
+
+// Pre-linked Direct Google Drive PDFs & Google Docs
+const GOOGLE_DRIVE_FILES = [
+  // O-LEVEL
+  { id: "gd-o-2026-doc", driveId: "1joyGETFOh5jv_UCaG61sQGjW-2Idbbyo5GTzBpCyl1M", kind: "doc", level: "O-Level", code: "4004 · 2026 Guide", title: "ZIMSEC O-Level Maths 4004 Worked Solutions & Revision Guide", summary: "Worked solutions compendium for ZIMSEC 4004 Paper 1 & Paper 2 (Factorisation, Percentages, Bases, Standard Form, Mensuration, Variation)." },
+  { id: "gd-o-2025-n1", driveId: "1uultoWmPMaE0YABqpdMD5ysOF7DsGyWp", kind: "pdf", level: "O-Level", code: "4004/1 · Nov 2025", title: "ZIMSEC November 2025 Paper 1 (4004/1)", summary: "Official November 2025 O-Level Mathematics Paper 1 (2h 30m, 100 marks)." },
+  { id: "gd-o-2024-n1", driveId: "1hmhbAg-BAK7lj4RJbG22Sxwbmau-j8TX", kind: "pdf", level: "O-Level", code: "4004/1 · Nov 2024", title: "ZIMSEC November 2024 Paper 1 (4004/1)", summary: "Full 20-page November 2024 O-Level Paper 1 covering Approximation, Ratios, Circle Theorems, Vectors, Inequalities, and Map Scales." },
+  { id: "gd-o-2024-n2", driveId: "1LmPCyFOdOHqQF_PbLaJAhRdOcN4A3RFK", kind: "pdf", level: "O-Level", code: "4004/2 · Nov 2024", title: "ZIMSEC November 2024 Paper 2 (4004/2)", summary: "Section A (52 marks) & Section B (48 marks) including Matrices, VAT/Commission, Electricity Bands, Constructions, and Kinematics." },
+  { id: "gd-o-2024-n2-ms", driveId: "1BFPHtOr1NW1TFy-G_DLE8JZx8fuHnDqa", kind: "pdf", level: "O-Level", code: "4004/2 · N2024 Guide", title: "November 2024 O-Level Maths Paper 2 Marking Guide", summary: "Worked marking guide for ZIMSEC November 2024 Paper 2." },
+  { id: "gd-o-2024-j2-ms", driveId: "1r25jGR9-xGJh0z6jObc5vNrqloIKyMFJ", kind: "pdf", level: "O-Level", code: "4004/2 · J2024 MS", title: "June 2024 Paper 2 Marking Scheme (4004/2)", summary: "Complete M1/A1/B1 marking scheme for June 2024 O-Level Mathematics Paper 2." },
+  { id: "gd-o-2023-j1-ms", driveId: "18jOCc593o0v2a1TtL3u-6dw_VJSgapYR", kind: "pdf", level: "O-Level", code: "4004/1 · J2023 MS", title: "June 2023 O-Level Maths Paper 1 Marking Scheme", summary: "Marking scheme for ZIMSEC June 2023 Mathematics Paper 1." },
+  { id: "gd-o-2020-23-gb", driveId: "1LrF3BC5OSqwKhmFHqi7zmxWlMuIMoMhp", kind: "pdf", level: "O-Level", code: "4004 · 2020–2023", title: "2020 to 2023 O-Level Maths Greenbook", summary: "Compiled ZIMSEC 4004 Greenbook covering 2020–2023 Paper 1 & Paper 2 examinations." },
+  { id: "gd-o-2021-n2", driveId: "1tY9Em8iFQ5HtbpJ8NbLauRqv-EnhF0m6", kind: "pdf", level: "O-Level", code: "4004/2 · Nov 2021", title: "ZIMSEC November 2021 Paper 2 (4004/2)", summary: "Full November 2021 Paper 2 covering Circle Theorems, Matrices, Constructions, Sets, Probability, and Graphs." },
+  { id: "gd-o-spec-p1", driveId: "1Tj-JMC6aXiq2nVAj7GHZSZMTsDPy1415", kind: "pdf", level: "O-Level", code: "4004/1 · Specimen", title: "ZIMSEC 4004/1 Syllabus B Specimen Paper 1", summary: "Official ZIMSEC 4004/1 Specimen Paper (22 pages, non-calculator)." },
+  { id: "gd-o-spec-p2", driveId: "1bgGIb8NPZJSO1WdgOxDS_Fin9mAd3vQe", kind: "pdf", level: "O-Level", code: "4004/2 · Specimen", title: "ZIMSEC 4004/2 Syllabus B Specimen Paper 2", summary: "Official ZIMSEC 4004/2 Specimen Paper covering Hire Purchase, Similar Solids, Exchange Rates, Constructions, and Statistics." },
+  { id: "gd-o-spec-alt", driveId: "1-hYcQOGvNfwDzU69rKsfdDSb2gxD0zK_", kind: "pdf", level: "O-Level", code: "4004/1 · Specimen Alt", title: "4004/1 Specimen Paper (28-Page Edition)", summary: "Complete 4004/1 Specimen Question Paper booklet." },
+  { id: "gd-o-2017-j1", driveId: "1ZU_QciSmN0QHAF0geZvnQTzsmJOVxU6M", kind: "pdf", level: "O-Level", code: "4030/1 · June 2017", title: "ZIMSEC June 2017 Maths Paper 1", summary: "O-Level Mathematics Paper 1 from June 2017 session." },
+  { id: "gd-o-2011-16-gb", driveId: "18xrGXimvIg8pQiKywPrUhwW67h71ABGN", kind: "pdf", level: "O-Level", code: "4008/4030 · 2011–2016", title: "2011 to 2016 O-Level Mathematics Greenbook", summary: "Includes Nov 2011 through June 2016 papers with full suggested solutions." },
+  { id: "gd-o-2013-j1", driveId: "1eKPYRwDX1SkyaEvVqj3vjyUPJpMh39rr", kind: "pdf", level: "O-Level", code: "4008/1 · June 2013", title: "ZIMSEC June 2013 Maths Paper 1", summary: "Full June 2013 Paper 1 (26 printed pages)." },
+  { id: "gd-o-2012-j2", driveId: "1mTuTWzuT5FKUnN45pxY_IA7smVHDG09Y", kind: "pdf", level: "O-Level", code: "4008/2 · June 2012", title: "ZIMSEC June 2012 Maths Paper 2", summary: "Full June 2012 Paper 2 with Bearings, Circle Theorems, Transformations, and Vectors." },
+  { id: "gd-o-2011-n1", driveId: "1oHbPjUNTK8RcO7uap4XI9N06XD-eWx1i", kind: "pdf", level: "O-Level", code: "4008/1 · Nov 2011", title: "ZIMSEC November 2011 Maths Paper 1", summary: "Full November 2011 Paper 1 question booklet." },
+  { id: "gd-o-2011-j2", driveId: "1WRhY9gC0IzGkFPlqgVGj2thY_nhkN2Q9", kind: "pdf", level: "O-Level", code: "4028/2 · June 2011", title: "ZIMSEC June 2011 Maths Paper 2 (4028/2)", summary: "Section A & B Paper 2 covering Logarithms, Loci, Matrices, and Vectors." },
+  { id: "gd-o-2006-10-gb", driveId: "1ZLurZ9YfKCiaO2CuobW4FMd_qMOfjatV", kind: "pdf", level: "O-Level", code: "4008/4028 · 2006–2010", title: "2006 to 2010 Mathematics Greenbook", summary: "Classic ZIMSEC O-Level Greenbook archive covering 2006 to 2010." },
+  { id: "gd-o-2006-08-gb", driveId: "11Bl0R6TXOuUiMAWEnOlIVdRa-pbYuvGz", kind: "pdf", level: "O-Level", code: "4008 · 2006–2008", title: "2006 to 2008 O-Level Mathematics Greenbook", summary: "Compiled 2006–2008 O-Level examination papers." },
+  { id: "gd-o-2006-j2", driveId: "11teiCxPnyPPKlVpztGsekCEWsgjRNFph", kind: "pdf", level: "O-Level", code: "4008/2 · June 2006", title: "ZIMSEC June 2006 Maths Paper 2", summary: "June 2006 Paper 2 with Distance Charts, Venn Diagrams, Bearings, and Velocity Graphs." },
+  { id: "gd-o-2005-j1", driveId: "1gMNEULAYpkbtyKD44k0U3PXQkChOsY7P", kind: "pdf", level: "O-Level", code: "4008/1 · June 2005", title: "ZIMSEC June 2005 Maths Paper 1", summary: "June 2005 O-Level Paper 1 (29 printed pages)." },
+  { id: "gd-o-1999-01-gb", driveId: "1_L6ThaesTElzfoxK_oegi13NYjhmdGsl", kind: "pdf", level: "O-Level", code: "Greenbook · 1999–2001", title: "1999 to 2001 Maths Greenbook", summary: "Historical O-Level Mathematics Greenbook (1999–2001)." },
+  { id: "gd-o-1996-98-gb", driveId: "1sRUWW1UxH5mBpFKKI71G7Ylsjffrxsll", kind: "pdf", level: "O-Level", code: "Greenbook · 1996–1998", title: "1996 to 1998 O-Level Maths Greenbook", summary: "Historical O-Level Mathematics Greenbook (1996–1998)." },
+  { id: "gd-o-1991-n2", driveId: "1NJk3QNFrg_PFafNtVT21dBjxBjvbsmrU", kind: "pdf", level: "O-Level", code: "4008/2 · Nov 1991", title: "ZIMSEC / UCLES November 1991 Maths Paper 2", summary: "Classic 1991 O-Level Mathematics Paper 2." },
+  { id: "gd-o-ans-bk", driveId: "1ueuXmtvbx6coU87rSs5OFRai2mwkK7OE", kind: "pdf", level: "O-Level", code: "Answer Book 3–4", title: "Mathematics Today O-Level Answer Book (Books 3 & 4)", summary: "Complete textbook practice answer key for Form 3 & Form 4 O-Level Mathematics." },
+  // A-LEVEL
+  { id: "gd-a-2026-j2-sol", driveId: "1k83myFjCHJc0ms3GjDbkKdubmWDOeENr", kind: "pdf", level: "A-Level", code: "6042/2 · June 2026 Sol", title: "ZIMSEC June 2026 Paper 2 Solutions — A-Level Pure Maths", summary: "Full worked marking guide & mark allocation for ZIMSEC 6042/2 June 2026 (Inequalities, Modulus, Indices, Variation, Circles)." },
+  { id: "gd-a-2025-n2", driveId: "1bMMcZe7oYHdlXWZ_xW6LSyntN6-UnS9c", kind: "pdf", level: "A-Level", code: "6042/2 · Nov 2025", title: "ZIMSEC November 2025 Paper 2 — A-Level Pure Maths (6042/2)", summary: "Full 3-hour exam paper covering First Principles, Complex Numbers, Differential Equations, Maclaurin Series, Newton-Raphson & Partial Fractions." },
+  { id: "gd-a-2024-j1", driveId: "10m6cOvtfjVtAbfOa742bjh9i4IC1ASmn", kind: "pdf", level: "A-Level", code: "6042/1 · June 2024", title: "June 2024 Paper 1 — A-Level Pure Maths", summary: "ZIMSEC June 2024 A-Level Pure Mathematics Paper 1." },
+  { id: "gd-a-2024-j2", driveId: "10oOsZG7FtODT1cYhLOe9sEVqjvo0sIll", kind: "pdf", level: "A-Level", code: "6042/2 · June 2024", title: "June 2024 Paper 2 — A-Level Pure Maths", summary: "ZIMSEC June 2024 A-Level Pure Mathematics Paper 2." },
+  { id: "gd-a-bb-p1", driveId: "1arn0fLCV02PHAi-v4Ho6TTBWDY9tfBQ6", kind: "pdf", level: "A-Level", code: "Bluebook P1 · 2011–2021", title: "2011–2021 A-Level Pure Maths Paper 1 Bluebook", summary: "Ten-year compiled ZIMSEC A-Level Pure Mathematics Paper 1 Bluebook." },
+  { id: "gd-a-bb-p2", driveId: "1d34Djb2VlVsDukUqZ7r5Hjs7PNv4rw8z", kind: "pdf", level: "A-Level", code: "Bluebook P2 · 2011–2020", title: "2011–2020 A-Level Pure Maths Paper 2 Bluebook", summary: "Complete Paper 2 Bluebook plus Forms 5–6 Pure Mathematics syllabus overview." },
+  { id: "gd-a-hbc", driveId: "1kdxdi8Rm9TYFo9TwewXikkl0CsAaqxmS", kind: "pdf", level: "A-Level", code: "HBC Projects", title: "A-Level ZIMSEC HBC Project Titles (Pure, Stats & Add Maths)", summary: "Approved Heritage-Based Curriculum (HBC) project ideas for A-Level Mathematics students." }
+];
+
+const ELEARNING_CONCEPTS = [
+  { id: "cg-circle", level: "O-Level", title: "Circle Geometry Revision E-Book", code: "Geometry · Circle Theorems", summary: "Angle subtension, cyclic quadrilaterals, tangent-chord properties, and similarity/congruency proofs.", body: "CIRCLE GEOMETRY REVISION GUIDE\n1. Angle Subtension:\n• Angle at the centre = 2 × angle at circumference subtended by the same arc.\n• Angles subtended by the same arc in the same segment are equal.\n• Angle in a semicircle = 90°.\n2. Cyclic Quadrilaterals:\n• Opposite angles of a cyclic quadrilateral sum to 180°.\n• Exterior angle of a cyclic quadrilateral equals the interior opposite angle.\n3. Tangents (Syllabus B & 4004):\n• Tangent is perpendicular to the radius at the point of contact (90°).\n• Tangents from an external point are equal in length.\n• Alternate Segment Theorem: Angle between tangent and chord equals angle in the alternate segment." },
+  { id: "cg-algebra", level: "O-Level", title: "Algebra, Surds, Indices & Variation Guide", code: "Algebra & Variation", summary: "Factorisation, algebraic fractions, change of subject, simultaneous equations, surds, and joint/partial variation.", body: "ALGEBRA & VARIATION CONCEPT GUIDE\n• Difference of Two Squares: a² - b² = (a - b)(a + b), e.g. x² - 9y² = (x - 3y)(x + 3y).\n• Change of Subject: Clear denominators first, collect target-variable terms on one side, factorise out the target.\n• Variation Types (Syllabus B):\n  - Direct: y ∝ x ⇒ y = kx\n  - Inverse: y ∝ 1/x ⇒ y = k/x\n  - Joint: y ∝ xz ⇒ y = kxz\n  - Partial: y = a + bx (two constants a and b solved simultaneously)." },
+  { id: "cg-mensuration", level: "O-Level", title: "Measures, Mensuration & Polygons Guide", code: "Mensuration & Bearings", summary: "Arc length, sector area, prism/cylinder volumes, polygon interior/exterior angles, and three-figure bearings.", body: "MENSURATION & POLYGONS CONCEPT GUIDE\n• Arc Length = (θ / 360) × 2πr | Sector Area = (θ / 360) × πr²\n• Regular Polygon with n sides: Exterior angle = 360° / n; Interior angle = 180° - Exterior angle.\n• Three-Figure Bearings: Always measured clockwise from North (000° to 360°). Reverse bearing = Bearing ± 180°." },
+  { id: "cg-lp-graphs", level: "O-Level", title: "Linear Programming & Travel Graphs", code: "Graphs & Inequalities", summary: "Converting word constraints into inequalities, shading unwanted regions, and interpreting v-t graphs.", body: "LINEAR PROGRAMMING & TRAVEL GRAPHS\n• Solid boundary line for ≤ or ≥; dashed line for < or >.\n• Shade the UNWANTED region so the feasible region R remains clean and unshaded.\n• Test integer points (x, y) inside R to maximise/minimise objective functions.\n• Travel Graphs: Speed/Velocity-Time gradient = acceleration; total area under graph = total distance." },
+  { id: "cg-alevel-pure", level: "A-Level", title: "A-Level Pure Mathematics: Calculus, Series & Complex Numbers", code: "Pure Maths 6042", summary: "First principles, integration by parts/substitution, differential equations, Maclaurin/Taylor series, and Newton-Raphson.", body: "A-LEVEL PURE MATHEMATICS CORE GUIDE\n• Differentiation: Product, Quotient, Chain, Implicit, and Parametric (dy/dx = (dy/dt)/(dx/dt)).\n• Integration: Standard forms, by substitution, and by parts (∫ u dv = uv - ∫ v du).\n• 1st Order Differential Equations: Separate variables ∫ f(y) dy = ∫ g(x) dx + C.\n• Numerical Methods: Newton-Raphson x_{n+1} = x_n - f(x_n)/f'(x_n); Trapezium Rule for bounding area under curves." },
+  { id: "cg-alevel-mech-stats", level: "A-Level", title: "A-Level Mechanics & Statistics Core Guide", code: "Mechanics & Statistics", summary: "Projectile trajectories, Newton's Laws, circular motion, conditional probability, and Normal/Discrete distributions.", body: "A-LEVEL MECHANICS & STATISTICS GUIDE\n• Mechanics Projectiles: x = (V cos θ)t, y = (V sin θ)t - ½gt², trajectory y = x tan θ - (gx²)/(2V² cos² θ).\n• Equilibrium: Resolve horizontally & vertically (ΣFx = 0, ΣFy = 0) and take moments about a pivot.\n• Statistics: Conditional P(A|B) = P(A ∩ B)/P(B); Discrete E(X) = Σ x p(x); Normal distribution standardisation Z = (X - μ)/σ." }
+];
+
+const ELEARNING_STUDIO = [
+  { id: "st-dimensions", level: "O-Level", title: "Mastering Dimensions", code: "Studio Guide 01 · Mensuration & Scale", summary: "Visual breakdown of linear (k), area (k²), and volume (k³) scale factors, plus unit conversion traps.", body: "STUDIO GUIDE 01 — MASTERING DIMENSIONS\n\nWhen a shape or solid is enlarged by linear scale factor k:\n• Lengths & Perimeters scale by k¹\n• Surface Areas & Cross-sections scale by k²\n• Volumes & Masses (uniform density) scale by k³\n\nCOMMON EXAM TRAPS EXPOSED:\n1. Converting 1 m² to cm²: 100 × 100 = 10,000 cm².\n2. Converting 1 m³ to cm³: 100³ = 1,000,000 cm³.\n3. Map Scales (e.g. 1 : 800,000): Area ratio is 1² : 800,000²." },
+  { id: "st-master-hp", level: "O-Level", title: "Mastering Hire Purchase", code: "Studio Guide 02 · Financial Math", summary: "Step-by-step method for Cash Price vs. Hire Purchase Price (Deposit + Total Instalments) and surcharge.", body: "STUDIO GUIDE 02 — MASTERING HIRE PURCHASE\n\n1. Identify Cash Price (C) and Deposit (D, fixed $ or % of C).\n2. Compute Total Monthly Instalments = Monthly Payment × Number of Months.\n3. Hire Purchase Price (HP) = Deposit + Total Monthly Instalments.\n4. Extra Cost (Interest Paid) = HP Price − Cash Price.\n   Percentage Extra = (Extra Cost / Cash Price) × 100%." },
+  { id: "st-decode-hp", level: "O-Level", title: "Decoding Hire Purchase", code: "Studio Guide 03 · Financial Math", summary: "Working backwards from Hire Purchase totals to find missing deposit %, monthly instalment, or cash price.", body: "STUDIO GUIDE 03 — DECODING HIRE PURCHASE\n\n• Finding Monthly Instalment: (HP Price − Deposit) ÷ Number of Months.\n• Finding Deposit %: (Deposit ÷ Cash Price) × 100%.\n• Check whether simple interest applies to the balance after deposit (Cash Price − Deposit) or the full Cash Price." },
+  { id: "st-money-traps", level: "O-Level", title: "How Exam Math Exposes Money Traps", code: "Studio Guide 04 · Consumer Arithmetic", summary: "Exposing traps in hire purchase, compound vs. simple interest, bank commissions, and reverse profit.", body: "STUDIO GUIDE 04 — HOW EXAM MATH EXPOSES MONEY TRAPS\n\nTRAP 1 — PROFIT REVERSAL:\nSelling price $529 at 15% profit ⇒ 115% = $529 ⇒ Cost Price = 529 ÷ 1.15 = $460.\nTRAP 2 — HIDDEN HP MARKUPS:\nLow monthly payments over 24–36 months often add 30%–60% above Cash Price.\nTRAP 3 — EXCHANGE & COMMISSION:\n3% bank commission leaves 97% net payout." },
+  { id: "st-hp-guide", level: "O-Level", title: "Understanding Hire Purchase Math Guide", code: "Studio Guide 05 · Interactive Walkthrough", summary: "Worked ZIMSEC-style example paired with the interactive Hire Purchase Analyzer below.", body: "STUDIO GUIDE 05 — UNDERSTANDING HIRE PURCHASE MATH GUIDE\n\nWORKED EXAMPLE:\nCash Price = $600 | Deposit = 20% ($120) | 12 monthly instalments of $45 ($540).\n• HP Price = $120 + $540 = $660.\n• Extra Paid = $60 (10% above cash price).\n\nUse the interactive Hire Purchase Analyzer below to test custom exam questions." }
+];
+
+const DEFAULT_COMMENT_BANK = [
+  "Consistent attendance and strong command of core syllabus concepts.",
+  "Demonstrates accurate algebraic working; focus on reducing arithmetic slips under timed conditions.",
+  "Good progress in topical assessments; encourage additional Paper 2 structured past-paper practice.",
+  "Needs closer attention to showing all method steps (M1) for full exam credit.",
+  "Exemplary classroom engagement and steady improvement across recent assessments."
+];
+
+function createDefaultState() {
+  return {
+    settings: {
+      activeMonth: "Month of December 2026",
+      oLevelFee: 15,
+      aLevelFee: 30,
+      tutorName: "Senior Mathematics Tutor",
+      adminUser: "admin",
+      adminPass: "2026",
+      commentBank: [...DEFAULT_COMMENT_BANK]
+    },
+    students: [],
+    assessments: [],
+    pastPaperLogs: [],
+    payments: [],
+    attendance: {},
+    topicsCovered: [],
+    tutorRemarks: {},
+    customDriveResources: []
+  };
+}
+
+let appState = createDefaultState();
+let sessionRole = null; // null | 'admin' | 'student'
+let activeStudentId = null;
+let adminPreviewingStudent = false;
+let currentModule = "overview";
+let currentStudentModule = "sdash";
+let currentAcademicTab = "topical";
+let vaultTab = { stu: "folders", adm: "folders" };
+let tracksChart = null;
+let scoresChart = null;
+let stuProgressChart = null;
+
+function uid(prefix) {
+  return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+}
+function todayISO() { return new Date().toISOString().slice(0, 10); }
+function getMondayOfCurrentWeek() {
+  const now = new Date();
+  const day = now.getDay();
+  const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+  return new Date(now.setDate(diff)).toISOString().slice(0, 10);
+}
+function randomPin() { return String(Math.floor(1000 + Math.random() * 9000)); }
+
+function showToast(msg) {
+  const bar = document.getElementById("toast-bar");
+  if (!bar) return;
+  bar.textContent = msg;
+  bar.classList.add("visible");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => bar.classList.remove("visible"), 3400);
+}
+
+function persistState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  } catch (e) { console.warn("localStorage save failed:", e); }
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === "function") {
+      window.notebookAppApi.setAppState(appState);
+    }
+  } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        appState = {
+          ...createDefaultState(),
+          ...parsed,
+          settings: { ...createDefaultState().settings, ...(parsed.settings || {}) }
+        };
+      }
+    }
+  } catch (e) { console.warn("Could not load localStorage state:", e); }
+}
+
+function extractDriveId(url) {
+  if (!url) return "";
+  const patterns = [
+    /\/folders\/([a-zA-Z0-9_-]+)/,
+    /\/file\/d\/([a-zA-Z0-9_-]+)/,
+    /\/document\/d\/([a-zA-Z0-9_-]+)/,
+    /[?&]id=([a-zA-Z0-9_-]+)/
+  ];
+  for (const re of patterns) {
+    const m = url.match(re);
+    if (m && m[1]) return m[1];
+  }
+  return "";
+}
+
+function getAllFolders() {
+  const custom = (appState.customDriveResources || []).filter(r => r.kind === "folder");
+  return [...custom, ...GOOGLE_DRIVE_FOLDERS];
+}
+function getAllDriveFiles() {
+  const custom = (appState.customDriveResources || []).filter(r => r.kind !== "folder");
+  return [...custom, ...GOOGLE_DRIVE_FILES];
+}
+
+/* ==================== AUTHENTICATION ==================== */
+function switchAuthTab(tab) {
+  document.getElementById("tab-student-login").classList.toggle("active", tab === "student");
+  document.getElementById("tab-admin-login").classList.toggle("active", tab === "admin");
+  document.getElementById("form-student-login").classList.toggle("hidden", tab !== "student");
+  document.getElementById("form-admin-login").classList.toggle("hidden", tab !== "admin");
+  document.getElementById("student-login-err").classList.add("hidden");
+  document.getElementById("admin-login-err").classList.add("hidden");
+}
+
+function handleStudentLogin(e) {
+  e.preventDefault();
+  const errEl = document.getElementById("student-login-err");
+  const identifier = document.getElementById("login-stu-id").value.trim().toLowerCase();
+  const pin = document.getElementById("login-stu-pin").value.trim();
+
+  const stu = appState.students.find(s =>
+    s.code.toLowerCase() === identifier || s.name.toLowerCase() === identifier
+  );
+
+  if (!stu) {
+    errEl.textContent = "Student ID or Full Name not found. Ask your tutor for your ID (e.g. MC-101) or click 'Try Demo Student'.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+  if (stu.portalStatus === "Locked") {
+    errEl.textContent = "Your portal account is currently locked. Please contact your Mathematics Clinic tutor.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+  if (String(stu.pin || "") !== pin) {
+    errEl.textContent = "Incorrect Portal PIN. Please check with your tutor and try again.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  errEl.classList.add("hidden");
+  enterStudentSession(stu.id, false);
+}
+
+function launchDemoStudent() {
+  let demo = appState.students.find(s => s.code === "MC-101");
+  if (!demo) {
+    demo = {
+      id: uid("stu"),
+      code: "MC-101",
+      name: "Tatenda Moyo (Demo)",
+      syllabus: "O-Level Syllabus B",
+      formLevel: "Form 4",
+      monthlyFee: 15,
+      parentName: "Mrs. C. Moyo",
+      phone: "+263 77 123 4567",
+      negNote: "Demo Student Account",
+      pin: "1234",
+      portalStatus: "Active",
+      enrolledAt: todayISO()
+    };
+    appState.students.push(demo);
+    appState.assessments.unshift(
+      { id: uid("asmt"), studentId: demo.id, examType: "Topical Mastery Test", topic: "Financial Mathematics (Bills, Interest & Hire Purchase)", score: 42, total: 50, pct: 84, date: todayISO(), month: appState.settings.activeMonth },
+      { id: uid("asmt"), studentId: demo.id, examType: "Monthly Assessment", topic: "Geometry (Angles, Bearings, Polygons, Circle Theorems & Similarity)", score: 38, total: 50, pct: 76, date: todayISO(), month: appState.settings.activeMonth }
+    );
+    appState.pastPaperLogs.unshift(
+      { id: uid("ppl"), studentId: demo.id, paper: "ZIMSEC November 2024 Paper 1 (4004/1)", p1: 78, p2: 81, guideUsed: "Yes — Reviewed with Tutor", date: todayISO() }
+    );
+    appState.attendance[demo.id] = { [getMondayOfCurrentWeek()]: ["P", "P", "P", "L", "P"] };
+    appState.topicsCovered.unshift(
+      { id: uid("tc"), studentId: demo.id, topic: "Financial Mathematics (Bills, Interest & Hire Purchase)", startDate: todayISO(), endDate: todayISO(), status: "Completed", notes: "Completed 4004/2 past paper exercises" }
+    );
+    appState.tutorRemarks[demo.id] = "Strong grasp of Financial Mathematics and Circle Theorems. Continue practicing timed Paper 2 questions from the Google Drive vault.";
+    persistState();
+  }
+  enterStudentSession(demo.id, false);
+  showToast("Signed in as Demo Student (ID: MC-101 · PIN: 1234)");
+}
+
+function handleAdminLogin(e) {
+  e.preventDefault();
+  const errEl = document.getElementById("admin-login-err");
+  const u = document.getElementById("login-admin-user").value.trim();
+  const p = document.getElementById("login-admin-pass").value.trim();
+
+  if (u === (appState.settings.adminUser || "admin") && p === (appState.settings.adminPass || "2026")) {
+    errEl.classList.add("hidden");
+    sessionRole = "admin";
+    activeStudentId = null;
+    adminPreviewingStudent = false;
+    updateShellVisibility();
+    switchModule("overview");
+    showToast("Signed in as Lead Tutor / Admin.");
+  } else {
+    errEl.textContent = "Invalid Admin username or password. Default is admin / 2026.";
+    errEl.classList.remove("hidden");
+  }
+}
+
+function enterStudentSession(stuId, isAdminPreview) {
+  sessionRole = "student";
+  activeStudentId = stuId;
+  adminPreviewingStudent = !!isAdminPreview;
+  updateShellVisibility();
+  switchStudentModule("sdash");
+}
+
+function exitStudentPreview() {
+  sessionRole = "admin";
+  activeStudentId = null;
+  adminPreviewingStudent = false;
+  updateShellVisibility();
+  switchModule("students");
+}
+
+function signOut() {
+  sessionRole = null;
+  activeStudentId = null;
+  adminPreviewingStudent = false;
+  document.getElementById("login-stu-pin").value = "";
+  document.getElementById("login-admin-pass").value = "";
+  updateShellVisibility();
+  showToast("Signed out of Mathematics Clinic Portal.");
+}
+
+function updateShellVisibility() {
+  document.getElementById("auth-gateway").classList.toggle("hidden", sessionRole !== null);
+  document.getElementById("student-shell").classList.toggle("hidden", sessionRole !== "student");
+  document.getElementById("admin-shell").classList.toggle("hidden", sessionRole !== "admin");
+  document.getElementById("hdr-signout-btn").classList.toggle("hidden", sessionRole === null);
+
+  const userPill = document.getElementById("hdr-user-pill");
+  document.getElementById("hdr-month-pill").textContent = appState.settings.activeMonth;
+
+  if (sessionRole === "admin") {
+    userPill.textContent = `Admin · ${appState.students.length} Students`;
+  } else if (sessionRole === "student") {
+    const stu = appState.students.find(s => s.id === activeStudentId);
+    userPill.textContent = stu ? `${stu.name} (${stu.code})` : "Student Portal";
+    const bar = document.getElementById("admin-impersonate-bar");
+    bar.classList.toggle("hidden", !adminPreviewingStudent);
+    if (stu) document.getElementById("impersonate-label").textContent = `Admin Preview Mode: Viewing portal as ${stu.name} (${stu.code})`;
+  } else {
+    userPill.textContent = "Portal Gateway";
+  }
+}
+
+/* ==================== STUDENT PORTAL RENDERING ==================== */
+function switchStudentModule(smod) {
+  currentStudentModule = smod;
+  document.querySelectorAll(".smodule-view").forEach(el => el.classList.add("hidden"));
+  const target = document.getElementById("smod-" + smod);
+  if (target) target.classList.remove("hidden");
+  document.querySelectorAll("#student-nav .nav-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.smod === smod);
+  });
+  renderStudentPortalAll();
+}
+
+function renderStudentPortalAll() {
+  const stu = appState.students.find(s => s.id === activeStudentId);
+  if (!stu) return;
+
+  const att = getStudentAttendanceStats(stu.id);
+  const fee = getStudentFeeSummary(stu);
+  const exams = appState.assessments.filter(a => a.studentId === stu.id);
+  const pps = appState.pastPaperLogs.filter(p => p.studentId === stu.id || p.studentId === "CLASS");
+  const covered = appState.topicsCovered.filter(t => t.studentId === stu.id);
+  const pays = appState.payments.filter(p => p.studentId === stu.id);
+  const avgMark = exams.length ? Math.round(exams.reduce((s, e) => s + e.pct, 0) / exams.length) + "%" : "—";
+
+  // Welcome & KPIs
+  document.getElementById("stu-welcome-title").textContent = `Welcome, ${stu.name}`;
+  document.getElementById("stu-welcome-sub").textContent = `Student ID: ${stu.code} · ${stu.syllabus} (${stu.formLevel}) · Guardian: ${stu.parentName}`;
+  document.getElementById("stu-dash-kpis").innerHTML = `
+    <div class="figure-card"><div class="figure-label">Assessment Average</div><div class="figure-value">${avgMark}</div><div class="figure-delta">${exams.length} topical &amp; exam scores</div></div>
+    <div class="figure-card"><div class="figure-label">Mon–Fri Attendance</div><div class="figure-value">${att.pct !== null ? att.pct + "%" : "—"}</div><div class="figure-delta">${att.present}P · ${att.late}L · ${att.absent}A</div></div>
+    <div class="figure-card"><div class="figure-label">Google Drive Papers</div><div class="figure-value">${getAllFolders().length + getAllDriveFiles().length}</div><div class="figure-delta positive">O-Level &amp; A-Level Full Access</div></div>
+    <div class="figure-card"><div class="figure-label">Monthly Fee Balance</div><div class="figure-value">$${fee.balance.toFixed(2)}</div><div class="figure-delta ${fee.balance === 0 ? "positive" : "error"}">${fee.balance === 0 ? "Account Cleared" : "Balance Due"}</div></div>
+  `;
+
+  // Quick Folders
+  const quickFolders = [
+    GOOGLE_DRIVE_FOLDERS[0],
+    GOOGLE_DRIVE_FOLDERS[2],
+    GOOGLE_DRIVE_FOLDERS[8],
+    GOOGLE_DRIVE_FOLDERS[9]
+  ];
+  document.getElementById("stu-quick-folders").innerHTML = quickFolders.map(f => `
+    <div class="status-banner" style="background:var(--background);">
+      <div>
+        <span class="tag tag-navy">${f.level}</span>
+        <div style="font-weight:600; margin-top:2px;">${f.title}</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-sm" onclick="switchStudentModule('svault'); previewDriveResource('${f.id}','folder','stu')">Browse</button>
+        <a class="btn btn-secondary btn-sm" href="https://drive.google.com/drive/folders/${f.driveId}" target="_blank" rel="noopener">Open Drive</a>
+      </div>
+    </div>
+  `).join("");
+
+  // Recent Activity
+  const remark = appState.tutorRemarks[stu.id] || "No tutor remarks posted yet for this month.";
+  document.getElementById("stu-recent-activity").innerHTML = `
+    <div class="status-banner ok" style="margin-bottom:var(--space-md);">
+      <div><strong>Latest Tutor Remark:</strong><div style="margin-top:4px; color:var(--on-surface);">${remark}</div></div>
+    </div>
+    ${exams.slice(0, 4).map(e => `
+      <div style="display:flex; justify-content:space-between; padding:0.45rem 0; border-bottom:var(--hairline);">
+        <span><strong>${e.topic}</strong> <span class="tag">${e.examType}</span></span>
+        <strong>${e.pct}%</strong>
+      </div>
+    `).join("") || `<p style="color:var(--on-surface-variant);">No assessment scores recorded yet.</p>`}
+  `;
+
+  // Vault
+  renderVault("stu");
+
+  // Marks & Progress
+  document.getElementById("stu-marks-table").innerHTML = exams.length ? `
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Exam</th><th>Topic</th><th class="num">Score</th><th class="num">%</th></tr></thead>
+      <tbody>${exams.map(e => `<tr><td>${e.date}</td><td>${e.examType}</td><td>${e.topic}</td><td class="num">${e.score}/${e.total}</td><td class="num"><strong>${e.pct}%</strong></td></tr>`).join("")}</tbody>
+    </table></div>
+  ` : `<p style="color:var(--on-surface-variant);">No topical tests logged yet.</p>`;
+
+  document.getElementById("stu-pp-table").innerHTML = pps.length ? `
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Past Paper</th><th class="num">P1</th><th class="num">P2</th><th>Guide</th></tr></thead>
+      <tbody>${pps.map(p => `<tr><td>${p.date}</td><td>${p.paper}</td><td class="num">${p.p1 !== null ? p.p1 + "%" : "—"}</td><td class="num">${p.p2 !== null ? p.p2 + "%" : "—"}</td><td><span class="tag tag-navy">${p.guideUsed}</span></td></tr>`).join("")}</tbody>
+    </table></div>
+  ` : `<p style="color:var(--on-surface-variant);">No past paper logs recorded yet.</p>`;
+
+  if (currentStudentModule === "smarks" && typeof Chart !== "undefined") {
+    const ctx = document.getElementById("chart-stu-progress");
+    if (ctx) {
+      if (stuProgressChart) stuProgressChart.destroy();
+      const ordered = [...exams].reverse();
+      stuProgressChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: ordered.length ? ordered.map(e => e.topic.slice(0, 22)) : ["No scores yet"],
+          datasets: [{
+            label: "Score (%)",
+            data: ordered.length ? ordered.map(e => e.pct) : [0],
+            borderColor: "#14213d",
+            backgroundColor: "rgba(212, 162, 67, 0.25)",
+            fill: true,
+            tension: 0.25
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+      });
+    }
+  }
+
+  // Attendance & Topics
+  const weeks = appState.attendance[stu.id] || {};
+  const weekKeys = Object.keys(weeks).sort().reverse();
+  document.getElementById("stu-att-history").innerHTML = weekKeys.length ? `
+    <div class="table-wrap"><table>
+      <thead><tr><th>Week Of</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th></tr></thead>
+      <tbody>${weekKeys.map(wk => `<tr><td>${wk}</td>${weeks[wk].map(d => `<td><span class="tag ${d==="P"?"tag-ok":d==="A"?"tag-alert":"tag-gold"}">${d}</span></td>`).join("")}</tr>`).join("")}</tbody>
+    </table></div>
+  ` : `<p style="color:var(--on-surface-variant);">No weekly attendance logs recorded yet.</p>`;
+
+  document.getElementById("stu-topics-list").innerHTML = covered.length ? covered.map(t => `
+    <div style="padding:0.55rem 0; border-bottom:var(--hairline);">
+      <div><strong>${t.topic}</strong> <span class="tag ${t.status==="Completed"?"tag-ok":"tag-navy"}">${t.status}</span></div>
+      <div style="font-size:0.82rem; color:var(--on-surface-variant);">${t.startDate} → ${t.endDate}${t.notes ? " · " + t.notes : ""}</div>
+    </div>
+  `).join("") : `<p style="color:var(--on-surface-variant);">No covered topics assigned yet.</p>`;
+
+  // Fees & Receipts
+  document.getElementById("stu-fees-body").innerHTML = `
+    <div class="status-banner ${fee.balance === 0 ? "ok" : "alert"}" style="margin-bottom:var(--space-md);">
+      <span>Monthly Rate: <strong>$${fee.due.toFixed(2)}</strong> · Paid: <strong>$${fee.paid.toFixed(2)}</strong></span>
+      <span>Remaining Balance: <strong>$${fee.balance.toFixed(2)}</strong></span>
+    </div>
+    <div class="panel">
+      <h3>Official Receipts</h3>
+      ${pays.length ? pays.map(p => `
+        <div class="status-banner ok" style="margin-bottom:var(--space-xs);">
+          <span><strong>${p.receiptNo}</strong> · $${p.amount.toFixed(2)} (${p.month} · ${p.method})</span>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" onclick="previewReceipt('${p.id}', 'stu-receipt-preview')">View / Print</button>
+            <button class="btn btn-secondary btn-sm" onclick="downloadReceiptFile('${p.id}')">Download .TXT</button>
+          </div>
+        </div>
+      `).join("") : `<p style="color:var(--on-surface-variant);">No payments logged yet.</p>`}
+    </div>
+  `;
+
+  // Report Card
+  document.getElementById("stu-report-output").innerHTML = buildReportCardHTML(stu, appState.settings.activeMonth);
+
+  // Account Details
+  document.getElementById("stu-account-details").innerHTML = `
+    <h3>My Portal Profile</h3>
+    <p><strong>Student ID:</strong> <span class="tag tag-navy">${stu.code}</span></p>
+    <p><strong>Full Name:</strong> ${stu.name}</p>
+    <p><strong>Syllabus Track:</strong> ${stu.syllabus} (${stu.formLevel})</p>
+    <p><strong>Guardian:</strong> ${stu.parentName} (${stu.phone || "—"})</p>
+    <p><strong>Portal Status:</strong> <span class="tag tag-ok">${stu.portalStatus || "Active"}</span></p>
+  `;
+}
+
+function changeStudentPin(e) {
+  e.preventDefault();
+  const stu = appState.students.find(s => s.id === activeStudentId);
+  if (!stu) return;
+  const oldPin = document.getElementById("sp-old").value.trim();
+  const newPin = document.getElementById("sp-new").value.trim();
+  const confirmPin = document.getElementById("sp-confirm").value.trim();
+  if (oldPin !== String(stu.pin || "")) { showToast("Current PIN is incorrect."); return; }
+  if (newPin !== confirmPin) { showToast("New PIN entries do not match."); return; }
+  stu.pin = newPin;
+  persistState();
+  e.target.reset();
+  showToast("Your Portal PIN has been updated.");
+}
+
+/* ==================== GOOGLE DRIVE VAULT & E-LEARNING ==================== */
+function switchVaultTab(tab, scope) {
+  vaultTab[scope] = tab;
+  const tabsId = scope === "stu" ? "svault-tabs" : "avault-tabs";
+  document.querySelectorAll(`#${tabsId} .subtab`).forEach(b => {
+    b.classList.toggle("active", b.dataset.vtab === tab);
+  });
+  const viewer = document.getElementById(scope + "-vault-viewer");
+  if (viewer) viewer.classList.add("hidden");
+  const hpPanel = document.getElementById(scope + "-hp-panel");
+  if (hpPanel) {
+    hpPanel.classList.toggle("hidden", tab !== "studio");
+    if (tab === "studio") calcHP(scope === "stu" ? "s" : "a");
+  }
+  renderVault(scope);
+}
+
+function renderVault(scope) {
+  const tab = vaultTab[scope];
+  const listEl = document.getElementById(scope + "-vault-list");
+  if (!listEl) return;
+  const q = (document.getElementById((scope === "stu" ? "svault-search" : "avault-search"))?.value || "").toLowerCase();
+  const lvl = document.getElementById((scope === "stu" ? "svault-level" : "avault-level"))?.value || "ALL";
+
+  let items = [];
+  if (tab === "folders") items = getAllFolders();
+  else if (tab === "drivefiles") items = getAllDriveFiles();
+  else if (tab === "concepts") items = ELEARNING_CONCEPTS;
+  else items = ELEARNING_STUDIO;
+
+  const filtered = items.filter(item => {
+    const matchQ = !q || item.title.toLowerCase().includes(q) || (item.code || "").toLowerCase().includes(q) || (item.summary || "").toLowerCase().includes(q);
+    const matchL = lvl === "ALL" || item.level === lvl;
+    return matchQ && matchL;
+  });
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div class="empty-state"><h3>No Matching Materials</h3><p>Clear your search query or change the O-Level / A-Level filter to view all resources.</p></div>`;
+    return;
+  }
+
+  if (tab === "folders") {
+    listEl.innerHTML = filtered.map(f => `
+      <article class="figure-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:var(--space-sm);">
+        <div>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); margin-bottom:var(--space-xs);">
+            <span class="tag tag-navy">${f.level}</span>
+            <span class="tag tag-gold">Drive Folder</span>
+            <span class="tag">${f.code || "Archive"}</span>
+          </div>
+          <h3 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); font-size:1.05rem; color:var(--primary);">${f.title}</h3>
+          <p style="margin:0; font-size:0.86rem; color:var(--on-surface-variant);">${f.summary || ""}</p>
+        </div>
+        <div class="btn-row" style="margin-top:var(--space-xs);">
+          <button class="btn btn-primary btn-sm" onclick="previewDriveResource('${f.id}','folder','${scope}')">Browse Inside Portal</button>
+          <a class="btn btn-secondary btn-sm" href="https://drive.google.com/drive/folders/${f.driveId}" target="_blank" rel="noopener">Open in Drive ↗</a>
+        </div>
+      </article>
+    `).join("");
+  } else if (tab === "drivefiles") {
+    listEl.innerHTML = filtered.map(f => {
+      const openUrl = f.kind === "doc"
+        ? `https://docs.google.com/document/d/${f.driveId}/view`
+        : `https://drive.google.com/file/d/${f.driveId}/view`;
+      const dlUrl = f.kind === "doc"
+        ? `https://docs.google.com/document/d/${f.driveId}/export?format=pdf`
+        : `https://drive.google.com/uc?export=download&id=${f.driveId}`;
+      return `
+        <article class="figure-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:var(--space-sm);">
+          <div>
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); margin-bottom:var(--space-xs);">
+              <span class="tag tag-navy">${f.level}</span>
+              <span class="tag tag-ok">${f.kind === "doc" ? "Google Doc" : "PDF Paper"}</span>
+              <span class="tag">${f.code || "Exam"}</span>
+            </div>
+            <h3 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); font-size:1.03rem; color:var(--primary);">${f.title}</h3>
+            <p style="margin:0; font-size:0.86rem; color:var(--on-surface-variant);">${f.summary || ""}</p>
+          </div>
+          <div class="btn-row" style="margin-top:var(--space-xs);">
+            <button class="btn btn-primary btn-sm" onclick="previewDriveResource('${f.id}','${f.kind}','${scope}')">Read in Portal</button>
+            <a class="btn btn-gold btn-sm" href="${dlUrl}" target="_blank" rel="noopener">Download</a>
+            <a class="btn btn-secondary btn-sm" href="${openUrl}" target="_blank" rel="noopener">Drive ↗</a>
+          </div>
+        </article>
+      `;
+    }).join("");
+  } else {
+    listEl.innerHTML = filtered.map(item => `
+      <article class="figure-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:var(--space-sm);">
+        <div>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); margin-bottom:var(--space-xs);">
+            <span class="tag tag-navy">${item.level}</span>
+            <span class="tag">${item.code}</span>
+          </div>
+          <h3 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); font-size:1.05rem; color:var(--primary);">${item.title}</h3>
+          <p style="margin:0; font-size:0.86rem; color:var(--on-surface-variant);">${item.summary}</p>
+        </div>
+        <div class="btn-row" style="margin-top:var(--space-xs);">
+          <button class="btn btn-primary btn-sm" onclick="previewTextGuide('${item.id}','${scope}')">Read Guide</button>
+          <button class="btn btn-secondary btn-sm" onclick="downloadTextGuide('${item.id}')">Download .TXT</button>
+        </div>
+      </article>
+    `).join("");
+  }
+}
+
+function previewDriveResource(resId, kind, scope) {
+  const pool = kind === "folder" ? getAllFolders() : getAllDriveFiles();
+  const item = pool.find(x => x.id === resId);
+  const viewer = document.getElementById(scope + "-vault-viewer");
+  if (!item || !viewer) return;
+
+  let embedUrl = "";
+  let openUrl = "";
+  let dlHtml = "";
+  if (kind === "folder") {
+    embedUrl = `https://drive.google.com/embeddedfolderview?id=${item.driveId}#list`;
+    openUrl = `https://drive.google.com/drive/folders/${item.driveId}`;
+  } else if (kind === "doc") {
+    embedUrl = `https://docs.google.com/document/d/${item.driveId}/preview`;
+    openUrl = `https://docs.google.com/document/d/${item.driveId}/view`;
+    dlHtml = `<a class="btn btn-gold btn-sm" href="https://docs.google.com/document/d/${item.driveId}/export?format=pdf" target="_blank" rel="noopener">Download PDF</a>`;
+  } else {
+    embedUrl = `https://drive.google.com/file/d/${item.driveId}/preview`;
+    openUrl = `https://drive.google.com/file/d/${item.driveId}/view`;
+    dlHtml = `<a class="btn btn-gold btn-sm" href="https://drive.google.com/uc?export=download&id=${item.driveId}" target="_blank" rel="noopener">Download PDF</a>`;
+  }
+
+  viewer.classList.remove("hidden");
+  viewer.innerHTML = `
+    <div class="reader-box" style="margin-bottom:var(--space-lg);">
+      <div class="reader-header">
+        <div>
+          <span class="tag tag-navy">${item.level}</span> <span class="tag">${item.code || "Google Drive"}</span>
+          <h3 style="margin:var(--space-xs) 0 0; font-family:var(--font-headline); color:var(--primary);">${item.title}</h3>
+        </div>
+        <div class="btn-row">
+          ${dlHtml}
+          <a class="btn btn-primary btn-sm" href="${openUrl}" target="_blank" rel="noopener">Open Full Screen in Google Drive ↗</a>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('${scope}-vault-viewer').classList.add('hidden')">Close Viewer</button>
+        </div>
+      </div>
+      <div class="status-banner" style="margin-bottom:var(--space-sm);">
+        <span>If Google Drive asks for sign-in or does not preview inside the embedded frame, click <strong>Open Full Screen in Google Drive ↗</strong> or ensure the Drive folder is shared as "Anyone with the link can view".</span>
+      </div>
+      <iframe class="drive-iframe" src="${embedUrl}" allow="autoplay" title="${item.title}"></iframe>
+    </div>
+  `;
+  viewer.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function previewTextGuide(itemId, scope) {
+  const item = [...ELEARNING_CONCEPTS, ...ELEARNING_STUDIO].find(x => x.id === itemId);
+  const viewer = document.getElementById(scope + "-vault-viewer");
+  if (!item || !viewer) return;
+  viewer.classList.remove("hidden");
+  viewer.innerHTML = `
+    <div class="reader-box" style="margin-bottom:var(--space-lg);">
+      <div class="reader-header">
+        <div>
+          <span class="tag tag-navy">${item.level}</span> <span class="tag">${item.code}</span>
+          <h3 style="margin:var(--space-xs) 0 0; font-family:var(--font-headline); color:var(--primary);">${item.title}</h3>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-gold btn-sm" onclick="downloadTextGuide('${item.id}')">Download (.TXT)</button>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('${scope}-vault-viewer').classList.add('hidden')">Close</button>
+        </div>
+      </div>
+      <div class="reader-body"><pre>${item.body}</pre></div>
+    </div>
+  `;
+  viewer.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function downloadTextGuide(itemId) {
+  const item = [...ELEARNING_CONCEPTS, ...ELEARNING_STUDIO].find(x => x.id === itemId);
+  if (!item) return;
+  triggerDownload(`${item.title}\n${item.code} | ${item.level}\n===================================\n\n${item.body}`, item.id + ".txt");
+  showToast(`Downloaded ${item.title}.`);
+}
+
+function toggleDrivePublisher() {
+  document.getElementById("drive-publisher-form").classList.toggle("hidden");
+}
+
+function addCustomDriveResource(e) {
+  e.preventDefault();
+  const title = document.getElementById("pub-title").value.trim();
+  const level = document.getElementById("pub-level").value;
+  const kindRaw = document.getElementById("pub-kind").value;
+  const url = document.getElementById("pub-url").value.trim();
+  const code = document.getElementById("pub-code").value.trim() || "Custom Drive";
+  const summary = document.getElementById("pub-summary").value.trim() || "Added by Lead Tutor.";
+
+  const driveId = extractDriveId(url);
+  if (!driveId) {
+    showToast("Could not read a valid Google Drive link. Paste a standard Drive file or folder URL.");
+    return;
+  }
+  const kind = kindRaw === "folder" ? "folder" : (url.includes("/document/d/") ? "doc" : "pdf");
+  appState.customDriveResources.unshift({ id: uid("cdr"), driveId, kind, level, code, title, summary });
+  persistState();
+  e.target.reset();
+  toggleDrivePublisher();
+  renderVault("adm");
+  renderOverview();
+  showToast(`Published "${title}" to the Student Vault.`);
+}
+
+function calcHP(prefix) {
+  const cash = parseFloat(document.getElementById(prefix + "hp-cash")?.value) || 0;
+  const depPct = parseFloat(document.getElementById(prefix + "hp-dep")?.value) || 0;
+  const mos = parseFloat(document.getElementById(prefix + "hp-mos")?.value) || 0;
+  const inst = parseFloat(document.getElementById(prefix + "hp-inst")?.value) || 0;
+  const res = document.getElementById(prefix + "hp-result");
+  if (!res) return;
+  const deposit = cash * (depPct / 100);
+  const totalInst = mos * inst;
+  const hpTotal = deposit + totalInst;
+  const extra = hpTotal - cash;
+  const extraPct = cash > 0 ? ((extra / cash) * 100).toFixed(1) : "0.0";
+  res.innerHTML = `<span>Deposit: <strong>$${deposit.toFixed(2)}</strong> · Instalments: <strong>$${totalInst.toFixed(2)}</strong></span><span>HP Price: <strong>$${hpTotal.toFixed(2)}</strong> (Extra: $${extra.toFixed(2)} / ${extraPct}%)</span>`;
+}
+
+/* ==================== ADMIN MODULES ==================== */
+function switchModule(mod) {
+  currentModule = mod;
+  document.querySelectorAll(".module-view").forEach(el => el.classList.add("hidden"));
+  const target = document.getElementById("mod-" + mod);
+  if (target) target.classList.remove("hidden");
+  document.querySelectorAll("#main-nav .nav-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.mod === mod);
+  });
+  renderAll();
+}
+
+function switchAcademicTab(tab) {
+  currentAcademicTab = tab;
+  document.querySelectorAll("#mod-academics .subtab").forEach(b => b.classList.toggle("active", b.dataset.ac === tab));
+  document.getElementById("ac-tab-topical").classList.toggle("hidden", tab !== "topical");
+  document.getElementById("ac-tab-pastpapers").classList.toggle("hidden", tab !== "pastpapers");
+}
+
+function updateDefaultFeeForSyllabus() {
+  const sylEl = document.getElementById("stu-syllabus");
+  const feeEl = document.getElementById("stu-fee");
+  const formEl = document.getElementById("stu-form");
+  const editId = document.getElementById("stu-edit-id");
+  if (!sylEl || !feeEl || (editId && editId.value)) return;
+  if (sylEl.value === "A-Level") {
+    feeEl.value = appState.settings.aLevelFee || 30;
+    if (formEl) formEl.value = "Form 5 (Lower 6)";
+  } else {
+    feeEl.value = appState.settings.oLevelFee || 15;
+    if (formEl && formEl.value.includes("Form 5")) formEl.value = "Form 4";
+  }
+}
+
+function saveStudent(e) {
+  e.preventDefault();
+  const editId = document.getElementById("stu-edit-id").value;
+  const name = document.getElementById("stu-name").value.trim();
+  const syllabus = document.getElementById("stu-syllabus").value;
+  const formLevel = document.getElementById("stu-form").value;
+  const monthlyFee = parseFloat(document.getElementById("stu-fee").value) || 0;
+  const parentName = document.getElementById("stu-parent").value.trim();
+  const phone = document.getElementById("stu-phone").value.trim();
+  const negNote = document.getElementById("stu-neg-note").value.trim();
+  const portalStatus = document.getElementById("stu-status").value;
+  const pinInput = document.getElementById("stu-pin").value.trim();
+
+  if (!name || !parentName) return;
+
+  if (editId) {
+    const idx = appState.students.findIndex(s => s.id === editId);
+    if (idx !== -1) {
+      appState.students[idx] = {
+        ...appState.students[idx],
+        name, syllabus, formLevel, monthlyFee, parentName, phone, negNote, portalStatus,
+        pin: pinInput || appState.students[idx].pin || randomPin()
+      };
+      showToast(`Updated ${name} (PIN: ${appState.students[idx].pin}).`);
+    }
+  } else {
+    const nextNum = 101 + appState.students.length;
+    const code = "MC-" + String(nextNum);
+    const pin = pinInput || randomPin();
+    appState.students.push({
+      id: uid("stu"), code, name, syllabus, formLevel, monthlyFee, parentName, phone, negNote,
+      pin, portalStatus, enrolledAt: todayISO()
+    });
+    showToast(`Enrolled ${name} — ID: ${code} · PIN: ${pin}`);
+  }
+  resetStudentForm();
+  persistState();
+  renderAll();
+}
+
+function editStudent(id) {
+  const s = appState.students.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById("stu-edit-id").value = s.id;
+  document.getElementById("stu-name").value = s.name;
+  document.getElementById("stu-syllabus").value = s.syllabus;
+  document.getElementById("stu-form").value = s.formLevel;
+  document.getElementById("stu-fee").value = s.monthlyFee;
+  document.getElementById("stu-pin").value = s.pin || "";
+  document.getElementById("stu-status").value = s.portalStatus || "Active";
+  document.getElementById("stu-parent").value = s.parentName;
+  document.getElementById("stu-phone").value = s.phone || "";
+  document.getElementById("stu-neg-note").value = s.negNote || "";
+  document.getElementById("student-form-title").textContent = `Edit ${s.name}`;
+  document.getElementById("stu-submit-btn").textContent = "Save Changes";
+  document.getElementById("stu-cancel-btn").classList.remove("hidden");
+}
+
+function resetStudentForm() {
+  document.getElementById("student-form").reset();
+  document.getElementById("stu-edit-id").value = "";
+  document.getElementById("student-form-title").textContent = "Enroll New Student";
+  document.getElementById("stu-submit-btn").textContent = "Enroll & Create Login";
+  document.getElementById("stu-cancel-btn").classList.add("hidden");
+  updateDefaultFeeForSyllabus();
+}
+
+function copyStudentLogin(id) {
+  const s = appState.students.find(x => x.id === id);
+  if (!s) return;
+  const text = `Mathematics Clinic Student Portal Login\nStudent: ${s.name}\nStudent ID: ${s.code}\nPortal PIN: ${s.pin}\nTrack: ${s.syllabus}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(`Copied login for ${s.name} (${s.code} / PIN: ${s.pin})`));
+  } else {
+    showToast(`Login — ID: ${s.code} | PIN: ${s.pin}`);
+  }
+}
+
+function toggleStudentLock(id) {
+  const s = appState.students.find(x => x.id === id);
+  if (!s) return;
+  s.portalStatus = s.portalStatus === "Locked" ? "Active" : "Locked";
+  persistState();
+  renderStudents();
+  showToast(`${s.name} portal access set to ${s.portalStatus}.`);
+}
+
+function deleteStudent(id, btn) {
+  if (btn.dataset.armed !== "true") {
+    btn.dataset.armed = "true";
+    btn.textContent = "Confirm?";
+    return;
+  }
+  appState.students = appState.students.filter(s => s.id !== id);
+  appState.assessments = appState.assessments.filter(a => a.studentId !== id);
+  appState.pastPaperLogs = appState.pastPaperLogs.filter(p => p.studentId !== id);
+  appState.payments = appState.payments.filter(p => p.studentId !== id);
+  appState.topicsCovered = appState.topicsCovered.filter(t => t.studentId !== id);
+  delete appState.attendance[id];
+  delete appState.tutorRemarks[id];
+  persistState();
+  renderAll();
+  showToast("Student record removed.");
+}
+
+function populateStudentSelects() {
+  const ids = ["ac-student", "pp-student", "fee-student", "rep-student", "portal-student", "tc-student", "tc-filter-student"];
+  ids.forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = "";
+    if (id === "tc-filter-student") sel.add(new Option("All Enrolled Students", "ALL"));
+    if (id === "pp-student" && appState.students.length > 0) sel.add(new Option("Whole Class Cohort", "CLASS"));
+    if (appState.students.length === 0) {
+      sel.add(new Option("— Enroll a student first —", ""));
+    } else {
+      appState.students.forEach(s => sel.add(new Option(`${s.name} (${s.code} · ${s.syllabus})`, s.id)));
+    }
+    if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+  });
+
+  const ppSel = document.getElementById("pp-paper");
+  if (ppSel && ppSel.options.length === 0) {
+    getAllDriveFiles().forEach(p => ppSel.add(new Option(`${p.title} [${p.code}]`, p.title)));
+  }
+  populateTopicsForSelectedStudent("ac-student", "ac-topic");
+  populateTopicsForSelectedStudent("tc-student", "tc-topic");
+  showStudentFeeContext();
+}
+
+function populateTopicsForSelectedStudent(studentSelectId, topicSelectId) {
+  const sSel = document.getElementById(studentSelectId);
+  const tSel = document.getElementById(topicSelectId);
+  if (!sSel || !tSel) return;
+  const stu = appState.students.find(x => x.id === sSel.value);
+  const track = stu ? stu.syllabus : "O-Level Syllabus B";
+  const topics = SYLLABUS_TOPICS[track] || SYLLABUS_TOPICS["O-Level Syllabus B"];
+  tSel.innerHTML = "";
+  topics.forEach(t => tSel.add(new Option(t, t)));
+}
+
+function saveTopicalScore(e) {
+  e.preventDefault();
+  const studentId = document.getElementById("ac-student").value;
+  if (!studentId) { showToast("Please enroll a student first."); return; }
+  const examType = document.getElementById("ac-exam-type").value;
+  const topic = document.getElementById("ac-topic").value;
+  const score = parseFloat(document.getElementById("ac-score").value);
+  const total = parseFloat(document.getElementById("ac-total").value);
+  const date = document.getElementById("ac-date").value;
+  const pct = total > 0 ? Math.round((score / total) * 100) : 0;
+
+  appState.assessments.unshift({ id: uid("asmt"), studentId, examType, topic, score, total, pct, date, month: appState.settings.activeMonth });
+  persistState();
+  renderAll();
+  showToast(`Recorded ${pct}% for ${topic}.`);
+}
+
+function savePastPaperAttempt(e) {
+  e.preventDefault();
+  const studentId = document.getElementById("pp-student").value;
+  if (!studentId) { showToast("Please enroll a student first."); return; }
+  const paper = document.getElementById("pp-paper").value;
+  const p1Raw = document.getElementById("pp-p1-score").value;
+  const p2Raw = document.getElementById("pp-p2-score").value;
+  const p1 = p1Raw !== "" ? parseFloat(p1Raw) : null;
+  const p2 = p2Raw !== "" ? parseFloat(p2Raw) : null;
+  if (p1 === null && p2 === null) { showToast("Enter at least Paper 1 or Paper 2 score."); return; }
+  const guideUsed = document.getElementById("pp-guide-used").value;
+  const date = document.getElementById("pp-date").value;
+  appState.pastPaperLogs.unshift({ id: uid("ppl"), studentId, paper, p1, p2, guideUsed, date });
+  persistState();
+  renderAll();
+  showToast(`Logged past paper attempt.`);
+}
+
+function getStudentFeeSummary(student) {
+  const paid = appState.payments.filter(p => p.studentId === student.id).reduce((sum, p) => sum + p.amount, 0);
+  const balance = Math.max(0, student.monthlyFee - paid);
+  return { due: student.monthlyFee, paid, balance };
+}
+
+function showStudentFeeContext() {
+  const sel = document.getElementById("fee-student");
+  const box = document.getElementById("fee-student-context");
+  const amtEl = document.getElementById("fee-amount");
+  if (!sel || !box) return;
+  const stu = appState.students.find(s => s.id === sel.value);
+  if (!stu) { box.classList.add("hidden"); return; }
+  const summary = getStudentFeeSummary(stu);
+  box.classList.remove("hidden");
+  box.className = "status-banner " + (summary.balance > 0 ? "alert" : "ok");
+  box.innerHTML = `<span><strong>${stu.syllabus}</strong> · Rate: $${stu.monthlyFee}/mo</span><span>Balance Due: <strong>$${summary.balance.toFixed(2)}</strong></span>`;
+  if (amtEl && summary.balance > 0) amtEl.value = summary.balance;
+}
+
+function recordPayment(e) {
+  e.preventDefault();
+  const studentId = document.getElementById("fee-student").value;
+  if (!studentId) { showToast("Enroll a student before recording fees."); return; }
+  const amount = parseFloat(document.getElementById("fee-amount").value);
+  const method = document.getElementById("fee-method").value;
+  const month = document.getElementById("fee-month").value;
+  const note = document.getElementById("fee-note").value.trim();
+  const receiptNo = "REC-" + String(1001 + appState.payments.length);
+  const payment = { id: uid("pay"), receiptNo, studentId, amount, method, month, note, date: todayISO() };
+  appState.payments.unshift(payment);
+  persistState();
+  renderAll();
+  previewReceipt(payment.id, "receipt-preview-wrap");
+  showToast(`Receipt ${receiptNo} issued for $${amount.toFixed(2)}.`);
+}
+
+function previewReceipt(payId, containerId) {
+  const pay = appState.payments.find(p => p.id === payId);
+  const wrap = document.getElementById(containerId || "receipt-preview-wrap");
+  if (!pay || !wrap) return;
+  const stu = appState.students.find(s => s.id === pay.studentId);
+  const summary = stu ? getStudentFeeSummary(stu) : { due: pay.amount, paid: pay.amount, balance: 0 };
+  wrap.classList.remove("hidden");
+  wrap.innerHTML = `
+    <div class="print-sheet">
+      <div class="print-sheet-header">
+        <div>
+          <div class="figure-label">Official Fee Receipt — Mathematics Clinic</div>
+          <h3 style="margin:0; font-family:var(--font-headline); font-size:1.35rem; color:var(--primary);">Receipt #${pay.receiptNo}</h3>
+          <div>Date: ${pay.date} · Billing Period: ${pay.month}</div>
+        </div>
+        <div class="btn-row no-print">
+          <button class="btn btn-gold btn-sm" onclick="window.print()">Print / Save PDF</button>
+          <button class="btn btn-secondary btn-sm" onclick="downloadReceiptFile('${pay.id}')">Download (.TXT)</button>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('${containerId || "receipt-preview-wrap"}').classList.add('hidden')">Close</button>
+        </div>
+      </div>
+      <div class="card-grid">
+        <div>
+          <div class="figure-label">Student &amp; Guardian</div>
+          <div><strong>${stu ? stu.name : "Student"}</strong> (${stu ? stu.code : ""})</div>
+          <div>Parent: ${stu ? stu.parentName : "—"}</div>
+          <div>Track: ${stu ? stu.syllabus : "—"}</div>
+        </div>
+        <div>
+          <div class="figure-label">Payment Breakdown</div>
+          <div>Amount Paid: <strong>$${pay.amount.toFixed(2)} USD</strong></div>
+          <div>Method: ${pay.method}</div>
+          <div>Remaining Balance: <strong>$${summary.balance.toFixed(2)} USD</strong></div>
+          ${pay.note ? `<div>Note: ${pay.note}</div>` : ``}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function downloadReceiptFile(payId) {
+  const pay = appState.payments.find(p => p.id === payId);
+  if (!pay) return;
+  const stu = appState.students.find(s => s.id === pay.studentId);
+  const summary = stu ? getStudentFeeSummary(stu) : { balance: 0 };
+  const text = `MATHEMATICS CLINIC — OFFICIAL FEE RECEIPT\nReceipt No: ${pay.receiptNo}\nDate: ${pay.date}\nBilling Month: ${pay.month}\nStudent: ${stu ? stu.name : ""} (${stu ? stu.code : ""})\nSyllabus: ${stu ? stu.syllabus : ""}\nParent: ${stu ? stu.parentName : ""}\nAmount Paid: USD ${pay.amount.toFixed(2)}\nPayment Method: ${pay.method}\nRemaining Balance: USD ${summary.balance.toFixed(2)}\nNotes: ${pay.note || stu?.negNote || "Standard tuition fee"}`;
+  triggerDownload(text, `${pay.receiptNo}.txt`);
+}
+
+function toggleAttendanceDay(studentId, weekKey, dayIndex) {
+  if (!appState.attendance[studentId]) appState.attendance[studentId] = {};
+  if (!appState.attendance[studentId][weekKey]) appState.attendance[studentId][weekKey] = ["P","P","P","P","P"];
+  const cycle = ["P", "A", "L"];
+  const curr = appState.attendance[studentId][weekKey][dayIndex] || "P";
+  appState.attendance[studentId][weekKey][dayIndex] = cycle[(cycle.indexOf(curr) + 1) % cycle.length];
+  persistState();
+  renderAll();
+}
+
+function getStudentAttendanceStats(studentId) {
+  const weeks = appState.attendance[studentId] || {};
+  let present = 0, late = 0, absent = 0, total = 0;
+  Object.values(weeks).forEach(days => {
+    days.forEach(d => {
+      total++;
+      if (d === "P") present++;
+      else if (d === "L") late++;
+      else if (d === "A") absent++;
+    });
+  });
+  const pct = total > 0 ? Math.round(((present + late) / total) * 100) : null;
+  return { present, late, absent, total, pct };
+}
+
+function triggerDownload(content, filename) {
+  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function applyCommentFromBank() {
+  const bank = document.getElementById("rep-bank");
+  const remark = document.getElementById("rep-remark");
+  if (!bank || !remark || !bank.value) return;
+  remark.value = remark.value ? remark.value + " " + bank.value : bank.value;
+}
+
+function saveTutorRemark() {
+  const stuId = document.getElementById("rep-student")?.value;
+  const remark = document.getElementById("rep-remark")?.value.trim();
+  if (!stuId) { showToast("Select a student first."); return; }
+  appState.tutorRemarks[stuId] = remark;
+  persistState();
+  renderReportCard();
+  showToast("Tutor remark saved.");
+}
+
+function buildReportCardHTML(stu, month) {
+  const att = getStudentAttendanceStats(stu.id);
+  const exams = appState.assessments.filter(a => a.studentId === stu.id);
+  const pps = appState.pastPaperLogs.filter(p => p.studentId === stu.id || p.studentId === "CLASS");
+  const covered = appState.topicsCovered.filter(t => t.studentId === stu.id);
+  const fee = getStudentFeeSummary(stu);
+  const avgMark = exams.length ? Math.round(exams.reduce((s, e) => s + e.pct, 0) / exams.length) + "%" : "—";
+  const remarkText = appState.tutorRemarks[stu.id] || "Pending tutor remarks.";
+
+  return `
+    <div class="print-sheet">
+      <div class="print-sheet-header">
+        <div>
+          <div class="figure-label">Mathematics Clinic · Official Academic Report</div>
+          <h2 style="margin:0; font-family:var(--font-headline); color:var(--primary);">${stu.name}</h2>
+          <div>ID: ${stu.code} · ${stu.syllabus} (${stu.formLevel}) · Parent: ${stu.parentName}</div>
+        </div>
+        <div style="text-align:right;">
+          <span class="tag tag-navy">${month}</span>
+          <div style="margin-top:var(--space-xs); font-size:0.85rem;">Issued: ${todayISO()}</div>
+        </div>
+      </div>
+      <div class="kpi-grid" style="margin-bottom:var(--space-md);">
+        <div class="figure-card"><div class="figure-label">Topical / Exam Avg</div><div class="figure-value">${avgMark}</div></div>
+        <div class="figure-card"><div class="figure-label">Mon–Fri Attendance</div><div class="figure-value">${att.pct !== null ? att.pct + "%" : "—"}</div><div class="figure-delta">${att.present}P · ${att.late}L · ${att.absent}A</div></div>
+        <div class="figure-card"><div class="figure-label">Topics Covered</div><div class="figure-value">${covered.length}</div></div>
+        <div class="figure-card"><div class="figure-label">Fee Status</div><div class="figure-value">${fee.balance === 0 ? "Cleared" : "$" + fee.balance.toFixed(0) + " Due"}</div></div>
+      </div>
+      <h3 style="font-family:var(--font-headline); color:var(--primary); margin:var(--space-md) 0 var(--space-xs);">Topical Tests &amp; Examination Marks</h3>
+      ${exams.length ? `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Exam</th><th>Topic</th><th class="num">Score</th><th class="num">%</th></tr></thead><tbody>${exams.map(e => `<tr><td>${e.date}</td><td>${e.examType}</td><td>${e.topic}</td><td class="num">${e.score}/${e.total}</td><td class="num"><strong>${e.pct}%</strong></td></tr>`).join("")}</tbody></table></div>` : `<p style="color:var(--on-surface-variant);">No topical scores recorded yet.</p>`}
+      <h3 style="font-family:var(--font-headline); color:var(--primary); margin:var(--space-md) 0 var(--space-xs);">Past Paper Breakdown (Paper 1 vs. Paper 2)</h3>
+      ${pps.length ? `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Past Paper</th><th class="num">P1</th><th class="num">P2</th><th>Marking Guide</th></tr></thead><tbody>${pps.map(p => `<tr><td>${p.date}</td><td>${p.paper}</td><td class="num">${p.p1 !== null ? p.p1 + "%" : "—"}</td><td class="num">${p.p2 !== null ? p.p2 + "%" : "—"}</td><td>${p.guideUsed}</td></tr>`).join("")}</tbody></table></div>` : `<p style="color:var(--on-surface-variant);">No past paper logs recorded yet.</p>`}
+      <div class="panel" style="margin-top:var(--space-md); background:var(--background);">
+        <div class="figure-label">Teacher / Tutor Notes &amp; Behaviour Remarks</div>
+        <p style="margin:var(--space-xs) 0 0;">${remarkText}</p>
+        <div style="margin-top:var(--space-sm); font-size:0.82rem; color:var(--on-surface-variant);">Signed: <strong>${appState.settings.tutorName}</strong> · Mathematics Clinic</div>
+      </div>
+    </div>
+  `;
+}
+
+function downloadReportText(overrideStuId) {
+  const stuId = overrideStuId || document.getElementById("rep-student")?.value;
+  const stu = appState.students.find(s => s.id === stuId);
+  if (!stu) { showToast("No student selected."); return; }
+  const month = document.getElementById("rep-month")?.value || appState.settings.activeMonth;
+  const att = getStudentAttendanceStats(stu.id);
+  const exams = appState.assessments.filter(a => a.studentId === stu.id);
+  const pps = appState.pastPaperLogs.filter(p => p.studentId === stu.id || p.studentId === "CLASS");
+  const remark = appState.tutorRemarks[stu.id] || "No remarks entered yet.";
+  let txt = `MATHEMATICS CLINIC — MONTHLY REPORT CARD\nPeriod: ${month}\nStudent: ${stu.name} (${stu.code})\nSyllabus: ${stu.syllabus} | ${stu.formLevel}\nParent: ${stu.parentName}\n\nATTENDANCE: Present ${att.present} | Late ${att.late} | Absent ${att.absent} | Rate: ${att.pct !== null ? att.pct + "%" : "—"}\n\nASSESSMENTS:\n`;
+  exams.forEach(a => { txt += `- ${a.topic} (${a.examType}): ${a.score}/${a.total} (${a.pct}%) on ${a.date}\n`; });
+  txt += `\nPAST PAPERS:\n`;
+  pps.forEach(p => { txt += `- ${p.paper}: P1=${p.p1 ?? "—"}%, P2=${p.p2 ?? "—"}% (${p.guideUsed})\n`; });
+  txt += `\nTUTOR REMARKS:\n${remark}\nSigned: ${appState.settings.tutorName}`;
+  triggerDownload(txt, `${stu.name.replace(/\s+/g, "_")}_Report.txt`);
+}
+
+function saveTopicCoverage(e) {
+  e.preventDefault();
+  const studentId = document.getElementById("tc-student").value;
+  if (!studentId) { showToast("Enroll a student first."); return; }
+  appState.topicsCovered.unshift({
+    id: uid("tc"),
+    studentId,
+    topic: document.getElementById("tc-topic").value,
+    startDate: document.getElementById("tc-start").value,
+    endDate: document.getElementById("tc-end").value,
+    status: document.getElementById("tc-status").value,
+    notes: document.getElementById("tc-notes").value.trim()
+  });
+  persistState();
+  renderAll();
+  showToast("Saved topic coverage.");
+}
+
+function saveSettings(e) {
+  e.preventDefault();
+  appState.settings.activeMonth = document.getElementById("set-month").value.trim() || "Month of December 2026";
+  appState.settings.oLevelFee = parseFloat(document.getElementById("set-olevel-fee").value) || 15;
+  appState.settings.aLevelFee = parseFloat(document.getElementById("set-alevel-fee").value) || 30;
+  appState.settings.tutorName = document.getElementById("set-tutor").value.trim() || "Senior Mathematics Tutor";
+  appState.settings.adminUser = document.getElementById("set-admin-user").value.trim() || "admin";
+  appState.settings.adminPass = document.getElementById("set-admin-pass").value.trim() || "2026";
+  persistState();
+  renderAll();
+  showToast("Settings & admin credentials saved.");
+}
+
+function addBankComment() {
+  const inp = document.getElementById("new-bank-comment");
+  if (!inp || !inp.value.trim()) return;
+  appState.settings.commentBank.push(inp.value.trim());
+  inp.value = "";
+  persistState();
+  renderSettings();
+  showToast("Added remark to comment bank.");
+}
+
+function removeBankComment(idx) {
+  appState.settings.commentBank.splice(idx, 1);
+  persistState();
+  renderSettings();
+}
+
+function exportWorkspaceJSON() {
+  triggerDownload(JSON.stringify(appState, null, 2), "mathematics_clinic_backup.json");
+  showToast("Workspace JSON backup downloaded.");
+}
+
+function importWorkspaceJSON(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data || !Array.isArray(data.students)) throw new Error("Invalid backup file");
+      appState = { ...createDefaultState(), ...data, settings: { ...createDefaultState().settings, ...(data.settings || {}) } };
+      persistState();
+      renderAll();
+      showToast(`Imported backup (${appState.students.length} students restored).`);
+    } catch (err) {
+      showToast("Could not import file: invalid JSON backup.");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+}
+
+function resetWorkspace(btn) {
+  if (btn.dataset.armed !== "true") {
+    btn.dataset.armed = "true";
+    btn.textContent = "Click again to confirm reset";
+    return;
+  }
+  btn.dataset.armed = "false";
+  btn.textContent = "Reset Workspace";
+  appState = createDefaultState();
+  persistState();
+  renderAll();
+  showToast("Workspace reset to clean blank state.");
+}
+
+/* ==================== ADMIN RENDER FUNCTIONS ==================== */
+function renderOverview() {
+  updateShellVisibility();
+  const totalDue = appState.students.reduce((s, x) => s + x.monthlyFee, 0);
+  const totalPaid = appState.payments.reduce((s, x) => s + x.amount, 0);
+  const totalBal = Math.max(0, totalDue - totalPaid);
+  let attPresent = 0, attTotal = 0;
+  appState.students.forEach(s => { const st = getStudentAttendanceStats(s.id); attPresent += st.present + st.late; attTotal += st.total; });
+  const avgAtt = attTotal > 0 ? Math.round((attPresent / attTotal) * 100) + "%" : "—";
+
+  document.getElementById("kpi-students").textContent = appState.students.length;
+  document.getElementById("kpi-students-sub").textContent = `${appState.students.filter(s => s.portalStatus !== "Locked").length} active student logins`;
+  document.getElementById("kpi-fees").textContent = `$${totalPaid.toFixed(0)}`;
+  document.getElementById("kpi-fees-sub").textContent = `$${totalBal.toFixed(0)} outstanding balance`;
+  document.getElementById("kpi-att").textContent = avgAtt;
+  document.getElementById("kpi-att-sub").textContent = `${attTotal} Mon–Fri sessions logged`;
+  document.getElementById("kpi-vault").textContent = getAllFolders().length + getAllDriveFiles().length;
+
+  document.getElementById("overview-empty").classList.toggle("hidden", appState.students.length > 0);
+  document.getElementById("overview-charts").classList.toggle("hidden", appState.students.length === 0);
+
+  const overdue = appState.students.filter(s => getStudentFeeSummary(s).balance > 0);
+  document.getElementById("overview-alerts").innerHTML = overdue.length
+    ? `<div class="status-banner alert"><span><strong>Fee Balance Alert:</strong> ${overdue.length} student(s) have unpaid balances for ${appState.settings.activeMonth}.</span><button class="btn btn-secondary btn-sm" onclick="switchModule('fees')">Manage Fees</button></div>`
+    : ``;
+
+  if (appState.students.length > 0 && typeof Chart !== "undefined" && currentModule === "overview") {
+    const tracks = ["O-Level Syllabus A", "O-Level Syllabus B", "A-Level"];
+    const counts = tracks.map(t => appState.students.filter(s => s.syllabus === t).length);
+    const avgs = tracks.map(t => {
+      const ids = new Set(appState.students.filter(s => s.syllabus === t).map(s => s.id));
+      const list = appState.assessments.filter(a => ids.has(a.studentId));
+      return list.length ? Math.round(list.reduce((s, a) => s + a.pct, 0) / list.length) : 0;
+    });
+    const palette = ["#14213d", "#8a6a35", "#2d5a4a"];
+    if (tracksChart) tracksChart.destroy();
+    tracksChart = new Chart(document.getElementById("chart-tracks"), {
+      type: "bar", data: { labels: ["O-Level Syl A", "O-Level Syl B", "A-Level"], datasets: [{ data: counts, backgroundColor: palette }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+    if (scoresChart) scoresChart.destroy();
+    scoresChart = new Chart(document.getElementById("chart-scores"), {
+      type: "bar", data: { labels: ["O-Level Syl A", "O-Level Syl B", "A-Level"], datasets: [{ data: avgs, backgroundColor: palette }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }
+    });
+  }
+}
+
+function renderStudents() {
+  const wrap = document.getElementById("students-table-wrap");
+  if (!wrap) return;
+  const q = (document.getElementById("stu-search")?.value || "").toLowerCase();
+  const track = document.getElementById("stu-filter-track")?.value || "ALL";
+  const rows = appState.students.filter(s => {
+    const matchQ = !q || s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q) || s.parentName.toLowerCase().includes(q);
+    return matchQ && (track === "ALL" || s.syllabus === track);
+  });
+
+  if (rows.length === 0) {
+    wrap.innerHTML = `<div class="empty-state"><h3>No Students Enrolled Yet</h3><p>Register a learner on the left to automatically generate their Student ID and Portal PIN.</p></div>`;
+    return;
+  }
+
+  wrap.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID &amp; PIN</th><th>Student</th><th>Syllabus</th><th class="num">Fee</th><th>Portal</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${rows.map(s => `
+            <tr>
+              <td>
+                <div><span class="tag tag-navy">${s.code}</span></div>
+                <div style="font-size:0.78rem; margin-top:2px; font-weight:600;">PIN: ${s.pin || "—"}</div>
+              </td>
+              <td><strong>${s.name}</strong><div style="font-size:0.78rem; color:var(--on-surface-variant);">${s.parentName} ${s.phone ? "· " + s.phone : ""}</div></td>
+              <td>${s.syllabus}<div style="font-size:0.78rem; color:var(--on-surface-variant);">${s.formLevel}</div></td>
+              <td class="num">$${s.monthlyFee.toFixed(0)}</td>
+              <td><span class="tag ${s.portalStatus === "Locked" ? "tag-alert" : "tag-ok"}">${s.portalStatus || "Active"}</span></td>
+              <td>
+                <div class="btn-row">
+                  <button class="btn btn-gold btn-sm" onclick="enterStudentSession('${s.id}', true)">View Portal</button>
+                  <button class="btn btn-secondary btn-sm" onclick="copyStudentLogin('${s.id}')">Copy Login</button>
+                  <button class="btn btn-secondary btn-sm" onclick="toggleStudentLock('${s.id}')">${s.portalStatus === "Locked" ? "Unlock" : "Lock"}</button>
+                  <button class="btn btn-secondary btn-sm" onclick="editStudent('${s.id}')">Edit</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}', this)">Remove</button>
+                </div>
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderAcademics() {
+  const topWrap = document.getElementById("topical-ledger-wrap");
+  const ppWrap = document.getElementById("pp-ledger-wrap");
+  if (topWrap) {
+    topWrap.innerHTML = appState.assessments.length ? `
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Student</th><th>Exam</th><th>Topic</th><th class="num">Score</th><th class="num">%</th></tr></thead>
+      <tbody>${appState.assessments.map(a => { const stu = appState.students.find(s => s.id === a.studentId); return `<tr><td>${a.date}</td><td><strong>${stu ? stu.name : "Student"}</strong></td><td><span class="tag">${a.examType}</span></td><td>${a.topic}</td><td class="num">${a.score}/${a.total}</td><td class="num"><strong>${a.pct}%</strong></td></tr>`; }).join("")}</tbody></table></div>
+    ` : `<div class="empty-state"><h3>No Topical Assessments Logged</h3><p>Log scores on the left; they appear immediately in the student's portal.</p></div>`;
+  }
+  if (ppWrap) {
+    ppWrap.innerHTML = appState.pastPaperLogs.length ? `
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Student</th><th>Past Paper</th><th class="num">P1</th><th class="num">P2</th><th>Guide</th></tr></thead>
+      <tbody>${appState.pastPaperLogs.map(p => { const stu = p.studentId === "CLASS" ? { name: "Whole Class" } : appState.students.find(s => s.id === p.studentId); return `<tr><td>${p.date}</td><td><strong>${stu ? stu.name : "Student"}</strong></td><td>${p.paper}</td><td class="num">${p.p1 !== null ? p.p1 + "%" : "—"}</td><td class="num">${p.p2 !== null ? p.p2 + "%" : "—"}</td><td><span class="tag tag-navy">${p.guideUsed}</span></td></tr>`; }).join("")}</tbody></table></div>
+    ` : `<div class="empty-state"><h3>No Past Paper Logs Yet</h3><p>Record Paper 1 vs. Paper 2 practice marks here.</p></div>`;
+  }
+}
+
+function renderFees() {
+  const overdue = appState.students.filter(s => getStudentFeeSummary(s).balance > 0);
+  document.getElementById("fee-alerts-box").innerHTML = overdue.map(s => {
+    const b = getStudentFeeSummary(s).balance;
+    return `<div class="status-banner alert"><span><strong>Balance Alert:</strong> ${s.name} (${s.code}) owes <strong>$${b.toFixed(2)}</strong>. Parent: ${s.parentName}</span><span class="tag tag-alert">Due</span></div>`;
+  }).join("");
+
+  document.getElementById("fee-balances-wrap").innerHTML = appState.students.length ? `
+    <div class="table-wrap"><table><thead><tr><th>Student</th><th>Track</th><th class="num">Rate</th><th class="num">Paid</th><th class="num">Balance</th><th>Status</th></tr></thead>
+    <tbody>${appState.students.map(s => { const f = getStudentFeeSummary(s); return `<tr><td><strong>${s.name}</strong></td><td>${s.syllabus}</td><td class="num">$${f.due.toFixed(2)}</td><td class="num">$${f.paid.toFixed(2)}</td><td class="num"><strong>$${f.balance.toFixed(2)}</strong></td><td>${f.balance === 0 ? `<span class="tag tag-ok">Cleared</span>` : `<span class="tag tag-alert">Due</span>`}</td></tr>`; }).join("")}</tbody></table></div>
+  ` : `<div class="empty-state"><h3>No Fee Accounts</h3><p>Enrolled students appear here automatically.</p></div>`;
+
+  document.getElementById("receipts-table-wrap").innerHTML = appState.payments.length ? `
+    <div class="table-wrap"><table><thead><tr><th>Receipt #</th><th>Date</th><th>Student</th><th>Method</th><th class="num">Amount</th><th>View</th></tr></thead>
+    <tbody>${appState.payments.map(p => { const stu = appState.students.find(s => s.id === p.studentId); return `<tr><td><span class="tag">${p.receiptNo}</span></td><td>${p.date}</td><td>${stu ? stu.name : "Student"}</td><td>${p.method}</td><td class="num"><strong>$${p.amount.toFixed(2)}</strong></td><td><button class="btn btn-secondary btn-sm" onclick="previewReceipt('${p.id}','receipt-preview-wrap')">View / PDF</button></td></tr>`; }).join("")}</tbody></table></div>
+  ` : `<p style="color:var(--on-surface-variant);">No receipts issued yet.</p>`;
+}
+
+function renderAttendance() {
+  const wrap = document.getElementById("attendance-table-wrap");
+  const weekInput = document.getElementById("att-week");
+  if (!wrap || !weekInput) return;
+  if (!weekInput.value) weekInput.value = getMondayOfCurrentWeek();
+  const wk = weekInput.value;
+  if (appState.students.length === 0) {
+    wrap.innerHTML = `<div class="empty-state"><h3>Attendance Register Empty</h3><p>Enroll students first to mark Monday–Friday attendance.</p></div>`;
+    return;
+  }
+  const days = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+  wrap.innerHTML = `
+    <div class="table-wrap"><table><thead><tr><th>Student</th><th>Track</th>${days.map(d => `<th style="text-align:center;">${d}</th>`).join("")}<th class="num">Rate</th></tr></thead>
+    <tbody>${appState.students.map(s => {
+      const wkArr = (appState.attendance[s.id] && appState.attendance[s.id][wk]) ? appState.attendance[s.id][wk] : ["—","—","—","—","—"];
+      const st = getStudentAttendanceStats(s.id);
+      return `<tr><td><strong>${s.name}</strong></td><td>${s.syllabus}</td>${days.map((d, i) => `<td style="text-align:center;"><button class="att-btn" data-state="${wkArr[i]}" onclick="toggleAttendanceDay('${s.id}','${wk}',${i})">${wkArr[i]}</button></td>`).join("")}<td class="num">${st.pct !== null ? st.pct + "%" : "—"}</td></tr>`;
+    }).join("")}</tbody></table></div>
+  `;
+}
+
+function renderReportCard() {
+  const out = document.getElementById("report-card-output");
+  const stuId = document.getElementById("rep-student")?.value;
+  const month = document.getElementById("rep-month")?.value || appState.settings.activeMonth;
+  const bankSel = document.getElementById("rep-bank");
+  const remBox = document.getElementById("rep-remark");
+  if (bankSel) {
+    const prev = bankSel.value;
+    bankSel.innerHTML = `<option value="">— Insert standard remark —</option>`;
+    appState.settings.commentBank.forEach(c => bankSel.add(new Option(c, c)));
+    if (prev) bankSel.value = prev;
+  }
+  const stu = appState.students.find(s => s.id === stuId);
+  if (!stu) {
+    out.innerHTML = `<div class="empty-state"><h3>No Student Selected</h3><p>Enroll a student first to generate their monthly report card.</p></div>`;
+    return;
+  }
+  if (remBox && document.activeElement !== remBox) remBox.value = appState.tutorRemarks[stu.id] || "";
+  out.innerHTML = buildReportCardHTML(stu, month);
+}
+
+function renderParentPortal() {
+  const wrap = document.getElementById("portal-content");
+  const stu = appState.students.find(s => s.id === document.getElementById("portal-student")?.value);
+  if (!stu) {
+    wrap.innerHTML = `<div class="empty-state"><h3>No Student Enrolled</h3><p>Enroll a student first to view their family summary.</p></div>`;
+    return;
+  }
+  const att = getStudentAttendanceStats(stu.id);
+  const fee = getStudentFeeSummary(stu);
+  wrap.innerHTML = `
+    <div class="status-banner ok" style="margin-bottom:var(--space-md);">
+      <span>Login Credentials — <strong>ID:</strong> ${stu.code} · <strong>PIN:</strong> ${stu.pin}</span>
+      <button class="btn btn-primary btn-sm" onclick="enterStudentSession('${stu.id}', true)">Open Full Student Portal ↗</button>
+    </div>
+    <div class="kpi-grid">
+      <div class="figure-card"><div class="figure-label">Learner</div><div class="figure-value" style="font-size:1.35rem;">${stu.name}</div><div class="figure-delta">${stu.syllabus}</div></div>
+      <div class="figure-card"><div class="figure-label">Attendance</div><div class="figure-value">${att.pct !== null ? att.pct + "%" : "—"}</div></div>
+      <div class="figure-card"><div class="figure-label">Fee Balance</div><div class="figure-value">$${fee.balance.toFixed(2)}</div></div>
+    </div>
+  `;
+}
+
+function renderSettings() {
+  document.getElementById("set-month").value = appState.settings.activeMonth;
+  document.getElementById("set-olevel-fee").value = appState.settings.oLevelFee;
+  document.getElementById("set-alevel-fee").value = appState.settings.aLevelFee;
+  document.getElementById("set-tutor").value = appState.settings.tutorName;
+  document.getElementById("set-admin-user").value = appState.settings.adminUser || "admin";
+  document.getElementById("set-admin-pass").value = appState.settings.adminPass || "2026";
+  document.getElementById("bank-list-wrap").innerHTML = appState.settings.commentBank.map((c, idx) => `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-xs); padding:0.4rem 0.6rem; background:var(--background); border:var(--hairline);">
+      <span style="font-size:0.84rem;">${c}</span>
+      <button type="button" class="btn btn-danger btn-sm" onclick="removeBankComment(${idx})">×</button>
+    </div>
+  `).join("");
+}
+
+function renderTopicsCovered() {
+  const wrap = document.getElementById("topics-covered-wrap");
+  const filterId = document.getElementById("tc-filter-student")?.value || "ALL";
+  const list = appState.topicsCovered.filter(t => filterId === "ALL" || t.studentId === filterId);
+  wrap.innerHTML = list.length ? `
+    <div class="table-wrap"><table><thead><tr><th>Student</th><th>Syllabus Topic</th><th>Start</th><th>End</th><th>Status</th><th>Notes</th></tr></thead>
+    <tbody>${list.map(t => { const stu = appState.students.find(s => s.id === t.studentId); return `<tr><td><strong>${stu ? stu.name : "Student"}</strong></td><td>${t.topic}</td><td>${t.startDate}</td><td>${t.endDate}</td><td><span class="tag ${t.status==="Completed"?"tag-ok":"tag-navy"}">${t.status}</span></td><td>${t.notes || "—"}</td></tr>`; }).join("")}</tbody></table></div>
+  ` : `<div class="empty-state"><h3>No Topics Logged Yet</h3><p>Assign syllabus topics with start and end dates on the left.</p></div>`;
+}
+
+function renderAll() {
+  populateStudentSelects();
+  renderOverview();
+  renderStudents();
+  renderAcademics();
+  renderFees();
+  renderAttendance();
+  renderVault("adm");
+  renderReportCard();
+  renderParentPortal();
+  renderSettings();
+  renderTopicsCovered();
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  loadState();
+  ["ac-date", "pp-date", "tc-start", "tc-end"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = todayISO();
+  });
+  const attWeek = document.getElementById("att-week");
+  if (attWeek) attWeek.value = getMondayOfCurrentWeek();
+  updateShellVisibility();
+});
+</script>
+</body>
+</html>
