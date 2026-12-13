@@ -6,6 +6,8 @@
   <title>Mathematics Clinic — School Management &amp; Student Portal</title>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
   <style>
     :root {
       color-scheme: light;
@@ -625,6 +627,7 @@
     </div>
     <div class="header-meta">
       <span class="header-pill" id="hdr-month-pill">Month of December 2026</span>
+      <span class="header-pill" id="hdr-sync-pill">Local Mode</span>
       <span class="header-pill" id="hdr-user-pill">Portal Gateway</span>
       <button class="header-btn hidden" id="hdr-signout-btn" onclick="signOut()">Sign Out</button>
     </div>
@@ -634,6 +637,7 @@
 <!-- ==================== AUTHENTICATION GATEWAY ==================== -->
 <section id="auth-gateway" class="auth-shell">
   <div class="auth-card">
+    <div id="cloud-login-status" class="status-banner hidden" style="margin-bottom:var(--space-md);"></div>
     <div class="auth-tabs" role="tablist">
       <button class="auth-tab active" id="tab-student-login" onclick="switchAuthTab('student')">Student / Parent Login</button>
       <button class="auth-tab" id="tab-admin-login" onclick="switchAuthTab('admin')">Admin / Tutor Login</button>
@@ -1339,6 +1343,7 @@
           </div>
           <div id="bank-list-wrap" style="display: grid; gap: var(--space-xs);"></div>
           <div class="btn-row" style="margin-top: var(--space-sm);">
+            <button type="button" class="btn btn-ok" onclick="forcePushToCloud()">Push Local Data to Cloud</button>
             <button type="button" class="btn btn-gold" onclick="exportWorkspaceJSON()">Export Backup (.JSON)</button>
             <label class="btn btn-secondary" style="cursor:pointer;">
               Import Backup (.JSON)
@@ -1392,7 +1397,161 @@
 <div class="toast-bar" id="toast-bar" role="status" aria-live="polite"></div>
 
 <script>
+// =========================================================================
+// FIREBASE CLOUD CONFIG — PASTE YOUR 6 VALUES FROM FIREBASE CONSOLE BELOW
+// =========================================================================
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBNeRmaDhnY-j67t08Fmg2vhyI1zS-W6do",
+  authDomain: "mathematics-clinic-32f2e.firebaseapp.com",
+  projectId: "mathematics-clinic-32f2e",
+  storageBucket: "mathematics-clinic-32f2e.firebasestorage.app",
+  messagingSenderId: "422391675212",
+  appId: "1:422391675212:web:0dacf24afcabb98c3bb7e9",
+  measurementId: "G-D9XC8DVZ6K"
+};
+// =========================================================================
+
 const STORAGE_KEY = "math_clinic_portal_v2_state";
+let firestoreDb = null;
+let cloudDocRef = null;
+let cloudReady = false;
+
+function isFirebaseConfigured() {
+  return Boolean(
+    FIREBASE_CONFIG &&
+    FIREBASE_CONFIG.apiKey &&
+    !String(FIREBASE_CONFIG.apiKey).startsWith("PASTE_") &&
+    FIREBASE_CONFIG.projectId &&
+    !String(FIREBASE_CONFIG.projectId).startsWith("PASTE_")
+  );
+}
+
+function setCloudStatusUI(state, text) {
+  const pill = document.getElementById("hdr-sync-pill");
+  const banner = document.getElementById("cloud-login-status");
+  if (pill) {
+    pill.textContent = text;
+    if (state === "live") {
+      pill.style.borderColor = "#7fd1ae";
+      pill.style.color = "#d6f5e6";
+    } else if (state === "error") {
+      pill.style.borderColor = "#f5a3a3";
+      pill.style.color = "#ffd6d6";
+    } else {
+      pill.style.borderColor = "";
+      pill.style.color = "";
+    }
+  }
+  if (banner) {
+    if (state === "local") {
+      banner.classList.add("hidden");
+    } else {
+      banner.classList.remove("hidden");
+      banner.className = "status-banner " + (state === "live" ? "ok" : state === "error" ? "alert" : "");
+      banner.textContent = state === "live"
+        ? "School Cloud Connected — Student logins, marks & Drive links sync live."
+        : state === "error"
+          ? "Cloud sync error — check your Firebase config or Firestore security rules."
+          : "Connecting to School Cloud database...";
+    }
+  }
+}
+
+function mergeIncomingState(incoming) {
+  if (!incoming || typeof incoming !== "object") return;
+  const def = createDefaultState();
+  appState = {
+    ...def,
+    ...incoming,
+    settings: { ...def.settings, ...(incoming.settings || {}) },
+    students: Array.isArray(incoming.students) ? incoming.students : [],
+    assessments: Array.isArray(incoming.assessments) ? incoming.assessments : [],
+    pastPaperLogs: Array.isArray(incoming.pastPaperLogs) ? incoming.pastPaperLogs : [],
+    payments: Array.isArray(incoming.payments) ? incoming.payments : [],
+    attendance: incoming.attendance && typeof incoming.attendance === "object" ? incoming.attendance : {},
+    topicsCovered: Array.isArray(incoming.topicsCovered) ? incoming.topicsCovered : [],
+    tutorRemarks: incoming.tutorRemarks && typeof incoming.tutorRemarks === "object" ? incoming.tutorRemarks : {},
+    customDriveResources: Array.isArray(incoming.customDriveResources) ? incoming.customDriveResources : []
+  };
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+}
+
+function initFirebaseCloud() {
+  if (!isFirebaseConfigured()) {
+    setCloudStatusUI("local", "Local Mode");
+    return;
+  }
+  if (typeof firebase === "undefined") {
+    setCloudStatusUI("error", "Offline / SDK Missing");
+    return;
+  }
+  try {
+    setCloudStatusUI("connecting", "Connecting...");
+    if (!firebase.apps.length) {
+      firebase.initializeApp(FIREBASE_CONFIG);
+    }
+    firestoreDb = firebase.firestore();
+    cloudDocRef = firestoreDb.collection("math_clinic_portal").doc("main_state");
+    cloudDocRef.onSnapshot(
+      (doc) => {
+        cloudReady = true;
+        setCloudStatusUI("live", "Cloud Live");
+        if (doc.exists) {
+          const data = doc.data();
+          if (data && data.payload) {
+            mergeIncomingState(data.payload);
+            if (sessionRole === "admin") renderAll();
+            else if (sessionRole === "student") renderStudentPortalAll();
+            else updateShellVisibility();
+          }
+        } else if (appState.students.length > 0) {
+          // Seed empty cloud database with existing local data once
+          persistState();
+        }
+      },
+      (err) => {
+        console.error("Firestore snapshot error:", err);
+        setCloudStatusUI("error", "Cloud Error");
+      }
+    );
+  } catch (err) {
+    console.error("Firebase init failed:", err);
+    setCloudStatusUI("error", "Config Error");
+  }
+}
+
+async function ensureCloudLoadedBeforeLogin() {
+  if (!cloudDocRef || cloudReady) return;
+  try {
+    const snap = await cloudDocRef.get();
+    cloudReady = true;
+    setCloudStatusUI("live", "Cloud Live");
+    if (snap.exists && snap.data() && snap.data().payload) {
+      mergeIncomingState(snap.data().payload);
+    }
+  } catch (err) {
+    console.warn("Could not fetch cloud state before login:", err);
+  }
+}
+
+async function forcePushToCloud() {
+  if (!cloudDocRef) {
+    showToast("Firebase is not configured yet. Paste your FIREBASE_CONFIG in index.html first.");
+    return;
+  }
+  try {
+    await cloudDocRef.set({
+      payload: JSON.parse(JSON.stringify(appState)),
+      updatedAt: new Date().toISOString()
+    });
+    setCloudStatusUI("live", "Cloud Live");
+    showToast("All local school records synced to Firebase Cloud.");
+  } catch (err) {
+    console.error("Cloud push failed:", err);
+    setCloudStatusUI("error", "Cloud Error");
+    showToast("Cloud sync failed. Check Firestore Rules in Firebase Console.");
+  }
+}
 
 const SYLLABUS_TOPICS = {
   "O-Level Syllabus A": [
@@ -1584,6 +1743,18 @@ function persistState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
   } catch (e) { console.warn("localStorage save failed:", e); }
+  if (cloudDocRef) {
+    cloudDocRef.set({
+      payload: JSON.parse(JSON.stringify(appState)),
+      updatedAt: new Date().toISOString()
+    }).then(() => {
+      setCloudStatusUI("live", "Cloud Live");
+    }).catch((err) => {
+      console.error("Firestore save failed:", err);
+      setCloudStatusUI("error", "Cloud Error");
+      showToast("Saved on this device, but cloud sync failed. Check Firestore Rules.");
+    });
+  }
   try {
     if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === "function") {
       window.notebookAppApi.setAppState(appState);
@@ -1641,8 +1812,9 @@ function switchAuthTab(tab) {
   document.getElementById("admin-login-err").classList.add("hidden");
 }
 
-function handleStudentLogin(e) {
+async function handleStudentLogin(e) {
   e.preventDefault();
+  await ensureCloudLoadedBeforeLogin();
   const errEl = document.getElementById("student-login-err");
   const identifier = document.getElementById("login-stu-id").value.trim().toLowerCase();
   const pin = document.getElementById("login-stu-pin").value.trim();
@@ -1671,44 +1843,54 @@ function handleStudentLogin(e) {
   enterStudentSession(stu.id, false);
 }
 
-function launchDemoStudent() {
-  let demo = appState.students.find(s => s.code === "MC-101");
-  if (!demo) {
-    demo = {
-      id: uid("stu"),
-      code: "MC-101",
-      name: "Tatenda Moyo (Demo)",
-      syllabus: "O-Level Syllabus B",
-      formLevel: "Form 4",
-      monthlyFee: 15,
-      parentName: "Mrs. C. Moyo",
-      phone: "+263 77 123 4567",
-      negNote: "Demo Student Account",
-      pin: "1234",
-      portalStatus: "Active",
-      enrolledAt: todayISO()
-    };
-    appState.students.push(demo);
-    appState.assessments.unshift(
-      { id: uid("asmt"), studentId: demo.id, examType: "Topical Mastery Test", topic: "Financial Mathematics (Bills, Interest & Hire Purchase)", score: 42, total: 50, pct: 84, date: todayISO(), month: appState.settings.activeMonth },
-      { id: uid("asmt"), studentId: demo.id, examType: "Monthly Assessment", topic: "Geometry (Angles, Bearings, Polygons, Circle Theorems & Similarity)", score: 38, total: 50, pct: 76, date: todayISO(), month: appState.settings.activeMonth }
-    );
-    appState.pastPaperLogs.unshift(
-      { id: uid("ppl"), studentId: demo.id, paper: "ZIMSEC November 2024 Paper 1 (4004/1)", p1: 78, p2: 81, guideUsed: "Yes — Reviewed with Tutor", date: todayISO() }
-    );
-    appState.attendance[demo.id] = { [getMondayOfCurrentWeek()]: ["P", "P", "P", "L", "P"] };
-    appState.topicsCovered.unshift(
-      { id: uid("tc"), studentId: demo.id, topic: "Financial Mathematics (Bills, Interest & Hire Purchase)", startDate: todayISO(), endDate: todayISO(), status: "Completed", notes: "Completed 4004/2 past paper exercises" }
-    );
-    appState.tutorRemarks[demo.id] = "Strong grasp of Financial Mathematics and Circle Theorems. Continue practicing timed Paper 2 questions from the Google Drive vault.";
-    persistState();
-  }
-  enterStudentSession(demo.id, false);
-  showToast("Signed in as Demo Student (ID: MC-101 · PIN: 1234)");
+const DEMO_STUDENT_ID = "__demo_student__";
+function getDemoStudentRecord() {
+  return {
+    id: DEMO_STUDENT_ID,
+    code: "DEMO-01",
+    name: "Tatenda Moyo (Demo)",
+    syllabus: "O-Level Syllabus B",
+    formLevel: "Form 4",
+    monthlyFee: 15,
+    parentName: "Mrs. C. Moyo",
+    phone: "+263 77 123 4567",
+    negNote: "Read-Only Demo Preview",
+    pin: "1234",
+    portalStatus: "Active",
+    enrolledAt: todayISO()
+  };
+}
+function getStudentById(stuId) {
+  if (stuId === DEMO_STUDENT_ID) return getDemoStudentRecord();
+  return appState.students.find(s => s.id === stuId) || null;
+}
+function getDemoDatasets() {
+  const wk = getMondayOfCurrentWeek();
+  const td = todayISO();
+  return {
+    exams: [
+      { id: "demo-a1", studentId: DEMO_STUDENT_ID, examType: "Topical Mastery Test", topic: "Financial Mathematics (Bills, Interest & Hire Purchase)", score: 42, total: 50, pct: 84, date: td, month: appState.settings.activeMonth },
+      { id: "demo-a2", studentId: DEMO_STUDENT_ID, examType: "Monthly Assessment", topic: "Geometry (Angles, Bearings, Polygons, Circle Theorems & Similarity)", score: 38, total: 50, pct: 76, date: td, month: appState.settings.activeMonth }
+    ],
+    pps: [
+      { id: "demo-p1", studentId: DEMO_STUDENT_ID, paper: "ZIMSEC November 2024 Paper 1 (4004/1)", p1: 78, p2: 81, guideUsed: "Yes — Reviewed with Tutor", date: td }
+    ],
+    weeks: { [wk]: ["P", "P", "P", "L", "P"] },
+    covered: [
+      { id: "demo-t1", studentId: DEMO_STUDENT_ID, topic: "Financial Mathematics (Bills, Interest & Hire Purchase)", startDate: td, endDate: td, status: "Completed", notes: "Completed 4004/2 past paper exercises" }
+    ],
+    remark: "Demo Preview — Strong grasp of Financial Mathematics and Circle Theorems. Continue practicing timed Paper 2 questions from the Google Drive vault."
+  };
 }
 
-function handleAdminLogin(e) {
+function launchDemoStudent() {
+  enterStudentSession(DEMO_STUDENT_ID, false);
+  showToast("Viewing Demo Student Portal (Read-Only Preview · Full Google Drive Vault Access)");
+}
+
+async function handleAdminLogin(e) {
   e.preventDefault();
+  await ensureCloudLoadedBeforeLogin();
   const errEl = document.getElementById("admin-login-err");
   const u = document.getElementById("login-admin-user").value.trim();
   const p = document.getElementById("login-admin-pass").value.trim();
@@ -1765,7 +1947,7 @@ function updateShellVisibility() {
   if (sessionRole === "admin") {
     userPill.textContent = `Admin · ${appState.students.length} Students`;
   } else if (sessionRole === "student") {
-    const stu = appState.students.find(s => s.id === activeStudentId);
+    const stu = getStudentById(activeStudentId);
     userPill.textContent = stu ? `${stu.name} (${stu.code})` : "Student Portal";
     const bar = document.getElementById("admin-impersonate-bar");
     bar.classList.toggle("hidden", !adminPreviewingStudent);
@@ -1788,15 +1970,17 @@ function switchStudentModule(smod) {
 }
 
 function renderStudentPortalAll() {
-  const stu = appState.students.find(s => s.id === activeStudentId);
+  const stu = getStudentById(activeStudentId);
   if (!stu) return;
 
-  const att = getStudentAttendanceStats(stu.id);
-  const fee = getStudentFeeSummary(stu);
-  const exams = appState.assessments.filter(a => a.studentId === stu.id);
-  const pps = appState.pastPaperLogs.filter(p => p.studentId === stu.id || p.studentId === "CLASS");
-  const covered = appState.topicsCovered.filter(t => t.studentId === stu.id);
-  const pays = appState.payments.filter(p => p.studentId === stu.id);
+  const isDemo = stu.id === DEMO_STUDENT_ID;
+  const demoData = isDemo ? getDemoDatasets() : null;
+  const att = isDemo ? { present: 4, late: 1, absent: 0, total: 5, pct: 100 } : getStudentAttendanceStats(stu.id);
+  const fee = isDemo ? { due: 15, paid: 15, balance: 0 } : getStudentFeeSummary(stu);
+  const exams = isDemo ? demoData.exams : appState.assessments.filter(a => a.studentId === stu.id);
+  const pps = isDemo ? demoData.pps : appState.pastPaperLogs.filter(p => p.studentId === stu.id || p.studentId === "CLASS");
+  const covered = isDemo ? demoData.covered : appState.topicsCovered.filter(t => t.studentId === stu.id);
+  const pays = isDemo ? [] : appState.payments.filter(p => p.studentId === stu.id);
   const avgMark = exams.length ? Math.round(exams.reduce((s, e) => s + e.pct, 0) / exams.length) + "%" : "—";
 
   // Welcome & KPIs
@@ -1830,7 +2014,7 @@ function renderStudentPortalAll() {
   `).join("");
 
   // Recent Activity
-  const remark = appState.tutorRemarks[stu.id] || "No tutor remarks posted yet for this month.";
+  const remark = isDemo ? demoData.remark : (appState.tutorRemarks[stu.id] || "No tutor remarks posted yet for this month.");
   document.getElementById("stu-recent-activity").innerHTML = `
     <div class="status-banner ok" style="margin-bottom:var(--space-md);">
       <div><strong>Latest Tutor Remark:</strong><div style="margin-top:4px; color:var(--on-surface);">${remark}</div></div>
@@ -1885,7 +2069,7 @@ function renderStudentPortalAll() {
   }
 
   // Attendance & Topics
-  const weeks = appState.attendance[stu.id] || {};
+  const weeks = isDemo ? demoData.weeks : (appState.attendance[stu.id] || {});
   const weekKeys = Object.keys(weeks).sort().reverse();
   document.getElementById("stu-att-history").innerHTML = weekKeys.length ? `
     <div class="table-wrap"><table>
@@ -1937,7 +2121,11 @@ function renderStudentPortalAll() {
 
 function changeStudentPin(e) {
   e.preventDefault();
-  const stu = appState.students.find(s => s.id === activeStudentId);
+  if (activeStudentId === DEMO_STUDENT_ID) {
+    showToast("Demo account PIN cannot be changed. Sign in with your personal Student ID.");
+    return;
+  }
+  const stu = getStudentById(activeStudentId);
   if (!stu) return;
   const oldPin = document.getElementById("sp-old").value.trim();
   const newPin = document.getElementById("sp-new").value.trim();
@@ -2234,7 +2422,7 @@ function saveStudent(e) {
       showToast(`Updated ${name} (PIN: ${appState.students[idx].pin}).`);
     }
   } else {
-    const nextNum = 101 + appState.students.length;
+    const nextNum = Math.max(100, ...appState.students.map(s => parseInt(String(s.code || "").replace(/\D/g, ""), 10) || 100)) + 1;
     const code = "MC-" + String(nextNum);
     const pin = pinInput || randomPin();
     appState.students.push({
@@ -2526,13 +2714,15 @@ function saveTutorRemark() {
 }
 
 function buildReportCardHTML(stu, month) {
-  const att = getStudentAttendanceStats(stu.id);
-  const exams = appState.assessments.filter(a => a.studentId === stu.id);
-  const pps = appState.pastPaperLogs.filter(p => p.studentId === stu.id || p.studentId === "CLASS");
-  const covered = appState.topicsCovered.filter(t => t.studentId === stu.id);
-  const fee = getStudentFeeSummary(stu);
+  const isDemo = stu.id === DEMO_STUDENT_ID;
+  const demoData = isDemo ? getDemoDatasets() : null;
+  const att = isDemo ? { present: 4, late: 1, absent: 0, total: 5, pct: 100 } : getStudentAttendanceStats(stu.id);
+  const exams = isDemo ? demoData.exams : appState.assessments.filter(a => a.studentId === stu.id);
+  const pps = isDemo ? demoData.pps : appState.pastPaperLogs.filter(p => p.studentId === stu.id || p.studentId === "CLASS");
+  const covered = isDemo ? demoData.covered : appState.topicsCovered.filter(t => t.studentId === stu.id);
+  const fee = isDemo ? { due: 15, paid: 15, balance: 0 } : getStudentFeeSummary(stu);
   const avgMark = exams.length ? Math.round(exams.reduce((s, e) => s + e.pct, 0) / exams.length) + "%" : "—";
-  const remarkText = appState.tutorRemarks[stu.id] || "Pending tutor remarks.";
+  const remarkText = isDemo ? demoData.remark : (appState.tutorRemarks[stu.id] || "Pending tutor remarks.");
 
   return `
     <div class="print-sheet">
@@ -2568,13 +2758,15 @@ function buildReportCardHTML(stu, month) {
 
 function downloadReportText(overrideStuId) {
   const stuId = overrideStuId || document.getElementById("rep-student")?.value;
-  const stu = appState.students.find(s => s.id === stuId);
+  const stu = getStudentById(stuId);
   if (!stu) { showToast("No student selected."); return; }
+  const isDemo = stu.id === DEMO_STUDENT_ID;
+  const demoData = isDemo ? getDemoDatasets() : null;
   const month = document.getElementById("rep-month")?.value || appState.settings.activeMonth;
-  const att = getStudentAttendanceStats(stu.id);
-  const exams = appState.assessments.filter(a => a.studentId === stu.id);
-  const pps = appState.pastPaperLogs.filter(p => p.studentId === stu.id || p.studentId === "CLASS");
-  const remark = appState.tutorRemarks[stu.id] || "No remarks entered yet.";
+  const att = isDemo ? { present: 4, late: 1, absent: 0, total: 5, pct: 100 } : getStudentAttendanceStats(stu.id);
+  const exams = isDemo ? demoData.exams : appState.assessments.filter(a => a.studentId === stu.id);
+  const pps = isDemo ? demoData.pps : appState.pastPaperLogs.filter(p => p.studentId === stu.id || p.studentId === "CLASS");
+  const remark = isDemo ? demoData.remark : (appState.tutorRemarks[stu.id] || "No remarks entered yet.");
   let txt = `MATHEMATICS CLINIC — MONTHLY REPORT CARD\nPeriod: ${month}\nStudent: ${stu.name} (${stu.code})\nSyllabus: ${stu.syllabus} | ${stu.formLevel}\nParent: ${stu.parentName}\n\nATTENDANCE: Present ${att.present} | Late ${att.late} | Absent ${att.absent} | Rate: ${att.pct !== null ? att.pct + "%" : "—"}\n\nASSESSMENTS:\n`;
   exams.forEach(a => { txt += `- ${a.topic} (${a.examType}): ${a.score}/${a.total} (${a.pct}%) on ${a.date}\n`; });
   txt += `\nPAST PAPERS:\n`;
@@ -2864,12 +3056,18 @@ function renderParentPortal() {
 }
 
 function renderSettings() {
-  document.getElementById("set-month").value = appState.settings.activeMonth;
-  document.getElementById("set-olevel-fee").value = appState.settings.oLevelFee;
-  document.getElementById("set-alevel-fee").value = appState.settings.aLevelFee;
-  document.getElementById("set-tutor").value = appState.settings.tutorName;
-  document.getElementById("set-admin-user").value = appState.settings.adminUser || "admin";
-  document.getElementById("set-admin-pass").value = appState.settings.adminPass || "2026";
+  const fields = [
+    ["set-month", appState.settings.activeMonth],
+    ["set-olevel-fee", appState.settings.oLevelFee],
+    ["set-alevel-fee", appState.settings.aLevelFee],
+    ["set-tutor", appState.settings.tutorName],
+    ["set-admin-user", appState.settings.adminUser || "admin"],
+    ["set-admin-pass", appState.settings.adminPass || "2026"]
+  ];
+  fields.forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el && document.activeElement !== el) el.value = val;
+  });
   document.getElementById("bank-list-wrap").innerHTML = appState.settings.commentBank.map((c, idx) => `
     <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-xs); padding:0.4rem 0.6rem; background:var(--background); border:var(--hairline);">
       <span style="font-size:0.84rem;">${c}</span>
@@ -2904,6 +3102,7 @@ function renderAll() {
 
 window.addEventListener("DOMContentLoaded", () => {
   loadState();
+  initFirebaseCloud();
   ["ac-date", "pp-date", "tc-start", "tc-end"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = todayISO();
