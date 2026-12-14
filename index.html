@@ -1638,7 +1638,7 @@
       <div class="section-head">
         <div>
           <h2>3. School Fees, Receipts &amp; Balance Alerts</h2>
-          <p class="section-sub">O-Level: $15/month · A-Level: $30/month (negotiable). Issue official receipts automatically synced to the student portal.</p>
+          <p class="section-sub">Record payments with custom payment &amp; coverage dates for mid-month learners, issue printable receipts, or revoke mistaken receipts.</p>
         </div>
       </div>
       <div id="fee-alerts-box" style="margin-top: var(--space-md); display: grid; gap: var(--space-sm);"></div>
@@ -1648,9 +1648,9 @@
           <div class="field"><label for="fee-student">Student</label><select id="fee-student" onchange="showStudentFeeContext()"></select></div>
           <div id="fee-student-context" class="status-banner hidden"></div>
           <div class="form-row">
-            <div class="field"><label for="fee-amount">Amount Paid ($ USD)</label><input type="number" id="fee-amount" min="1" step="0.5" required></div>
+            <div class="field"><label for="fee-amount">Amount Paid ($ USD)</label><input type="number" id="fee-amount" min="0.5" step="0.5" required></div>
             <div class="field">
-              <label for="fee-method">Method</label>
+              <label for="fee-method">Payment Method</label>
               <select id="fee-method">
                 <option value="Cash">Cash</option>
                 <option value="EcoCash / Mobile Money">EcoCash / Mobile Money</option>
@@ -1660,21 +1660,26 @@
             </div>
           </div>
           <div class="field">
-            <label for="fee-month">Billing Month</label>
-            <select id="fee-month">
-              <option value="Month of December">Month of December</option>
-              <option value="Month of November">Month of November</option>
-              <option value="Month of October">Month of October</option>
-              <option value="Month of January">Month of January</option>
-            </select>
+            <label for="fee-date">Payment Date</label>
+            <input type="date" id="fee-date" required>
           </div>
-          <div class="field"><label for="fee-note">Payment Note</label><input type="text" id="fee-note" placeholder="Optional receipt note"></div>
+          <div class="form-row">
+            <div class="field">
+              <label for="fee-start-date">Coverage From (Start Date)</label>
+              <input type="date" id="fee-start-date" onchange="onFeeStartDateChange()" required>
+            </div>
+            <div class="field">
+              <label for="fee-end-date">Coverage To (End Date)</label>
+              <input type="date" id="fee-end-date" required>
+            </div>
+          </div>
+          <div class="field"><label for="fee-note">Payment / Period Note (Optional)</label><input type="text" id="fee-note" placeholder="e.g. Joined mid-month · 1 month tuition"></div>
           <button type="submit" class="btn btn-primary">Issue Official Receipt</button>
         </form>
         <div class="panel">
           <h3>Student Fee Balances</h3>
           <div id="fee-balances-wrap" style="margin-bottom: var(--space-lg);"></div>
-          <h3>Receipts Ledger</h3>
+          <h3>Receipts Ledger (Active &amp; Revoked)</h3>
           <div id="receipts-table-wrap"></div>
         </div>
       </div>
@@ -3113,22 +3118,34 @@ function renderStudentPortalAll() {
   `).join("") : `<p style="color:var(--on-surface-variant);">No covered topics assigned yet.</p>`;
 
   // Fees & Receipts
+  const activePays = pays.filter(p => !p.revoked);
+  const revokedPays = pays.filter(p => p.revoked);
   document.getElementById("stu-fees-body").innerHTML = `
     <div class="status-banner ${fee.balance === 0 ? "ok" : "alert"}" style="margin-bottom:var(--space-md);">
-      <span>Monthly Rate: <strong>$${fee.due.toFixed(2)}</strong> · Paid: <strong>$${fee.paid.toFixed(2)}</strong></span>
+      <span>Tuition Rate: <strong>$${fee.due.toFixed(2)}</strong> · Paid: <strong>$${fee.paid.toFixed(2)}</strong></span>
       <span>Remaining Balance: <strong>$${fee.balance.toFixed(2)}</strong></span>
     </div>
     <div class="panel">
       <h3>Official Receipts</h3>
-      ${pays.length ? pays.map(p => `
+      ${activePays.length ? activePays.map(p => `
         <div class="status-banner ok" style="margin-bottom:var(--space-xs);">
-          <span><strong>${p.receiptNo}</strong> · $${p.amount.toFixed(2)} (${p.month} · ${p.method})</span>
+          <span><strong>${p.receiptNo}</strong> · <strong>$${p.amount.toFixed(2)}</strong> · Paid ${formatHumanDate(p.date)} (${formatPaymentPeriod(p)} · ${p.method})</span>
           <div class="btn-row">
             <button class="btn btn-primary btn-sm" onclick="previewReceipt('${p.id}', 'stu-receipt-preview')">View / Print</button>
             <button class="btn btn-secondary btn-sm" onclick="downloadReceiptFile('${p.id}')">Download .TXT</button>
           </div>
         </div>
-      `).join("") : `<p style="color:var(--on-surface-variant);">No payments logged yet.</p>`}
+      `).join("") : `<p style="color:var(--on-surface-variant);">No active payments logged yet.</p>`}
+      ${revokedPays.length ? `
+        <div style="margin-top:var(--space-md); padding-top:var(--space-sm); border-top:var(--hairline);">
+          <div class="figure-label" style="margin-bottom:var(--space-xs);">Revoked / Voided Receipts</div>
+          ${revokedPays.map(p => `
+            <div class="status-banner alert" style="margin-bottom:var(--space-xs); opacity:0.85;">
+              <span><s><strong>${p.receiptNo}</strong> · $${p.amount.toFixed(2)}</s> (${formatPaymentPeriod(p)}) — <strong>REVOKED</strong>${p.revokedAt ? " on " + formatHumanDate(p.revokedAt) : ""}</span>
+            </div>
+          `).join("")}
+        </div>
+      ` : ``}
     </div>
   `;
 
@@ -3654,8 +3671,45 @@ function savePastPaperAttempt(e) {
   showToast(`Logged past paper attempt.`);
 }
 
+function formatHumanDate(isoStr) {
+  if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return isoStr || "—";
+  const [y, m, d] = isoStr.split("-").map(Number);
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${String(d).padStart(2, "0")} ${months[m - 1]} ${y}`;
+}
+
+function addOneMonthMinusOneDay(isoStr) {
+  if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return todayISO();
+  const [y, m, d] = isoStr.split("-").map(Number);
+  const targetMonthLastDay = new Date(y, m + 1, 0).getDate();
+  const clampedDay = Math.min(d, targetMonthLastDay);
+  const endObj = new Date(y, m, clampedDay - 1);
+  const ey = endObj.getFullYear();
+  const em = String(endObj.getMonth() + 1).padStart(2, "0");
+  const ed = String(endObj.getDate()).padStart(2, "0");
+  return `${ey}-${em}-${ed}`;
+}
+
+function onFeeStartDateChange() {
+  const sEl = document.getElementById("fee-start-date");
+  const eEl = document.getElementById("fee-end-date");
+  if (sEl && eEl && sEl.value) {
+    eEl.value = addOneMonthMinusOneDay(sEl.value);
+  }
+}
+
+function formatPaymentPeriod(pay) {
+  if (pay.startDate && pay.endDate) {
+    return `${formatHumanDate(pay.startDate)} – ${formatHumanDate(pay.endDate)}`;
+  }
+  if (pay.startDate) return `From ${formatHumanDate(pay.startDate)}`;
+  return pay.month || "Standard Tuition";
+}
+
 function getStudentFeeSummary(student) {
-  const paid = appState.payments.filter(p => p.studentId === student.id).reduce((sum, p) => sum + p.amount, 0);
+  const paid = appState.payments
+    .filter(p => p.studentId === student.id && !p.revoked)
+    .reduce((sum, p) => sum + p.amount, 0);
   const balance = Math.max(0, student.monthlyFee - paid);
   return { due: student.monthlyFee, paid, balance };
 }
@@ -3671,7 +3725,7 @@ function showStudentFeeContext() {
   box.classList.remove("hidden");
   box.className = "status-banner " + (summary.balance > 0 ? "alert" : "ok");
   box.innerHTML = `<span><strong>${stu.syllabus}</strong> · Rate: $${stu.monthlyFee}/mo</span><span>Balance Due: <strong>$${summary.balance.toFixed(2)}</strong></span>`;
-  if (amtEl && summary.balance > 0) amtEl.value = summary.balance;
+  if (amtEl) amtEl.value = summary.balance > 0 ? summary.balance : stu.monthlyFee;
 }
 
 function recordPayment(e) {
@@ -3680,15 +3734,87 @@ function recordPayment(e) {
   if (!studentId) { showToast("Enroll a student before recording fees."); return; }
   const amount = parseFloat(document.getElementById("fee-amount").value);
   const method = document.getElementById("fee-method").value;
-  const month = document.getElementById("fee-month").value;
+  const payDate = document.getElementById("fee-date").value || todayISO();
+  const startDate = document.getElementById("fee-start-date").value || payDate;
+  const endDate = document.getElementById("fee-end-date").value || addOneMonthMinusOneDay(startDate);
   const note = document.getElementById("fee-note").value.trim();
-  const receiptNo = "REC-" + String(1001 + appState.payments.length);
-  const payment = { id: uid("pay"), receiptNo, studentId, amount, method, month, note, date: todayISO() };
+  const periodLabel = `${formatHumanDate(startDate)} – ${formatHumanDate(endDate)}`;
+
+  const nextRecNum = Math.max(1000, ...appState.payments.map(p => parseInt(String(p.receiptNo || "").replace(/\D/g, ""), 10) || 1000)) + 1;
+  const receiptNo = "REC-" + String(nextRecNum);
+
+  const payment = {
+    id: uid("pay"),
+    receiptNo,
+    studentId,
+    amount,
+    method,
+    date: payDate,
+    startDate,
+    endDate,
+    month: periodLabel,
+    note,
+    revoked: false
+  };
   appState.payments.unshift(payment);
+  document.getElementById("fee-note").value = "";
   persistState();
   renderAll();
   previewReceipt(payment.id, "receipt-preview-wrap");
-  showToast(`💳 Receipt ${receiptNo} issued for $${amount.toFixed(2)}.`); launchMathSparkles();
+  showToast(`💳 Receipt ${receiptNo} issued for $${amount.toFixed(2)} (${periodLabel}).`);
+  launchMathSparkles();
+}
+
+function revokePayment(payId, btn) {
+  if (btn && btn.dataset.armed !== "true") {
+    btn.dataset.armed = "true";
+    btn.textContent = "Confirm Revoke?";
+    return;
+  }
+  const pay = appState.payments.find(p => p.id === payId);
+  if (!pay) return;
+  pay.revoked = true;
+  pay.revokedAt = todayISO();
+  pay.revokedBy = appState.settings.tutorName || "Admin";
+  persistState();
+  renderAll();
+  const prevWrap = document.getElementById("receipt-preview-wrap");
+  if (prevWrap && !prevWrap.classList.contains("hidden") && prevWrap.dataset.payId === payId) {
+    previewReceipt(payId, "receipt-preview-wrap");
+  }
+  showToast(`Receipt ${pay.receiptNo} revoked — student balance restored.`);
+}
+
+function restorePayment(payId) {
+  const pay = appState.payments.find(p => p.id === payId);
+  if (!pay) return;
+  pay.revoked = false;
+  delete pay.revokedAt;
+  delete pay.revokedBy;
+  persistState();
+  renderAll();
+  const prevWrap = document.getElementById("receipt-preview-wrap");
+  if (prevWrap && !prevWrap.classList.contains("hidden") && prevWrap.dataset.payId === payId) {
+    previewReceipt(payId, "receipt-preview-wrap");
+  }
+  showToast(`Receipt ${pay.receiptNo} restored.`);
+}
+
+function deletePaymentPermanent(payId, btn) {
+  if (btn && btn.dataset.armed !== "true") {
+    btn.dataset.armed = "true";
+    btn.textContent = "Delete Forever?";
+    return;
+  }
+  appState.payments = appState.payments.filter(p => p.id !== payId);
+  const prevWrap = document.getElementById("receipt-preview-wrap");
+  if (prevWrap && prevWrap.dataset.payId === payId) {
+    prevWrap.classList.add("hidden");
+    prevWrap.innerHTML = "";
+  }
+  persistState();
+  renderAll();
+  showToast("Receipt record deleted permanently.");
 }
 
 function previewReceipt(payId, containerId) {
@@ -3697,18 +3823,25 @@ function previewReceipt(payId, containerId) {
   if (!pay || !wrap) return;
   const stu = appState.students.find(s => s.id === pay.studentId);
   const summary = stu ? getStudentFeeSummary(stu) : { due: pay.amount, paid: pay.amount, balance: 0 };
+  const periodStr = formatPaymentPeriod(pay);
+  const isAdminPreview = (containerId || "receipt-preview-wrap") === "receipt-preview-wrap";
+
+  wrap.dataset.payId = pay.id;
   wrap.classList.remove("hidden");
   wrap.innerHTML = `
-    <div class="print-sheet">
+    <div class="print-sheet" style="${pay.revoked ? "border-color:var(--error); opacity:0.92;" : ""}">
+      ${pay.revoked ? `<div class="status-banner alert" style="margin-bottom:var(--space-md);"><span><strong>⚠️ REVOKED / VOID RECEIPT:</strong> This receipt was revoked on ${formatHumanDate(pay.revokedAt || todayISO())} and is no longer valid.</span></div>` : ``}
       <div class="print-sheet-header">
         <div>
           <div class="figure-label">Official Fee Receipt — Mathematics Clinic</div>
-          <h3 style="margin:0; font-family:var(--font-headline); font-size:1.35rem; color:var(--primary);">Receipt #${pay.receiptNo}</h3>
-          <div>Date: ${pay.date} · Billing Period: ${pay.month}</div>
+          <h3 style="margin:0; font-family:var(--font-headline); font-size:1.35rem; color:var(--primary);">Receipt #${pay.receiptNo} ${pay.revoked ? `<span class="tag tag-alert">REVOKED</span>` : `<span class="tag tag-ok">PAID</span>`}</h3>
+          <div><strong>Payment Date:</strong> ${formatHumanDate(pay.date)} · <strong>Coverage Dates:</strong> ${periodStr}</div>
         </div>
         <div class="btn-row no-print">
           <button class="btn btn-gold btn-sm" onclick="window.print()">Print / Save PDF</button>
           <button class="btn btn-secondary btn-sm" onclick="downloadReceiptFile('${pay.id}')">Download (.TXT)</button>
+          ${isAdminPreview && !pay.revoked ? `<button class="btn btn-danger btn-sm" onclick="revokePayment('${pay.id}', this)">Revoke Receipt</button>` : ``}
+          ${isAdminPreview && pay.revoked ? `<button class="btn btn-secondary btn-sm" onclick="restorePayment('${pay.id}')">Restore</button>` : ``}
           <button class="btn btn-secondary btn-sm" onclick="document.getElementById('${containerId || "receipt-preview-wrap"}').classList.add('hidden')">Close</button>
         </div>
       </div>
@@ -3721,7 +3854,9 @@ function previewReceipt(payId, containerId) {
         </div>
         <div>
           <div class="figure-label">Payment Breakdown</div>
-          <div>Amount Paid: <strong>$${pay.amount.toFixed(2)} USD</strong></div>
+          <div>Amount Paid: <strong>${pay.revoked ? `<s>$${pay.amount.toFixed(2)} USD</s> (Revoked)` : `$${pay.amount.toFixed(2)} USD`}</strong></div>
+          <div>Payment Date: ${formatHumanDate(pay.date)}</div>
+          <div>Coverage Period: <strong>${periodStr}</strong></div>
           <div>Method: ${pay.method}</div>
           <div>Remaining Balance: <strong>$${summary.balance.toFixed(2)} USD</strong></div>
           ${pay.note ? `<div>Note: ${pay.note}</div>` : ``}
@@ -3729,6 +3864,7 @@ function previewReceipt(payId, containerId) {
       </div>
     </div>
   `;
+  wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function downloadReceiptFile(payId) {
@@ -3736,8 +3872,10 @@ function downloadReceiptFile(payId) {
   if (!pay) return;
   const stu = appState.students.find(s => s.id === pay.studentId);
   const summary = stu ? getStudentFeeSummary(stu) : { balance: 0 };
-  const text = `MATHEMATICS CLINIC — OFFICIAL FEE RECEIPT\nReceipt No: ${pay.receiptNo}\nDate: ${pay.date}\nBilling Month: ${pay.month}\nStudent: ${stu ? stu.name : ""} (${stu ? stu.code : ""})\nSyllabus: ${stu ? stu.syllabus : ""}\nParent: ${stu ? stu.parentName : ""}\nAmount Paid: USD ${pay.amount.toFixed(2)}\nPayment Method: ${pay.method}\nRemaining Balance: USD ${summary.balance.toFixed(2)}\nNotes: ${pay.note || stu?.negNote || "Standard tuition fee"}`;
-  triggerDownload(text, `${pay.receiptNo}.txt`);
+  const periodStr = formatPaymentPeriod(pay);
+  const statusLine = pay.revoked ? `STATUS: REVOKED / VOID (${pay.revokedAt || ""})\n` : `STATUS: PAID\n`;
+  const text = `MATHEMATICS CLINIC — OFFICIAL FEE RECEIPT\n${statusLine}Receipt No: ${pay.receiptNo}\nPayment Date: ${formatHumanDate(pay.date)} (${pay.date})\nCoverage Dates: ${periodStr}\nStudent: ${stu ? stu.name : ""} (${stu ? stu.code : ""})\nSyllabus: ${stu ? stu.syllabus : ""}\nParent: ${stu ? stu.parentName : ""}\nAmount Paid: USD ${pay.amount.toFixed(2)}\nPayment Method: ${pay.method}\nRemaining Balance: USD ${summary.balance.toFixed(2)}\nNotes: ${pay.note || stu?.negNote || "Standard tuition fee"}`;
+  triggerDownload(text, `${pay.receiptNo}${pay.revoked ? "_REVOKED" : ""}.txt`);
 }
 
 function toggleAttendanceDay(studentId, weekKey, dayIndex) {
@@ -3946,7 +4084,7 @@ function resetWorkspace(btn) {
 function renderOverview() {
   updateShellVisibility();
   const totalDue = appState.students.reduce((s, x) => s + x.monthlyFee, 0);
-  const totalPaid = appState.payments.reduce((s, x) => s + x.amount, 0);
+  const totalPaid = appState.payments.filter(x => !x.revoked).reduce((s, x) => s + x.amount, 0);
   const totalBal = Math.max(0, totalDue - totalPaid);
   let attPresent = 0, attTotal = 0;
   appState.students.forEach(s => { const st = getStudentAttendanceStats(s.id); attPresent += st.present + st.late; attTotal += st.total; });
@@ -4069,8 +4207,30 @@ function renderFees() {
   ` : `<div class="empty-state"><h3>No Fee Accounts</h3><p>Enrolled students appear here automatically.</p></div>`;
 
   document.getElementById("receipts-table-wrap").innerHTML = appState.payments.length ? `
-    <div class="table-wrap"><table><thead><tr><th>Receipt #</th><th>Date</th><th>Student</th><th>Method</th><th class="num">Amount</th><th>View</th></tr></thead>
-    <tbody>${appState.payments.map(p => { const stu = appState.students.find(s => s.id === p.studentId); return `<tr><td><span class="tag">${p.receiptNo}</span></td><td>${p.date}</td><td>${stu ? stu.name : "Student"}</td><td>${p.method}</td><td class="num"><strong>$${p.amount.toFixed(2)}</strong></td><td><button class="btn btn-secondary btn-sm" onclick="previewReceipt('${p.id}','receipt-preview-wrap')">View / PDF</button></td></tr>`; }).join("")}</tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>Receipt #</th><th>Paid Date</th><th>Coverage Dates</th><th>Student</th><th class="num">Amount</th><th>Actions</th></tr></thead>
+    <tbody>${appState.payments.map(p => {
+      const stu = appState.students.find(s => s.id === p.studentId);
+      const periodStr = formatPaymentPeriod(p);
+      return `<tr style="${p.revoked ? "opacity:0.72; background:var(--error-container);" : ""}">
+        <td>
+          <span class="tag ${p.revoked ? "tag-alert" : "tag-navy"}">${p.receiptNo}</span>
+          ${p.revoked ? `<div style="font-size:0.7rem; font-weight:700; color:var(--error); margin-top:2px;">REVOKED</div>` : ``}
+        </td>
+        <td>${formatHumanDate(p.date)}</td>
+        <td><strong>${periodStr}</strong><div style="font-size:0.76rem; color:var(--on-surface-variant);">${p.method}${p.note ? " · " + escapeHtml(p.note) : ""}</div></td>
+        <td><strong>${stu ? escapeHtml(stu.name) : "Student"}</strong></td>
+        <td class="num">${p.revoked ? `<s>$${p.amount.toFixed(2)}</s>` : `<strong>$${p.amount.toFixed(2)}</strong>`}</td>
+        <td>
+          <div class="btn-row">
+            <button class="btn btn-secondary btn-sm" onclick="previewReceipt('${p.id}','receipt-preview-wrap')">View</button>
+            ${!p.revoked
+              ? `<button class="btn btn-danger btn-sm" onclick="revokePayment('${p.id}', this)">Revoke</button>`
+              : `<button class="btn btn-secondary btn-sm" onclick="restorePayment('${p.id}')">Restore</button><button class="btn btn-danger btn-sm" onclick="deletePaymentPermanent('${p.id}', this)">Delete</button>`
+            }
+          </div>
+        </td>
+      </tr>`;
+    }).join("")}</tbody></table></div>
   ` : `<p style="color:var(--on-surface-variant);">No receipts issued yet.</p>`;
 }
 
@@ -4193,10 +4353,12 @@ window.addEventListener("DOMContentLoaded", () => {
   renderMathSparks();
   const qEl = document.getElementById("footer-math-quote");
   if (qEl) qEl.textContent = MATH_QUOTES[quoteIdx];
-  ["ac-date", "pp-date", "tc-start", "tc-end"].forEach(id => {
+  ["ac-date", "pp-date", "tc-start", "tc-end", "fee-date", "fee-start-date"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = todayISO();
   });
+  const feeEndEl = document.getElementById("fee-end-date");
+  if (feeEndEl) feeEndEl.value = addOneMonthMinusOneDay(todayISO());
   const attWeek = document.getElementById("att-week");
   if (attWeek) attWeek.value = getMondayOfCurrentWeek();
   updateShellVisibility();
