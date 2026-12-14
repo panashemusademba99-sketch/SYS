@@ -3022,7 +3022,7 @@ function renderStudentPortalAll() {
     <div class="figure-card"><div class="figure-label">Assessment Average</div><div class="figure-value">${avgMark}</div><div class="figure-delta">${exams.length} topical &amp; exam scores</div></div>
     <div class="figure-card"><div class="figure-label">Mon–Fri Attendance</div><div class="figure-value">${att.pct !== null ? att.pct + "%" : "—"}</div><div class="figure-delta">${att.present}P · ${att.late}L · ${att.absent}A</div></div>
     <div class="figure-card"><div class="figure-label">E-Learning Library</div><div class="figure-value">${getAllFolders().length + getAllDriveFiles().length + getConceptVideos().length}</div><div class="figure-delta positive">${getConceptVideos().length} concept video(s) · Drive Vault</div></div>
-    <div class="figure-card"><div class="figure-label">Monthly Fee Balance</div><div class="figure-value">$${fee.balance.toFixed(2)}</div><div class="figure-delta ${fee.balance === 0 ? "positive" : "error"}">${fee.balance === 0 ? "Account Cleared" : "Balance Due"}</div></div>
+    <div class="figure-card"><div class="figure-label">Tuition Fee Balance</div><div class="figure-value">$${fee.balance.toFixed(2)}</div><div class="figure-delta ${fee.balance === 0 ? "positive" : "error"}">${fee.balance === 0 ? (fee.activePay && fee.activePay.endDate ? "Active through " + formatHumanDate(fee.activePay.endDate) : "Account Cleared") : (fee.isLapsed ? "Lapsed " + formatHumanDate(fee.lastLapsedPay.endDate) + " · Due" : "Balance Due")}</div></div>
   `;
 
   // Quick Folders
@@ -3118,24 +3118,48 @@ function renderStudentPortalAll() {
   `).join("") : `<p style="color:var(--on-surface-variant);">No covered topics assigned yet.</p>`;
 
   // Fees & Receipts
-  const activePays = pays.filter(p => !p.revoked);
+  const activePays = pays.filter(p => !p.revoked && !isPaymentLapsed(p));
+  const lapsedPays = pays.filter(p => !p.revoked && isPaymentLapsed(p));
   const revokedPays = pays.filter(p => p.revoked);
+  const stuFeeStatusLine = fee.balance === 0
+    ? (fee.activePay && fee.activePay.endDate ? `Active through <strong>${formatHumanDate(fee.activePay.endDate)}</strong>` : `Account Cleared`)
+    : (fee.isLapsed ? `Previous coverage ended <strong>${formatHumanDate(fee.lastLapsedPay.endDate)}</strong> — Renewal Due` : `Payment Due`);
+
   document.getElementById("stu-fees-body").innerHTML = `
     <div class="status-banner ${fee.balance === 0 ? "ok" : "alert"}" style="margin-bottom:var(--space-md);">
-      <span>Tuition Rate: <strong>$${fee.due.toFixed(2)}</strong> · Paid: <strong>$${fee.paid.toFixed(2)}</strong></span>
-      <span>Remaining Balance: <strong>$${fee.balance.toFixed(2)}</strong></span>
+      <span>Tuition Rate: <strong>$${fee.due.toFixed(2)}</strong> · Active Paid: <strong>$${fee.paid.toFixed(2)}</strong> (${stuFeeStatusLine})</span>
+      <span>Balance Due: <strong>$${fee.balance.toFixed(2)}</strong></span>
     </div>
     <div class="panel">
-      <h3>Official Receipts</h3>
-      ${activePays.length ? activePays.map(p => `
+      <h3>Active Tuition Receipts</h3>
+      ${activePays.length ? activePays.map(p => {
+        const meta = getPaymentStatusMeta(p);
+        return `
         <div class="status-banner ok" style="margin-bottom:var(--space-xs);">
-          <span><strong>${p.receiptNo}</strong> · <strong>$${p.amount.toFixed(2)}</strong> · Paid ${formatHumanDate(p.date)} (${formatPaymentPeriod(p)} · ${p.method})</span>
+          <span><strong>${p.receiptNo}</strong> <span class="tag ${meta.tagClass}">${meta.label}</span> · <strong>$${p.amount.toFixed(2)}</strong> · Paid ${formatHumanDate(p.date)} (${formatPaymentPeriod(p)} · ${p.method})</span>
           <div class="btn-row">
             <button class="btn btn-primary btn-sm" onclick="previewReceipt('${p.id}', 'stu-receipt-preview')">View / Print</button>
             <button class="btn btn-secondary btn-sm" onclick="downloadReceiptFile('${p.id}')">Download .TXT</button>
           </div>
         </div>
-      `).join("") : `<p style="color:var(--on-surface-variant);">No active payments logged yet.</p>`}
+      `;
+      }).join("") : `<p style="color:var(--on-surface-variant);">No active receipt covering today's date.</p>`}
+
+      ${lapsedPays.length ? `
+        <div style="margin-top:var(--space-md); padding-top:var(--space-sm); border-top:var(--hairline);">
+          <div class="figure-label" style="margin-bottom:var(--space-xs);">Past / Lapsed Receipts (Coverage Expired)</div>
+          ${lapsedPays.map(p => `
+            <div class="status-banner" style="margin-bottom:var(--space-xs); border-left-color:var(--outline);">
+              <span><strong>${p.receiptNo}</strong> <span class="tag tag-gold">LAPSED</span> · $${p.amount.toFixed(2)} · Paid ${formatHumanDate(p.date)} (${formatPaymentPeriod(p)})</span>
+              <div class="btn-row">
+                <button class="btn btn-secondary btn-sm" onclick="previewReceipt('${p.id}', 'stu-receipt-preview')">View / Print</button>
+                <button class="btn btn-secondary btn-sm" onclick="downloadReceiptFile('${p.id}')">Download .TXT</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      ` : ``}
+
       ${revokedPays.length ? `
         <div style="margin-top:var(--space-md); padding-top:var(--space-sm); border-top:var(--hairline);">
           <div class="figure-label" style="margin-bottom:var(--space-xs);">Revoked / Voided Receipts</div>
@@ -3678,6 +3702,25 @@ function formatHumanDate(isoStr) {
   return `${String(d).padStart(2, "0")} ${months[m - 1]} ${y}`;
 }
 
+function addDaysISO(isoStr, days) {
+  if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return todayISO();
+  const [y, m, d] = isoStr.split("-").map(Number);
+  const dt = new Date(y, m - 1, d + days);
+  const ny = dt.getFullYear();
+  const nm = String(dt.getMonth() + 1).padStart(2, "0");
+  const nd = String(dt.getDate()).padStart(2, "0");
+  return `${ny}-${nm}-${nd}`;
+}
+
+function diffDaysISO(fromIso, toIso) {
+  if (!fromIso || !toIso || !/^\d{4}-\d{2}-\d{2}$/.test(fromIso) || !/^\d{4}-\d{2}-\d{2}$/.test(toIso)) return null;
+  const [y1, m1, d1] = fromIso.split("-").map(Number);
+  const [y2, m2, d2] = toIso.split("-").map(Number);
+  const t1 = new Date(y1, m1 - 1, d1, 12, 0, 0).getTime();
+  const t2 = new Date(y2, m2 - 1, d2, 12, 0, 0).getTime();
+  return Math.round((t2 - t1) / 86400000);
+}
+
 function addOneMonthMinusOneDay(isoStr) {
   if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return todayISO();
   const [y, m, d] = isoStr.split("-").map(Number);
@@ -3706,26 +3749,125 @@ function formatPaymentPeriod(pay) {
   return pay.month || "Standard Tuition";
 }
 
+function isPaymentLapsed(pay) {
+  if (!pay || pay.revoked) return false;
+  if (pay.endDate && /^\d{4}-\d{2}-\d{2}$/.test(pay.endDate)) {
+    return pay.endDate < todayISO();
+  }
+  return false;
+}
+
+function getPaymentStatusMeta(pay) {
+  if (pay.revoked) {
+    return {
+      code: "REVOKED",
+      label: "REVOKED",
+      tagClass: "tag-alert",
+      detail: pay.revokedAt ? `Revoked ${formatHumanDate(pay.revokedAt)}` : "Voided"
+    };
+  }
+  if (isPaymentLapsed(pay)) {
+    const daysAgo = diffDaysISO(pay.endDate, todayISO());
+    return {
+      code: "LAPSED",
+      label: "LAPSED",
+      tagClass: "tag-gold",
+      detail: daysAgo === 1 ? "Ended yesterday" : `Ended ${formatHumanDate(pay.endDate)}`
+    };
+  }
+  if (pay.endDate && /^\d{4}-\d{2}-\d{2}$/.test(pay.endDate)) {
+    const daysLeft = diffDaysISO(todayISO(), pay.endDate);
+    if (daysLeft === 0) {
+      return { code: "ACTIVE", label: "EXPIRES TODAY", tagClass: "tag-gold", detail: "Last day of coverage" };
+    }
+    if (daysLeft > 0 && daysLeft <= 3) {
+      return { code: "ACTIVE", label: `EXPIRES IN ${daysLeft}D`, tagClass: "tag-gold", detail: `Through ${formatHumanDate(pay.endDate)}` };
+    }
+    if (pay.startDate && pay.startDate > todayISO()) {
+      return { code: "ACTIVE", label: "UPCOMING", tagClass: "tag-ok", detail: `Starts ${formatHumanDate(pay.startDate)}` };
+    }
+    return { code: "ACTIVE", label: "ACTIVE", tagClass: "tag-ok", detail: `Through ${formatHumanDate(pay.endDate)}` };
+  }
+  return { code: "ACTIVE", label: "PAID", tagClass: "tag-ok", detail: "Active" };
+}
+
 function getStudentFeeSummary(student) {
-  const paid = appState.payments
-    .filter(p => p.studentId === student.id && !p.revoked)
-    .reduce((sum, p) => sum + p.amount, 0);
+  const validPays = appState.payments.filter(p => p.studentId === student.id && !p.revoked);
+  const activePays = validPays
+    .filter(p => !isPaymentLapsed(p))
+    .sort((a, b) => String(b.endDate || b.date || "").localeCompare(String(a.endDate || a.date || "")));
+  const lapsedPays = validPays
+    .filter(p => isPaymentLapsed(p))
+    .sort((a, b) => String(b.endDate || b.date || "").localeCompare(String(a.endDate || a.date || "")));
+
+  const paid = activePays.reduce((sum, p) => sum + p.amount, 0);
+  const totalHistoricalPaid = validPays.reduce((sum, p) => sum + p.amount, 0);
   const balance = Math.max(0, student.monthlyFee - paid);
-  return { due: student.monthlyFee, paid, balance };
+  const activePay = activePays[0] || null;
+  const lastLapsedPay = lapsedPays[0] || null;
+  const daysRemaining = (activePay && activePay.endDate) ? diffDaysISO(todayISO(), activePay.endDate) : null;
+  const isLapsed = balance > 0 && activePays.length === 0 && lapsedPays.length > 0;
+  const isExpiringSoon = balance === 0 && daysRemaining !== null && daysRemaining >= 0 && daysRemaining <= 3;
+
+  return {
+    due: student.monthlyFee,
+    paid,
+    totalHistoricalPaid,
+    balance,
+    activePay,
+    lastLapsedPay,
+    daysRemaining,
+    isLapsed,
+    isExpiringSoon
+  };
 }
 
 function showStudentFeeContext() {
   const sel = document.getElementById("fee-student");
   const box = document.getElementById("fee-student-context");
   const amtEl = document.getElementById("fee-amount");
+  const sDateEl = document.getElementById("fee-start-date");
+  const eDateEl = document.getElementById("fee-end-date");
   if (!sel || !box) return;
   const stu = appState.students.find(s => s.id === sel.value);
   if (!stu) { box.classList.add("hidden"); return; }
   const summary = getStudentFeeSummary(stu);
   box.classList.remove("hidden");
-  box.className = "status-banner " + (summary.balance > 0 ? "alert" : "ok");
-  box.innerHTML = `<span><strong>${stu.syllabus}</strong> · Rate: $${stu.monthlyFee}/mo</span><span>Balance Due: <strong>$${summary.balance.toFixed(2)}</strong></span>`;
+
+  if (summary.isLapsed) {
+    box.className = "status-banner alert";
+    box.innerHTML = `<span><strong>⚠️ Coverage Lapsed (${formatHumanDate(summary.lastLapsedPay.endDate)})</strong> · ${stu.syllabus} ($${stu.monthlyFee}/mo)</span><span>Renewal Due: <strong>$${summary.balance.toFixed(2)}</strong></span>`;
+  } else if (summary.balance > 0 && summary.activePay) {
+    box.className = "status-banner alert";
+    box.innerHTML = `<span><strong>Partial Payment</strong> (${formatPaymentPeriod(summary.activePay)})</span><span>Remaining Balance: <strong>$${summary.balance.toFixed(2)}</strong></span>`;
+  } else if (summary.balance === 0 && summary.activePay) {
+    box.className = "status-banner ok";
+    const expTxt = summary.activePay.endDate ? `Active through <strong>${formatHumanDate(summary.activePay.endDate)}</strong>` : "Cleared";
+    box.innerHTML = `<span>${expTxt} · Rate: $${stu.monthlyFee}/mo</span><span>Balance Due: <strong>$0.00</strong></span>`;
+  } else {
+    box.className = "status-banner " + (summary.balance > 0 ? "alert" : "ok");
+    box.innerHTML = `<span><strong>${stu.syllabus}</strong> · Rate: $${stu.monthlyFee}/mo</span><span>Balance Due: <strong>$${summary.balance.toFixed(2)}</strong></span>`;
+  }
+
   if (amtEl) amtEl.value = summary.balance > 0 ? summary.balance : stu.monthlyFee;
+
+  if (sDateEl && eDateEl) {
+    if (summary.balance > 0 && summary.activePay && summary.activePay.startDate && summary.activePay.endDate) {
+      sDateEl.value = summary.activePay.startDate;
+      eDateEl.value = summary.activePay.endDate;
+    } else if (summary.activePay && summary.activePay.endDate) {
+      const nextStart = addDaysISO(summary.activePay.endDate, 1);
+      sDateEl.value = nextStart;
+      eDateEl.value = addOneMonthMinusOneDay(nextStart);
+    } else if (summary.lastLapsedPay && summary.lastLapsedPay.endDate) {
+      const nextStart = addDaysISO(summary.lastLapsedPay.endDate, 1);
+      sDateEl.value = nextStart;
+      eDateEl.value = addOneMonthMinusOneDay(nextStart);
+    } else {
+      sDateEl.value = todayISO();
+      eDateEl.value = addOneMonthMinusOneDay(todayISO());
+    }
+  }
 }
 
 function recordPayment(e) {
@@ -3824,6 +3966,7 @@ function previewReceipt(payId, containerId) {
   const stu = appState.students.find(s => s.id === pay.studentId);
   const summary = stu ? getStudentFeeSummary(stu) : { due: pay.amount, paid: pay.amount, balance: 0 };
   const periodStr = formatPaymentPeriod(pay);
+  const meta = getPaymentStatusMeta(pay);
   const isAdminPreview = (containerId || "receipt-preview-wrap") === "receipt-preview-wrap";
 
   wrap.dataset.payId = pay.id;
@@ -3831,10 +3974,11 @@ function previewReceipt(payId, containerId) {
   wrap.innerHTML = `
     <div class="print-sheet" style="${pay.revoked ? "border-color:var(--error); opacity:0.92;" : ""}">
       ${pay.revoked ? `<div class="status-banner alert" style="margin-bottom:var(--space-md);"><span><strong>⚠️ REVOKED / VOID RECEIPT:</strong> This receipt was revoked on ${formatHumanDate(pay.revokedAt || todayISO())} and is no longer valid.</span></div>` : ``}
+      ${!pay.revoked && meta.code === "LAPSED" ? `<div class="status-banner" style="margin-bottom:var(--space-md); border-left-color:var(--outline);"><span><strong>ℹ️ COVERAGE LAPSED:</strong> This receipt covered <strong>${periodStr}</strong> and expired on ${formatHumanDate(pay.endDate)}.</span></div>` : ``}
       <div class="print-sheet-header">
         <div>
           <div class="figure-label">Official Fee Receipt — Mathematics Clinic</div>
-          <h3 style="margin:0; font-family:var(--font-headline); font-size:1.35rem; color:var(--primary);">Receipt #${pay.receiptNo} ${pay.revoked ? `<span class="tag tag-alert">REVOKED</span>` : `<span class="tag tag-ok">PAID</span>`}</h3>
+          <h3 style="margin:0; font-family:var(--font-headline); font-size:1.35rem; color:var(--primary);">Receipt #${pay.receiptNo} <span class="tag ${meta.tagClass}">${meta.label}</span></h3>
           <div><strong>Payment Date:</strong> ${formatHumanDate(pay.date)} · <strong>Coverage Dates:</strong> ${periodStr}</div>
         </div>
         <div class="btn-row no-print">
@@ -3856,9 +4000,9 @@ function previewReceipt(payId, containerId) {
           <div class="figure-label">Payment Breakdown</div>
           <div>Amount Paid: <strong>${pay.revoked ? `<s>$${pay.amount.toFixed(2)} USD</s> (Revoked)` : `$${pay.amount.toFixed(2)} USD`}</strong></div>
           <div>Payment Date: ${formatHumanDate(pay.date)}</div>
-          <div>Coverage Period: <strong>${periodStr}</strong></div>
+          <div>Coverage Period: <strong>${periodStr}</strong> (${meta.detail})</div>
           <div>Method: ${pay.method}</div>
-          <div>Remaining Balance: <strong>$${summary.balance.toFixed(2)} USD</strong></div>
+          <div>Current Balance Due: <strong>$${summary.balance.toFixed(2)} USD</strong></div>
           ${pay.note ? `<div>Note: ${pay.note}</div>` : ``}
         </div>
       </div>
@@ -3873,9 +4017,12 @@ function downloadReceiptFile(payId) {
   const stu = appState.students.find(s => s.id === pay.studentId);
   const summary = stu ? getStudentFeeSummary(stu) : { balance: 0 };
   const periodStr = formatPaymentPeriod(pay);
-  const statusLine = pay.revoked ? `STATUS: REVOKED / VOID (${pay.revokedAt || ""})\n` : `STATUS: PAID\n`;
-  const text = `MATHEMATICS CLINIC — OFFICIAL FEE RECEIPT\n${statusLine}Receipt No: ${pay.receiptNo}\nPayment Date: ${formatHumanDate(pay.date)} (${pay.date})\nCoverage Dates: ${periodStr}\nStudent: ${stu ? stu.name : ""} (${stu ? stu.code : ""})\nSyllabus: ${stu ? stu.syllabus : ""}\nParent: ${stu ? stu.parentName : ""}\nAmount Paid: USD ${pay.amount.toFixed(2)}\nPayment Method: ${pay.method}\nRemaining Balance: USD ${summary.balance.toFixed(2)}\nNotes: ${pay.note || stu?.negNote || "Standard tuition fee"}`;
-  triggerDownload(text, `${pay.receiptNo}${pay.revoked ? "_REVOKED" : ""}.txt`);
+  const meta = getPaymentStatusMeta(pay);
+  const statusLine = pay.revoked
+    ? `STATUS: REVOKED / VOID (${pay.revokedAt || ""})\n`
+    : `STATUS: ${meta.label} (${meta.detail})\n`;
+  const text = `MATHEMATICS CLINIC — OFFICIAL FEE RECEIPT\n${statusLine}Receipt No: ${pay.receiptNo}\nPayment Date: ${formatHumanDate(pay.date)} (${pay.date})\nCoverage Dates: ${periodStr}\nStudent: ${stu ? stu.name : ""} (${stu ? stu.code : ""})\nSyllabus: ${stu ? stu.syllabus : ""}\nParent: ${stu ? stu.parentName : ""}\nAmount Paid: USD ${pay.amount.toFixed(2)}\nPayment Method: ${pay.method}\nCurrent Balance Due: USD ${summary.balance.toFixed(2)}\nNotes: ${pay.note || stu?.negNote || "Standard tuition fee"}`;
+  triggerDownload(text, `${pay.receiptNo}${pay.revoked ? "_REVOKED" : meta.code === "LAPSED" ? "_LAPSED" : ""}.txt`);
 }
 
 function toggleAttendanceDay(studentId, weekKey, dayIndex) {
@@ -4104,8 +4251,9 @@ function renderOverview() {
   document.getElementById("overview-charts").classList.toggle("hidden", appState.students.length === 0);
 
   const overdue = appState.students.filter(s => getStudentFeeSummary(s).balance > 0);
+  const lapsedCount = overdue.filter(s => getStudentFeeSummary(s).isLapsed).length;
   document.getElementById("overview-alerts").innerHTML = overdue.length
-    ? `<div class="status-banner alert"><span><strong>Fee Balance Alert:</strong> ${overdue.length} student(s) have unpaid balances for ${appState.settings.activeMonth}.</span><button class="btn btn-secondary btn-sm" onclick="switchModule('fees')">Manage Fees</button></div>`
+    ? `<div class="status-banner alert"><span><strong>Fee Balance Alert:</strong> ${overdue.length} student(s) have unpaid balances${lapsedCount ? ` (${lapsedCount} lapsed renewal${lapsedCount === 1 ? "" : "s"})` : ""}.</span><button class="btn btn-secondary btn-sm" onclick="switchModule('fees')">Manage Fees</button></div>`
     : ``;
 
   if (appState.students.length > 0 && typeof Chart !== "undefined" && currentModule === "overview") {
@@ -4196,14 +4344,52 @@ function renderAcademics() {
 
 function renderFees() {
   const overdue = appState.students.filter(s => getStudentFeeSummary(s).balance > 0);
-  document.getElementById("fee-alerts-box").innerHTML = overdue.map(s => {
-    const b = getStudentFeeSummary(s).balance;
-    return `<div class="status-banner alert"><span><strong>Balance Alert:</strong> ${s.name} (${s.code}) owes <strong>$${b.toFixed(2)}</strong>. Parent: ${s.parentName}</span><span class="tag tag-alert">Due</span></div>`;
+  const expiringSoon = appState.students.filter(s => getStudentFeeSummary(s).isExpiringSoon);
+
+  const overdueHtml = overdue.map(s => {
+    const f = getStudentFeeSummary(s);
+    if (f.isLapsed) {
+      return `<div class="status-banner alert"><span><strong>Lapsed Renewal Alert:</strong> ${escapeHtml(s.name)} (${s.code}) — coverage ended <strong>${formatHumanDate(f.lastLapsedPay.endDate)}</strong>. Renewal due: <strong>$${f.balance.toFixed(2)}</strong>. Parent: ${escapeHtml(s.parentName)}</span><span class="tag tag-alert">Lapsed · Due</span></div>`;
+    }
+    return `<div class="status-banner alert"><span><strong>Balance Alert:</strong> ${escapeHtml(s.name)} (${s.code}) owes <strong>$${f.balance.toFixed(2)}</strong>. Parent: ${escapeHtml(s.parentName)}</span><span class="tag tag-alert">Due</span></div>`;
   }).join("");
 
+  const expiringHtml = expiringSoon.map(s => {
+    const f = getStudentFeeSummary(s);
+    const whenTxt = f.daysRemaining === 0 ? "today" : `in ${f.daysRemaining} day${f.daysRemaining === 1 ? "" : "s"}`;
+    return `<div class="status-banner" style="border-left-color:var(--outline);"><span><strong>Expiring Soon:</strong> ${escapeHtml(s.name)} (${s.code}) coverage ends <strong>${formatHumanDate(f.activePay.endDate)}</strong> (${whenTxt}).</span><span class="tag tag-gold">Expiring Soon</span></div>`;
+  }).join("");
+
+  document.getElementById("fee-alerts-box").innerHTML = overdueHtml + expiringHtml;
+
   document.getElementById("fee-balances-wrap").innerHTML = appState.students.length ? `
-    <div class="table-wrap"><table><thead><tr><th>Student</th><th>Track</th><th class="num">Rate</th><th class="num">Paid</th><th class="num">Balance</th><th>Status</th></tr></thead>
-    <tbody>${appState.students.map(s => { const f = getStudentFeeSummary(s); return `<tr><td><strong>${s.name}</strong></td><td>${s.syllabus}</td><td class="num">$${f.due.toFixed(2)}</td><td class="num">$${f.paid.toFixed(2)}</td><td class="num"><strong>$${f.balance.toFixed(2)}</strong></td><td>${f.balance === 0 ? `<span class="tag tag-ok">Cleared</span>` : `<span class="tag tag-alert">Due</span>`}</td></tr>`; }).join("")}</tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>Student</th><th>Track</th><th class="num">Rate</th><th class="num">Active Paid</th><th class="num">Balance</th><th>Coverage / Status</th></tr></thead>
+    <tbody>${appState.students.map(s => {
+      const f = getStudentFeeSummary(s);
+      let statusHtml = "";
+      if (f.balance === 0) {
+        const sub = f.activePay && f.activePay.endDate ? `Through ${formatHumanDate(f.activePay.endDate)}` : "Paid in Full";
+        const tag = f.isExpiringSoon
+          ? `<span class="tag tag-gold">${f.daysRemaining === 0 ? "Expires Today" : `Expires in ${f.daysRemaining}d`}</span>`
+          : `<span class="tag tag-ok">Active · Cleared</span>`;
+        statusHtml = `${tag}<div style="font-size:0.75rem; color:var(--on-surface-variant); margin-top:2px;">${sub}</div>`;
+      } else if (f.isLapsed) {
+        statusHtml = `<span class="tag tag-alert">Lapsed · Due</span><div style="font-size:0.75rem; color:var(--error); margin-top:2px;">Ended ${formatHumanDate(f.lastLapsedPay.endDate)}</div>`;
+      } else if (f.paid > 0) {
+        const sub = f.activePay && f.activePay.endDate ? `Through ${formatHumanDate(f.activePay.endDate)}` : "";
+        statusHtml = `<span class="tag tag-alert">Partial Due</span>${sub ? `<div style="font-size:0.75rem; color:var(--on-surface-variant); margin-top:2px;">${sub}</div>` : ``}`;
+      } else {
+        statusHtml = `<span class="tag tag-alert">Unpaid · Due</span>`;
+      }
+      return `<tr>
+        <td><strong>${escapeHtml(s.name)}</strong></td>
+        <td>${escapeHtml(s.syllabus)}</td>
+        <td class="num">$${f.due.toFixed(2)}</td>
+        <td class="num">$${f.paid.toFixed(2)}</td>
+        <td class="num"><strong>$${f.balance.toFixed(2)}</strong></td>
+        <td>${statusHtml}</td>
+      </tr>`;
+    }).join("")}</tbody></table></div>
   ` : `<div class="empty-state"><h3>No Fee Accounts</h3><p>Enrolled students appear here automatically.</p></div>`;
 
   document.getElementById("receipts-table-wrap").innerHTML = appState.payments.length ? `
@@ -4211,13 +4397,19 @@ function renderFees() {
     <tbody>${appState.payments.map(p => {
       const stu = appState.students.find(s => s.id === p.studentId);
       const periodStr = formatPaymentPeriod(p);
-      return `<tr style="${p.revoked ? "opacity:0.72; background:var(--error-container);" : ""}">
+      const meta = getPaymentStatusMeta(p);
+      const rowStyle = p.revoked
+        ? "opacity:0.72; background:var(--error-container);"
+        : meta.code === "LAPSED"
+          ? "opacity:0.86;"
+          : "";
+      return `<tr style="${rowStyle}">
         <td>
-          <span class="tag ${p.revoked ? "tag-alert" : "tag-navy"}">${p.receiptNo}</span>
-          ${p.revoked ? `<div style="font-size:0.7rem; font-weight:700; color:var(--error); margin-top:2px;">REVOKED</div>` : ``}
+          <span class="tag ${meta.tagClass}">${p.receiptNo}</span>
+          <div style="font-size:0.7rem; font-weight:700; color:${p.revoked ? "var(--error)" : meta.code === "LAPSED" ? "var(--tertiary)" : "var(--positive)"}; margin-top:2px;">${meta.label}</div>
         </td>
         <td>${formatHumanDate(p.date)}</td>
-        <td><strong>${periodStr}</strong><div style="font-size:0.76rem; color:var(--on-surface-variant);">${p.method}${p.note ? " · " + escapeHtml(p.note) : ""}</div></td>
+        <td><strong>${periodStr}</strong><div style="font-size:0.76rem; color:var(--on-surface-variant);">${meta.detail} · ${p.method}${p.note ? " · " + escapeHtml(p.note) : ""}</div></td>
         <td><strong>${stu ? escapeHtml(stu.name) : "Student"}</strong></td>
         <td class="num">${p.revoked ? `<s>$${p.amount.toFixed(2)}</s>` : `<strong>$${p.amount.toFixed(2)}</strong>`}</td>
         <td>
@@ -4293,7 +4485,7 @@ function renderParentPortal() {
     <div class="kpi-grid">
       <div class="figure-card"><div class="figure-label">Learner</div><div class="figure-value" style="font-size:1.35rem;">${stu.name}</div><div class="figure-delta">${stu.syllabus}</div></div>
       <div class="figure-card"><div class="figure-label">Attendance</div><div class="figure-value">${att.pct !== null ? att.pct + "%" : "—"}</div></div>
-      <div class="figure-card"><div class="figure-label">Fee Balance</div><div class="figure-value">$${fee.balance.toFixed(2)}</div></div>
+      <div class="figure-card"><div class="figure-label">Fee Balance</div><div class="figure-value">$${fee.balance.toFixed(2)}</div><div class="figure-delta ${fee.balance === 0 ? "positive" : "error"}">${fee.balance === 0 ? (fee.activePay && fee.activePay.endDate ? "Active through " + formatHumanDate(fee.activePay.endDate) : "Cleared") : (fee.isLapsed ? "Lapsed " + formatHumanDate(fee.lastLapsedPay.endDate) : "Due")}</div></div>
     </div>
   `;
 }
