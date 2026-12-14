@@ -1,0 +1,40 @@
+{
+  "id": "./",
+  "name": "Mathematics Clinic \u2014 School & Student Portal",
+  "short_name": "Math Clinic",
+  "description": "O-Level (4004 / 4075) & A-Level (6042 / 9709) Tuition Management, Student Portal, Concept Videos & Google Drive Past-Paper Vault.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#14213d",
+  "theme_color": "#14213d",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
