@@ -641,21 +641,418 @@
       .page-grid { max-width: 100%; padding: 0; }
       .print-sheet { border: 1px solid #000; }
     }
+  
+    /* ==================== SCHOLARLY STUDIO AESTHETICS & ANIMATIONS ==================== */
+    [data-theme="chalkboard"] {
+      color-scheme: dark;
+      --background: #101926;
+      --surface-container-low: #172335;
+      --surface-container: #1f2e44;
+      --surface-container-high: #243650;
+      --on-surface: #f4efe3;
+      --on-surface-variant: #b7c2d4;
+      --outline: #d4a243;
+      --outline-variant: #304563;
+      --primary: #e0b354;
+      --primary-hover: #ecc46e;
+      --on-primary: #111b2b;
+      --primary-container: #22344e;
+      --on-primary-container: #f4efe3;
+      --secondary: #58b896;
+      --secondary-container: #18362e;
+      --tertiary: #e6be6c;
+      --gold-bright: #e6b84f;
+      --gold-soft: #223047;
+      --error: #f28b82;
+      --error-container: #3d1d22;
+      --positive: #58b896;
+      --focus: #e6b84f;
+    }
+
+    /* Subtle Graph-Paper Notebook Backdrop */
+    body {
+      background-color: var(--background);
+      background-image:
+        radial-gradient(rgba(176, 141, 87, 0.16) 1px, transparent 1px),
+        linear-gradient(to right, rgba(176, 141, 87, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(176, 141, 87, 0.06) 1px, transparent 1px);
+      background-size: 28px 28px, 28px 28px, 28px 28px;
+      transition: background-color 280ms ease, color 280ms ease;
+    }
+    [data-theme="chalkboard"] body,
+    body[data-theme="chalkboard"] {
+      background-image:
+        radial-gradient(rgba(230, 184, 79, 0.12) 1px, transparent 1px),
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    }
+
+    /* Hero Title Band with Floating Math Equations */
+    .title-band {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0d172b 0%, #14213d 55%, #1c3154 100%);
+      color: #f7f4ec;
+      box-shadow: 0 6px 26px rgba(13, 23, 43, 0.22);
+    }
+    .title-band::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(212, 162, 67, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(212, 162, 67, 0.08) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+    .title-band-inner {
+      position: relative;
+      z-index: 2;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .brand-crest {
+      width: 58px;
+      height: 58px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(212, 162, 67, 0.22), rgba(212, 162, 67, 0.06));
+      border: 1.5px solid rgba(212, 162, 67, 0.65);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms ease;
+    }
+    .brand-crest:hover {
+      transform: rotate(-4deg) scale(1.06);
+      box-shadow: 0 8px 24px rgba(212, 162, 67, 0.32);
+    }
+    .title-band h1 { color: #f7f4ec; }
+    .title-band .lede { color: rgba(247, 244, 236, 0.84); }
+
+    /* Floating Equations Background Layer inside Hero */
+    .math-float-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .math-glyph {
+      position: absolute;
+      font-family: var(--font-headline);
+      font-style: italic;
+      color: rgba(245, 224, 169, 0.16);
+      user-select: none;
+      white-space: nowrap;
+      animation: floatEquation var(--dur, 16s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes floatEquation {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--rot, -3deg)); opacity: 0.12; }
+      50% { transform: translate3d(10px, -14px, 0) rotate(calc(var(--rot, -3deg) + 4deg)); opacity: 0.25; }
+    }
+
+    /* Live Pulsing Cloud Dot */
+    .header-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      backdrop-filter: blur(4px);
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #d4a243;
+      display: inline-block;
+    }
+    .sync-dot.live {
+      background: #5ce0a8;
+      box-shadow: 0 0 0 0 rgba(92, 224, 168, 0.7);
+      animation: pulseLive 2s infinite;
+    }
+    .sync-dot.error { background: #ff7b7b; }
+    @keyframes pulseLive {
+      0% { box-shadow: 0 0 0 0 rgba(92, 224, 168, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(92, 224, 168, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(92, 224, 168, 0); }
+    }
+
+    .theme-toggle-btn {
+      background: rgba(247, 244, 236, 0.12);
+      color: #f7f4ec;
+      border: 1px solid rgba(212, 162, 67, 0.7);
+      padding: 0.32rem 0.7rem;
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: transform 150ms ease, background-color 180ms ease;
+    }
+    .theme-toggle-btn:hover {
+      background: rgba(212, 162, 67, 0.28);
+      transform: translateY(-1px);
+    }
+
+    /* Elevated Cards, Smooth Hover Lift & View Transitions */
+    .figure-card, .panel, .auth-card {
+      box-shadow: 0 4px 16px rgba(20, 33, 61, 0.06);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 220ms ease;
+    }
+    .figure-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .figure-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 26px rgba(20, 33, 61, 0.12);
+      border-color: var(--outline);
+    }
+    .figure-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold-bright), var(--outline), transparent);
+      opacity: 0;
+      transition: opacity 220ms ease;
+    }
+    .figure-card:hover::after { opacity: 1; }
+
+    .btn {
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, box-shadow 180ms ease;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(20, 33, 61, 0.14);
+    }
+    .btn:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .nav-btn {
+      border-radius: 6px 6px 0 0;
+      transition: transform 150ms ease, color 150ms ease, background-color 150ms ease;
+    }
+    .nav-btn:hover { transform: translateY(-1px); }
+    .nav-icon { font-size: 0.95rem; line-height: 1; }
+
+    .module-view, .smodule-view, .auth-shell {
+      animation: viewEnter 320ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Illustrated Books & Geometry Banner */
+    .math-art-banner {
+      background: linear-gradient(135deg, #14213d 0%, #1e3557 60%, #244557 100%);
+      border-radius: var(--rounded-lg);
+      padding: 1.15rem 1.25rem;
+      margin-bottom: var(--space-md);
+      border: 1px solid rgba(212, 162, 67, 0.55);
+      position: relative;
+      overflow: hidden;
+      color: #f7f4ec;
+    }
+    .math-art-banner svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .bob-slow { animation: gentleBob 4.8s ease-in-out infinite; }
+    .bob-med { animation: gentleBob 3.8s ease-in-out infinite 0.7s; }
+    .twinkle { animation: starTwinkle 2.8s ease-in-out infinite; }
+    .twinkle-2 { animation: starTwinkle 3.4s ease-in-out infinite 1.1s; }
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    /* Interactive Daily Math Spark Widget */
+    .spark-card {
+      background: linear-gradient(135deg, var(--surface-container-low) 0%, var(--gold-soft) 100%);
+      border: 1px solid var(--outline);
+      border-top: 3px solid var(--gold-bright);
+      border-radius: var(--rounded-lg);
+      padding: 1.1rem 1.25rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .spark-eq {
+      font-family: var(--font-headline);
+      font-size: 1.08rem;
+      color: var(--primary);
+      background: var(--surface-container-low);
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded);
+      padding: 0.7rem 0.9rem;
+      margin: 0.65rem 0;
+    }
+    .spark-answer {
+      background: var(--secondary-container);
+      color: var(--secondary);
+      border-left: 4px solid var(--secondary);
+      border-radius: var(--rounded);
+      padding: 0.65rem 0.85rem;
+      margin-top: 0.6rem;
+      font-size: 0.9rem;
+      animation: viewEnter 220ms ease;
+    }
+    .spark-hint {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: 0.55rem 0.8rem;
+      margin-top: 0.55rem;
+      font-size: 0.86rem;
+      animation: viewEnter 220ms ease;
+    }
+
+    /* Equation Formula Strip on Feature Cards */
+    .feature-list li {
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .feature-list li:hover {
+      transform: translateX(4px);
+      border-left-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(20, 33, 61, 0.08);
+    }
+
+    /* Celebratory Math Confetti Particles */
+    .math-sparkle-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 2000;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.1rem;
+      animation: sparkleBurst 1150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes sparkleBurst {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.6) rotate(0deg); }
+      75% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.25) rotate(var(--dr)); }
+    }
+
+    /* Toast Bouncy Entrance */
+    .toast-bar.visible {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      animation: toastPop 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes toastPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Academic Footer with Rotating Quote */
+    .portal-footer {
+      max-width: 1280px;
+      margin: var(--space-lg) auto var(--space-xl);
+      padding: 1rem var(--space-xl);
+    }
+    .portal-footer-inner {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--brass-rule);
+      border-radius: var(--rounded-lg);
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      font-size: 0.86rem;
+      color: var(--on-surface-variant);
+    }
+    .quote-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      cursor: pointer;
+    }
+    .quote-chip em {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      font-size: 0.92rem;
+    }
+
+    [data-theme="chalkboard"] .print-sheet {
+      color: #1c1f26;
+      background: #fffdf8;
+    }
+    [data-theme="chalkboard"] .print-sheet h2,
+    [data-theme="chalkboard"] .print-sheet h3 { color: #14213d; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .math-glyph, .bob-slow, .bob-med, .twinkle, .twinkle-2, .sync-dot.live,
+      .module-view, .smodule-view, .auth-shell, .math-sparkle-particle {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+    @media print {
+      .portal-footer, .math-float-layer, .spark-card { display: none !important; }
+      body { background: #fff !important; background-image: none !important; color: #000 !important; }
+    }
+
   </style>
 </head>
 <body>
 
 <header class="title-band no-print">
+  <div class="math-float-layer" aria-hidden="true">
+    <span class="math-glyph" style="left:4%; top:14%; font-size:1.25rem; --dur:15s; --delay:0s; --rot:-6deg;">a² + b² = c²</span>
+    <span class="math-glyph" style="left:19%; top:68%; font-size:1.5rem; --dur:18s; --delay:-3s; --rot:5deg;">∫ f(x) dx</span>
+    <span class="math-glyph" style="left:33%; top:18%; font-size:1.1rem; --dur:14s; --delay:-6s; --rot:-4deg;">sin²θ + cos²θ = 1</span>
+    <span class="math-glyph" style="left:48%; top:72%; font-size:1.35rem; --dur:17s; --delay:-2s; --rot:3deg;">e^(iπ) + 1 = 0</span>
+    <span class="math-glyph" style="left:60%; top:16%; font-size:1.7rem; --dur:19s; --delay:-5s; --rot:-8deg;">∑ π √</span>
+    <span class="math-glyph" style="left:74%; top:65%; font-size:1.15rem; --dur:16s; --delay:-8s; --rot:6deg;">x = (-b ± √Δ) / 2a</span>
+    <span class="math-glyph" style="left:87%; top:18%; font-size:1.45rem; --dur:13s; --delay:-1s; --rot:-5deg;">dy/dx · ∞</span>
+    <span class="math-glyph" style="left:93%; top:62%; font-size:1.2rem; --dur:20s; --delay:-4s; --rot:7deg;">det(A)</span>
+  </div>
   <div class="title-band-inner">
-    <div>
-      <div class="brand-kicker">Academic &amp; E-Learning Institution Portal</div>
-      <h1>Mathematics Clinic</h1>
-      <p class="lede">O-Level (4004 / 4075) &amp; A-Level (6042 / 9709) Tuition Management, Student Portal &amp; Google Drive Past-Paper Vault</p>
+    <div class="brand-lockup">
+      <div class="brand-crest" title="Mathematics Clinic Emblem" onclick="launchMathSparkles(event.clientX, event.clientY)" style="cursor:pointer;">
+        <svg width="38" height="38" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <!-- Open Book -->
+          <path d="M6 14C12 11.5 19 12 24 15.5C29 12 36 11.5 42 14V36C36 33.5 29 34 24 37.5C19 34 12 33.5 6 36V14Z" fill="#1c2f54" stroke="#d4a243" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M24 15.5V37.5" stroke="#d4a243" stroke-width="2"/>
+          <!-- Golden Pi & Geometric Triangle -->
+          <path d="M11 21H19M13.5 21V28M17 21V27.5C17 28.2 17.5 28.5 18.2 28.5" stroke="#f7e4b4" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M29 28L33.5 19.5L38 28H29Z" stroke="#d4a243" stroke-width="1.9" stroke-linejoin="round"/>
+          <circle cx="33.5" cy="12" r="2.2" fill="#d4a243"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-kicker">✦ Academic &amp; E-Learning Institution Portal</div>
+        <h1>Mathematics Clinic</h1>
+        <p class="lede">O-Level (4004 / 4075) &amp; A-Level (6042 / 9709) Tuition Management, Student Portal &amp; Google Drive Past-Paper Vault</p>
+      </div>
     </div>
     <div class="header-meta">
       <span class="header-pill" id="hdr-month-pill">Month of December 2026</span>
-      <span class="header-pill" id="hdr-sync-pill">Local Mode</span>
+      <span class="header-pill" id="hdr-sync-pill"><span class="sync-dot" id="hdr-sync-dot"></span><span id="hdr-sync-text">Local Mode</span></span>
       <span class="header-pill" id="hdr-user-pill">Portal Gateway</span>
+      <button class="theme-toggle-btn" id="hdr-theme-btn" onclick="toggleTheme()" title="Switch between Parchment & Chalkboard study mode">🌙 Chalkboard</button>
       <button class="header-btn hidden" id="hdr-signout-btn" onclick="signOut()">Sign Out</button>
     </div>
   </div>
@@ -718,19 +1115,94 @@
     </form>
   </div>
 
-  <div>
+  <div style="display:grid; gap:var(--space-md);">
     <div class="panel">
-      <h3>Google Drive Exam Vault Connected</h3>
+      <!-- Illustrated Books, Set-Square & Floating Equations Showcase -->
+      <div class="math-art-banner" aria-label="Illustrated Mathematics Books and Equations">
+        <svg viewBox="0 0 420 155" xmlns="http://www.w3.org/2000/svg" role="img">
+          <defs>
+            <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f3d27c"/>
+              <stop offset="100%" stop-color="#b88835"/>
+            </linearGradient>
+            <linearGradient id="bookNavy" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#1d3557"/>
+              <stop offset="100%" stop-color="#2b4c7e"/>
+            </linearGradient>
+            <linearGradient id="bookGreen" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#234f3f"/>
+              <stop offset="100%" stop-color="#34725c"/>
+            </linearGradient>
+            <linearGradient id="bookBurgundy" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#6b2737"/>
+              <stop offset="100%" stop-color="#8c374b"/>
+            </linearGradient>
+          </defs>
+          <!-- Faint Coordinate Axes -->
+          <line x1="18" y1="138" x2="402" y2="138" stroke="rgba(212,162,67,0.35)" stroke-width="1.5"/>
+          <path d="M26 115 Q 95 25, 165 90 T 295 55" fill="none" stroke="rgba(212,162,67,0.22)" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+          <!-- Stacked Mathematics Books -->
+          <g transform="translate(26, 62)">
+            <!-- Bottom Book: Greenbook -->
+            <rect x="0" y="48" width="152" height="24" rx="4" fill="url(#bookGreen)" stroke="#d4a243" stroke-width="1.4"/>
+            <rect x="132" y="51" width="16" height="18" rx="2" fill="#f7f4ec"/>
+            <text x="14" y="64" fill="#f7f4ec" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.8">GREENBOOK · 4004</text>
+            <!-- Middle Book: Pure Maths 6042 -->
+            <rect x="10" y="24" width="144" height="23" rx="4" fill="url(#bookNavy)" stroke="#d4a243" stroke-width="1.4"/>
+            <rect x="134" y="27" width="16" height="17" rx="2" fill="#f7f4ec"/>
+            <text x="22" y="39" fill="#f3d27c" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.8">PURE MATHS · 6042</text>
+            <!-- Top Book: Formula Handbook -->
+            <rect x="20" y="2" width="128" height="21" rx="4" fill="url(#bookBurgundy)" stroke="#f3d27c" stroke-width="1.3"/>
+            <rect x="128" y="5" width="16" height="15" rx="2" fill="#f7f4ec"/>
+            <text x="32" y="16" fill="#fffdf8" font-family="Inter, sans-serif" font-size="9" font-weight="700" letter-spacing="0.7">FORMULAE &amp; NOTES</text>
+            <!-- Golden Bookmark Ribbon -->
+            <path d="M114 23 V38 L119 34 L124 38 V23 Z" fill="url(#goldGrad)"/>
+          </g>
+
+          <!-- Golden Set-Square / Geometry Triangle -->
+          <g transform="translate(198, 52)" class="bob-slow">
+            <polygon points="0,80 68,80 0,14" fill="rgba(212,162,67,0.16)" stroke="url(#goldGrad)" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="12,68 42,68 12,38" fill="#14213d" stroke="rgba(212,162,67,0.65)" stroke-width="1.3"/>
+            <rect x="0" y="70" width="10" height="10" fill="none" stroke="#f3d27c" stroke-width="1.2"/>
+            <text x="22" y="77" fill="#f3d27c" font-family="Inter, sans-serif" font-size="7.5" font-weight="700">90°</text>
+          </g>
+
+          <!-- Floating Formula Pills -->
+          <g class="bob-med">
+            <rect x="242" y="16" width="162" height="28" rx="14" fill="rgba(255,253,248,0.12)" stroke="rgba(243,210,124,0.65)" stroke-width="1.2"/>
+            <text x="323" y="34" text-anchor="middle" fill="#f7e4b4" font-family="Libre Caslon Text, Georgia, serif" font-style="italic" font-size="11.5">x = (-b ± √(b²-4ac)) / 2a</text>
+          </g>
+          <g class="bob-slow">
+            <rect x="275" y="56" width="128" height="26" rx="13" fill="rgba(88,184,150,0.18)" stroke="rgba(127,209,174,0.7)" stroke-width="1.2"/>
+            <text x="339" y="73" text-anchor="middle" fill="#d6f5e6" font-family="Libre Caslon Text, Georgia, serif" font-style="italic" font-size="11.5">I = (P × R × T) / 100</text>
+          </g>
+          <g class="bob-med">
+            <rect x="262" y="94" width="140" height="26" rx="13" fill="rgba(212,162,67,0.16)" stroke="rgba(212,162,67,0.7)" stroke-width="1.2"/>
+            <text x="332" y="111" text-anchor="middle" fill="#fffdf8" font-family="Libre Caslon Text, Georgia, serif" font-style="italic" font-size="11.5">∫ u dv = uv − ∫ v du</text>
+          </g>
+
+          <!-- Twinkling Stars -->
+          <text x="22" y="32" fill="#f3d27c" font-size="14" class="twinkle">✦</text>
+          <text x="195" y="28" fill="#7fd1ae" font-size="12" class="twinkle-2">✦</text>
+          <text x="232" y="122" fill="#f3d27c" font-size="11" class="twinkle">★</text>
+        </svg>
+      </div>
+
+      <h3>📚 Google Drive Exam Vault &amp; Video Studio</h3>
       <p style="margin:0; font-size:0.9rem; color:var(--on-surface-variant);">
-        Enrolled students gain full in-portal browsing, reading, and downloading for both O-Level and A-Level Mathematics archives directly from Google Drive:
+        Enrolled learners unlock full in-portal reading, downloading, and concept video lessons across O-Level and A-Level Mathematics:
       </p>
       <ul class="feature-list">
-        <li><strong>O-Level (4004 Syl B &amp; 4075 Syl A):</strong> Master folders, 2024–2030 Syllabus, Greenbooks (1996–2023), 2024–2025 Papers &amp; Marking Schemes, Worked Solutions &amp; Study Packs.</li>
-        <li><strong>A-Level Pure Maths (6042 &amp; 9709):</strong> Form 5–6 Study Materials, 2011–2021 Bluebooks (Paper 1 &amp; 2), 2024–2026 Past Papers &amp; Marking Guides, Topical Revision &amp; HBC Project Titles.</li>
-        <li><strong>Live Student Records:</strong> Personal marks dashboard, Paper 1 vs. Paper 2 logs, Mon–Fri attendance rate, tuition receipts, and printable monthly report cards.</li>
-        <li><strong>Offline-Ready Persistence:</strong> Runs cleanly in any browser, saves automatically to device storage, and supports full JSON export/import backup.</li>
+        <li><strong>📘 O-Level (4004 Syl B &amp; 4075 Syl A):</strong> Master folders, 2024–2030 Syllabus, Greenbooks (1996–2023), 2024–2025 Papers &amp; Marking Schemes, Worked Solutions &amp; Study Packs.</li>
+        <li><strong>📐 A-Level Pure Maths (6042 &amp; 9709):</strong> Form 5–6 Study Materials, 2011–2021 Bluebooks (Paper 1 &amp; 2), 2024–2026 Past Papers &amp; Marking Guides, Topical Revision &amp; HBC Titles.</li>
+        <li><strong>🎬 Concept Video Lessons:</strong> Topic-sorted explanation videos with key formulas and worked notes right beneath the player.</li>
+        <li><strong>🏆 Live Cloud Progress:</strong> Personal marks charts, Mon–Fri attendance, tuition receipts, and printable monthly report cards synced live.</li>
       </ul>
     </div>
+
+    <!-- Interactive Daily Math Spark on Login Page -->
+    <div class="spark-card" id="auth-spark-card"></div>
   </div>
 </section>
 
@@ -738,13 +1210,13 @@
 <div id="student-shell" class="hidden">
   <nav class="nav-strip no-print" aria-label="Student Portal Navigation">
     <div class="nav-strip-inner" id="student-nav">
-      <button class="nav-btn active" data-smod="sdash" onclick="switchStudentModule('sdash')">My Dashboard</button>
-      <button class="nav-btn" data-smod="svault" onclick="switchStudentModule('svault')">E-Learning &amp; Past Papers</button>
-      <button class="nav-btn" data-smod="smarks" onclick="switchStudentModule('smarks')">My Marks &amp; Progress</button>
-      <button class="nav-btn" data-smod="satt" onclick="switchStudentModule('satt')">Attendance &amp; Topics</button>
-      <button class="nav-btn" data-smod="sfees" onclick="switchStudentModule('sfees')">Fees &amp; Receipts</button>
-      <button class="nav-btn" data-smod="sreport" onclick="switchStudentModule('sreport')">My Report Card</button>
-      <button class="nav-btn" data-smod="ssec" onclick="switchStudentModule('ssec')">Account &amp; PIN</button>
+      <button class="nav-btn active" data-smod="sdash" onclick="switchStudentModule('sdash')"><span class="nav-icon">🏠</span> My Dashboard</button>
+      <button class="nav-btn" data-smod="svault" onclick="switchStudentModule('svault')"><span class="nav-icon">📚</span> E-Learning &amp; Past Papers</button>
+      <button class="nav-btn" data-smod="smarks" onclick="switchStudentModule('smarks')"><span class="nav-icon">🏆</span> My Marks &amp; Progress</button>
+      <button class="nav-btn" data-smod="satt" onclick="switchStudentModule('satt')"><span class="nav-icon">🗓️</span> Attendance &amp; Topics</button>
+      <button class="nav-btn" data-smod="sfees" onclick="switchStudentModule('sfees')"><span class="nav-icon">💳</span> Fees &amp; Receipts</button>
+      <button class="nav-btn" data-smod="sreport" onclick="switchStudentModule('sreport')"><span class="nav-icon">📜</span> My Report Card</button>
+      <button class="nav-btn" data-smod="ssec" onclick="switchStudentModule('ssec')"><span class="nav-icon">🔐</span> Account &amp; PIN</button>
     </div>
   </nav>
 
@@ -770,13 +1242,15 @@
 
       <div class="kpi-grid" style="margin-top:var(--space-lg);" id="stu-dash-kpis"></div>
 
+      <div class="spark-card" id="stu-spark-card" style="margin-top:var(--space-lg);"></div>
+
       <div class="card-grid" style="margin-top:var(--space-lg);">
         <div class="panel">
-          <h3>Quick Access — Google Drive Master Folders</h3>
+          <h3>📚 Quick Access — Google Drive Master Folders</h3>
           <div id="stu-quick-folders" style="display:grid; gap:var(--space-sm);"></div>
         </div>
         <div class="panel">
-          <h3>Recent Assessments &amp; Tutor Remarks</h3>
+          <h3>🏆 Recent Assessments &amp; Tutor Remarks</h3>
           <div id="stu-recent-activity"></div>
         </div>
       </div>
@@ -940,16 +1414,16 @@
 <div id="admin-shell" class="hidden">
   <nav class="nav-strip no-print" aria-label="Admin Portal Modules">
     <div class="nav-strip-inner" id="main-nav">
-      <button class="nav-btn active" data-mod="overview" onclick="switchModule('overview')">Overview</button>
-      <button class="nav-btn" data-mod="students" onclick="switchModule('students')">1. Students &amp; Logins</button>
-      <button class="nav-btn" data-mod="academics" onclick="switchModule('academics')">2. Academics</button>
-      <button class="nav-btn" data-mod="fees" onclick="switchModule('fees')">3. Fees &amp; Receipts</button>
-      <button class="nav-btn" data-mod="attendance" onclick="switchModule('attendance')">4. Attendance</button>
-      <button class="nav-btn" data-mod="elearning" onclick="switchModule('elearning')">5. Drive Vault &amp; E-Learning</button>
-      <button class="nav-btn" data-mod="reports" onclick="switchModule('reports')">6. Reports</button>
-      <button class="nav-btn" data-mod="portal" onclick="switchModule('portal')">7. Family View</button>
-      <button class="nav-btn" data-mod="settings" onclick="switchModule('settings')">8. Settings</button>
-      <button class="nav-btn" data-mod="topics" onclick="switchModule('topics')">9. Topics Covered</button>
+      <button class="nav-btn active" data-mod="overview" onclick="switchModule('overview')"><span class="nav-icon">📊</span> Overview</button>
+      <button class="nav-btn" data-mod="students" onclick="switchModule('students')"><span class="nav-icon">🎓</span> 1. Students &amp; Logins</button>
+      <button class="nav-btn" data-mod="academics" onclick="switchModule('academics')"><span class="nav-icon">📝</span> 2. Academics</button>
+      <button class="nav-btn" data-mod="fees" onclick="switchModule('fees')"><span class="nav-icon">💰</span> 3. Fees &amp; Receipts</button>
+      <button class="nav-btn" data-mod="attendance" onclick="switchModule('attendance')"><span class="nav-icon">🗓️</span> 4. Attendance</button>
+      <button class="nav-btn" data-mod="elearning" onclick="switchModule('elearning')"><span class="nav-icon">📚</span> 5. Drive &amp; Videos</button>
+      <button class="nav-btn" data-mod="reports" onclick="switchModule('reports')"><span class="nav-icon">📜</span> 6. Reports</button>
+      <button class="nav-btn" data-mod="portal" onclick="switchModule('portal')"><span class="nav-icon">👨‍👩‍👧</span> 7. Family View</button>
+      <button class="nav-btn" data-mod="settings" onclick="switchModule('settings')"><span class="nav-icon">⚙️</span> 8. Settings</button>
+      <button class="nav-btn" data-mod="topics" onclick="switchModule('topics')"><span class="nav-icon">🧭</span> 9. Topics Covered</button>
     </div>
   </nav>
 
@@ -1484,6 +1958,25 @@
   </main>
 </div>
 
+<footer class="portal-footer no-print">
+  <div class="portal-footer-inner">
+    <div class="quote-chip" onclick="nextMathQuote()" title="Click for another mathematics quote">
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="4" y="18" width="24" height="6" rx="2" fill="#2d5a4a" stroke="#d4a243" stroke-width="1.3"/>
+        <rect x="7" y="11" width="20" height="6" rx="2" fill="#14213d" stroke="#d4a243" stroke-width="1.3"/>
+        <rect x="10" y="5" width="15" height="5" rx="2" fill="#8a6a35" stroke="#f5ebd4" stroke-width="1.1"/>
+      </svg>
+      <div>
+        <div style="font-size:0.7rem; text-transform:uppercase; letter-spacing:0.06em; font-weight:700; color:var(--tertiary);">Daily Mathematical Inspiration (Tap to cycle)</div>
+        <em id="footer-math-quote">"Mathematics is the music of reason." — James Joseph Sylvester</em>
+      </div>
+    </div>
+    <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; font-weight:600;">
+      📐 Mathematics Clinic · O-Level &amp; A-Level Portal
+    </div>
+  </div>
+</footer>
+
 <div class="toast-bar" id="toast-bar" role="status" aria-live="polite"></div>
 
 <script>
@@ -1518,9 +2011,13 @@ function isFirebaseConfigured() {
 
 function setCloudStatusUI(state, text) {
   const pill = document.getElementById("hdr-sync-pill");
+  const dot = document.getElementById("hdr-sync-dot");
+  const txt = document.getElementById("hdr-sync-text");
   const banner = document.getElementById("cloud-login-status");
   if (pill) {
-    pill.textContent = text;
+    if (txt) txt.textContent = text;
+    else pill.textContent = text;
+    if (dot) dot.className = "sync-dot" + (state === "live" ? " live" : state === "error" ? " error" : "");
     if (state === "live") {
       pill.style.borderColor = "#7fd1ae";
       pill.style.color = "#d6f5e6";
@@ -1822,6 +2319,166 @@ function getMondayOfCurrentWeek() {
 }
 function randomPin() { return String(Math.floor(1000 + Math.random() * 9000)); }
 
+
+/* ==================== INTERACTIVE AESTHETICS: THEME, SPARKLES, BRAIN-TEASER & QUOTES ==================== */
+const THEME_KEY = "math_clinic_theme_v1";
+const MATH_QUOTES = [
+  '"Mathematics is the music of reason." — James Joseph Sylvester',
+  '"Pure mathematics is, in its way, the poetry of logical ideas." — Albert Einstein',
+  '"Without mathematics, there is nothing you can do. Everything around you is mathematics." — Shakuntala Devi',
+  '"The beauty of mathematics only shows itself to more patient followers." — Maryam Mirzakhani',
+  '"Mathematics is the queen of the sciences." — Carl Friedrich Gauss',
+  '"Do not worry about your difficulties in mathematics. I can assure you mine are still greater." — Albert Einstein',
+  '"Go down deep enough into anything and you will find mathematics." — Dean Schlicter'
+];
+let quoteIdx = Math.floor(Math.random() * MATH_QUOTES.length);
+
+const DAILY_MATH_SPARKS = [
+  {
+    level: "O-Level · Financial Math",
+    q: "A smart TV has a Cash Price of $7,500. On Hire Purchase, you pay a 20% deposit and the remaining balance is charged 20% p.a. simple interest for 3 years. What is the monthly instalment?",
+    hint: "Step 1: Deposit = 20% of $7,500 = $1,500. Step 2: Balance = $6,000. Step 3: Interest = (6000 × 20 × 3) / 100.",
+    ans: "Balance = $6,000 → Interest = $3,600 → Total debt = $9,600 ÷ 36 months = $266.67/month! (Total HP Price = $11,100)"
+  },
+  {
+    level: "O-Level · Circle Theorems",
+    q: "Points A, B, C lie on a circle with centre O. If the angle subtended by arc AB at the circumference (∠ACB) is 42°, what is the angle at the centre ∠AOB?",
+    hint: "Recall the Angle at the Centre Theorem for the same arc.",
+    ans: "∠AOB = 2 × 42° = 84° (Angle at centre is twice the angle at the circumference)."
+  },
+  {
+    level: "O-Level · Algebra & Profit",
+    q: "A shop sells a calculator for $23 after making a 15% profit on cost price. What was the original cost price?",
+    hint: "Watch the Profit Reversal Trap! $23 represents 115%, NOT 100%.",
+    ans: "Cost Price = $23 ÷ 1.15 = $20.00 (Profit = $3.00)."
+  },
+  {
+    level: "O-Level · Map Scales",
+    q: "A map is drawn to a scale of 1 cm : 5 km. If a city covers an area of 125 km², what is its area on the map in cm²?",
+    hint: "Area scales by the SQUARE of the linear scale: 1 cm² represents 5² = 25 km².",
+    ans: "Map Area = 125 ÷ 25 = 5 cm²!"
+  },
+  {
+    level: "A-Level · Pure Maths Calculus",
+    q: "Find the derivative dy/dx of y = x² · eˣ with respect to x.",
+    hint: "Use the Product Rule: d/dx(u·v) = u(dv/dx) + v(du/dx).",
+    ans: "dy/dx = x²eˣ + 2xeˣ = xeˣ(x + 2)."
+  },
+  {
+    level: "A-Level · Complex Numbers",
+    q: "Find the modulus |z| of the complex number z = 3 − 4i.",
+    hint: "For z = a + bi, the modulus is |z| = √(a² + b²).",
+    ans: "|z| = √(3² + (-4)²) = √(9 + 16) = √25 = 5."
+  },
+  {
+    level: "O-Level · Matrices",
+    q: "For what value of x is the 2×2 matrix [[x, 4], [3, 6]] singular?",
+    hint: "A matrix is singular when its determinant ad − bc = 0.",
+    ans: "6x − (4 × 3) = 0 ⇒ 6x = 12 ⇒ x = 2."
+  },
+  {
+    level: "A-Level · Logarithms",
+    q: "Solve for x: ln(x + 2) − ln(x) = ln(3).",
+    hint: "Combine the left-hand side using ln(a) − ln(b) = ln(a/b).",
+    ans: "(x + 2) / x = 3 ⇒ x + 2 = 3x ⇒ 2x = 2 ⇒ x = 1."
+  }
+];
+let sparkIdx = new Date().getDate() % DAILY_MATH_SPARKS.length;
+let sparkShowHint = false;
+let sparkShowAns = false;
+
+function renderMathSparks() {
+  const sp = DAILY_MATH_SPARKS[sparkIdx];
+  const html = `
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">
+      <div>
+        <span class="tag tag-gold">⚡ Daily Math Spark</span>
+        <span class="tag tag-navy">${escapeHtml(sp.level)}</span>
+      </div>
+      <span style="font-size:0.75rem; font-weight:600; color:var(--on-surface-variant);">Challenge ${sparkIdx + 1} of ${DAILY_MATH_SPARKS.length}</span>
+    </div>
+    <div class="spark-eq">${escapeHtml(sp.q)}</div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSparkHint()">💡 ${sparkShowHint ? "Hide Hint" : "Show Hint"}</button>
+      <button type="button" class="btn btn-gold btn-sm" onclick="toggleSparkAns(event)">✨ ${sparkShowAns ? "Hide Solution" : "Reveal Solution"}</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="nextMathSpark()">Next Challenge →</button>
+    </div>
+    ${sparkShowHint ? `<div class="spark-hint"><strong>Hint:</strong> ${escapeHtml(sp.hint)}</div>` : ``}
+    ${sparkShowAns ? `<div class="spark-answer"><strong>Solution:</strong> ${escapeHtml(sp.ans)}</div>` : ``}
+  `;
+  ["auth-spark-card", "stu-spark-card"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  });
+}
+
+function toggleSparkHint() {
+  sparkShowHint = !sparkShowHint;
+  renderMathSparks();
+}
+
+function toggleSparkAns(ev) {
+  sparkShowAns = !sparkShowAns;
+  renderMathSparks();
+  if (sparkShowAns) {
+    const x = ev && ev.clientX ? ev.clientX : window.innerWidth / 2;
+    const y = ev && ev.clientY ? ev.clientY : window.innerHeight / 2;
+    launchMathSparkles(x, y);
+  }
+}
+
+function nextMathSpark() {
+  sparkIdx = (sparkIdx + 1) % DAILY_MATH_SPARKS.length;
+  sparkShowHint = false;
+  sparkShowAns = false;
+  renderMathSparks();
+}
+
+function nextMathQuote() {
+  quoteIdx = (quoteIdx + 1) % MATH_QUOTES.length;
+  const el = document.getElementById("footer-math-quote");
+  if (el) el.textContent = MATH_QUOTES[quoteIdx];
+}
+
+function applyTheme(theme) {
+  const isChalk = theme === "chalkboard";
+  document.documentElement.setAttribute("data-theme", isChalk ? "chalkboard" : "parchment");
+  document.body.setAttribute("data-theme", isChalk ? "chalkboard" : "parchment");
+  const btn = document.getElementById("hdr-theme-btn");
+  if (btn) btn.textContent = isChalk ? "☀️ Parchment" : "🌙 Chalkboard";
+  try { localStorage.setItem(THEME_KEY, isChalk ? "chalkboard" : "parchment"); } catch (e) {}
+}
+
+function toggleTheme() {
+  const curr = document.documentElement.getAttribute("data-theme");
+  const next = curr === "chalkboard" ? "parchment" : "chalkboard";
+  applyTheme(next);
+  showToast(next === "chalkboard" ? "🌙 Chalkboard Night Study Mode enabled" : "☀️ Warm Parchment Mode enabled");
+}
+
+function launchMathSparkles(originX, originY) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const symbols = ["π", "∑", "✦", "★", "√", "∞", "∫", "Δ"];
+  const colors = ["#d4a243", "#2d5a4a", "#14213d", "#e6b84f", "#58b896"];
+  const cx = typeof originX === "number" ? originX : window.innerWidth * 0.5;
+  const cy = typeof originY === "number" ? originY : window.innerHeight * 0.32;
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement("span");
+    p.className = "math-sparkle-particle";
+    p.textContent = symbols[i % symbols.length];
+    p.style.left = cx + "px";
+    p.style.top = cy + "px";
+    p.style.color = colors[i % colors.length];
+    const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.4;
+    const dist = 48 + Math.random() * 88;
+    p.style.setProperty("--dx", Math.round(Math.cos(angle) * dist) + "px");
+    p.style.setProperty("--dy", Math.round(Math.sin(angle) * dist - 28) + "px");
+    p.style.setProperty("--dr", Math.round((Math.random() - 0.5) * 200) + "deg");
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 1200);
+  }
+}
+
 function showToast(msg) {
   const bar = document.getElementById("toast-bar");
   if (!bar) return;
@@ -2072,7 +2729,7 @@ function saveConceptVideo(e) {
       provider: parsed.provider,
       addedAt: todayISO()
     });
-    showToast(`Published "${title}" to Concept Videos.`);
+    showToast(`🎬 Published "${title}" to Concept Videos.`); launchMathSparkles();
   }
 
   persistState();
@@ -2210,7 +2867,7 @@ async function handleStudentLogin(e) {
   }
 
   errEl.classList.add("hidden");
-  enterStudentSession(stu.id, false);
+  enterStudentSession(stu.id, false); launchMathSparkles();
 }
 
 const DEMO_STUDENT_ID = "__demo_student__";
@@ -2354,7 +3011,7 @@ function renderStudentPortalAll() {
   const avgMark = exams.length ? Math.round(exams.reduce((s, e) => s + e.pct, 0) / exams.length) + "%" : "—";
 
   // Welcome & KPIs
-  document.getElementById("stu-welcome-title").textContent = `Welcome, ${stu.name}`;
+  document.getElementById("stu-welcome-title").textContent = `Welcome back, ${stu.name} ✨`; renderMathSparks();
   document.getElementById("stu-welcome-sub").textContent = `Student ID: ${stu.code} · ${stu.syllabus} (${stu.formLevel}) · Guardian: ${stu.parentName}`;
   document.getElementById("stu-dash-kpis").innerHTML = `
     <div class="figure-card"><div class="figure-label">Assessment Average</div><div class="figure-value">${avgMark}</div><div class="figure-delta">${exams.length} topical &amp; exam scores</div></div>
@@ -2853,7 +3510,7 @@ function saveStudent(e) {
       id: uid("stu"), code, name, syllabus, formLevel, monthlyFee, parentName, phone, negNote,
       pin, portalStatus, enrolledAt: todayISO()
     });
-    showToast(`Enrolled ${name} — ID: ${code} · PIN: ${pin}`);
+    showToast(`🎓 Enrolled ${name} — ID: ${code} · PIN: ${pin}`); launchMathSparkles();
   }
   resetStudentForm();
   persistState();
@@ -2976,7 +3633,7 @@ function saveTopicalScore(e) {
   appState.assessments.unshift({ id: uid("asmt"), studentId, examType, topic, score, total, pct, date, month: appState.settings.activeMonth });
   persistState();
   renderAll();
-  showToast(`Recorded ${pct}% for ${topic}.`);
+  showToast(`📝 Recorded ${pct}% for ${topic}.`); if (pct >= 75) launchMathSparkles();
 }
 
 function savePastPaperAttempt(e) {
@@ -3031,7 +3688,7 @@ function recordPayment(e) {
   persistState();
   renderAll();
   previewReceipt(payment.id, "receipt-preview-wrap");
-  showToast(`Receipt ${receiptNo} issued for $${amount.toFixed(2)}.`);
+  showToast(`💳 Receipt ${receiptNo} issued for $${amount.toFixed(2)}.`); launchMathSparkles();
 }
 
 function previewReceipt(payId, containerId) {
@@ -3527,8 +4184,15 @@ function renderAll() {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
+  try {
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme) applyTheme(savedTheme);
+  } catch (e) {}
   loadState();
   initFirebaseCloud();
+  renderMathSparks();
+  const qEl = document.getElementById("footer-math-quote");
+  if (qEl) qEl.textContent = MATH_QUOTES[quoteIdx];
   ["ac-date", "pp-date", "tc-start", "tc-end"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = todayISO();
