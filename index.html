@@ -563,6 +563,33 @@
       border-radius: var(--rounded);
       background: #ffffff;
     }
+    .video-frame-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0d1321;
+      border-radius: var(--rounded);
+      overflow: hidden;
+      border: 1px solid var(--outline-variant);
+    }
+    .video-frame-wrap iframe,
+    .video-frame-wrap video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #0d1321;
+    }
+    .video-notes-box {
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      background: var(--background);
+      border-left: 4px solid var(--gold-bright);
+      border-radius: var(--rounded);
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+    }
 
     /* Printable Sheet */
     .print-sheet {
@@ -712,7 +739,7 @@
   <nav class="nav-strip no-print" aria-label="Student Portal Navigation">
     <div class="nav-strip-inner" id="student-nav">
       <button class="nav-btn active" data-smod="sdash" onclick="switchStudentModule('sdash')">My Dashboard</button>
-      <button class="nav-btn" data-smod="svault" onclick="switchStudentModule('svault')">Past Exam Papers (Google Drive)</button>
+      <button class="nav-btn" data-smod="svault" onclick="switchStudentModule('svault')">E-Learning &amp; Past Papers</button>
       <button class="nav-btn" data-smod="smarks" onclick="switchStudentModule('smarks')">My Marks &amp; Progress</button>
       <button class="nav-btn" data-smod="satt" onclick="switchStudentModule('satt')">Attendance &amp; Topics</button>
       <button class="nav-btn" data-smod="sfees" onclick="switchStudentModule('sfees')">Fees &amp; Receipts</button>
@@ -736,7 +763,8 @@
           <p class="section-sub" id="stu-welcome-sub"></p>
         </div>
         <div class="btn-row">
-          <button class="btn btn-gold" onclick="switchStudentModule('svault')">Open Google Drive Past Papers</button>
+          <button class="btn btn-primary" onclick="switchStudentModule('svault'); switchVaultTab('videos', 'stu')">Watch Concept Videos</button>
+          <button class="btn btn-gold" onclick="switchStudentModule('svault'); switchVaultTab('folders', 'stu')">Open Past Papers</button>
         </div>
       </div>
 
@@ -766,14 +794,15 @@
       <div class="subnav" style="margin-top:var(--space-md);" id="svault-tabs">
         <button class="subtab active" data-vtab="folders" onclick="switchVaultTab('folders', 'stu')">Google Drive Folders</button>
         <button class="subtab" data-vtab="drivefiles" onclick="switchVaultTab('drivefiles', 'stu')">Direct Past Papers (PDF &amp; Docs)</button>
+        <button class="subtab" data-vtab="videos" onclick="switchVaultTab('videos', 'stu')" id="stu-videos-tab-btn">Concept Videos (0)</button>
         <button class="subtab" data-vtab="concepts" onclick="switchVaultTab('concepts', 'stu')">Topic Concept Guides</button>
         <button class="subtab" data-vtab="studio" onclick="switchVaultTab('studio', 'stu')">Studio Mastery &amp; HP Analyzer</button>
       </div>
 
       <div class="form-row" style="margin-bottom:var(--space-md);">
         <div class="field">
-          <label for="svault-search">Search Past Papers, Years, Codes, or Topics</label>
-          <input type="text" id="svault-search" oninput="renderVault('stu')" placeholder="e.g. 2025, 2024, 4004, 6042, Greenbook, Marking Scheme…">
+          <label for="svault-search">Search Past Papers, Videos, Years, or Topics</label>
+          <input type="text" id="svault-search" oninput="renderVault('stu')" placeholder="e.g. 2025, Hire Purchase, Circle Theorems, 4004, 6042…">
         </div>
         <div class="field">
           <label for="svault-level">Filter Level</label>
@@ -781,6 +810,12 @@
             <option value="ALL">All Levels (O-Level &amp; A-Level)</option>
             <option value="O-Level">O-Level (4004 / 4075 / 4008)</option>
             <option value="A-Level">A-Level (6042 Pure Maths / 9709)</option>
+          </select>
+        </div>
+        <div class="field hidden" id="svault-topic-wrap">
+          <label for="svault-topic">Filter Video Topic</label>
+          <select id="svault-topic" onchange="renderVault('stu')">
+            <option value="ALL">All Topics</option>
           </select>
         </div>
       </div>
@@ -1194,8 +1229,56 @@
           <h2>5. Google Drive Past Papers Vault &amp; E-Learning Publisher</h2>
           <p class="section-sub">All O-Level &amp; A-Level Google Drive folders, past papers, marking schemes, concept guides, and Studio guides are pre-linked below. Add new Drive links anytime.</p>
         </div>
-        <button class="btn btn-gold btn-sm" onclick="toggleDrivePublisher()">+ Add Google Drive Paper / Folder</button>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" onclick="toggleVideoPublisher()">+ Upload / Add Concept Video</button>
+          <button class="btn btn-gold btn-sm" onclick="toggleDrivePublisher()">+ Add Drive Paper / Folder</button>
+        </div>
       </div>
+
+      <form id="video-publisher-form" class="panel form-grid hidden" style="margin-top:var(--space-md); background:var(--primary-container); border-top:3px solid var(--primary);" onsubmit="saveConceptVideo(event)">
+        <h3 id="vid-form-title">Publish Concept Explanation Video</h3>
+        <input type="hidden" id="vid-edit-id">
+        <div class="status-banner" style="background:var(--surface-container-low);">
+          <span><strong>Free Video Hosting Tip:</strong> Upload your lesson video to <strong>Google Drive</strong> (set sharing to <em>Anyone with the link → Viewer</em>) or <strong>YouTube</strong> (<em>Unlisted</em>), then paste the video link below. Direct <code>.mp4</code> and Vimeo links also work.</span>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="vid-title">Video Title</label>
+            <input type="text" id="vid-title" required placeholder="e.g. Hire Purchase &amp; Commission Explained">
+          </div>
+          <div class="field">
+            <label for="vid-level">Level</label>
+            <select id="vid-level" onchange="refreshVideoTopicSuggestions()">
+              <option value="O-Level">O-Level (4004 / 4075)</option>
+              <option value="A-Level">A-Level (6042 / 9709)</option>
+              <option value="All Levels">All Levels (O-Level &amp; A-Level)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="vid-duration">Duration (Optional)</label>
+            <input type="text" id="vid-duration" placeholder="e.g. 10 min">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="vid-topic">Syllabus Topic / Chapter</label>
+            <input type="text" id="vid-topic" list="vid-topic-datalist" required placeholder="Select or type topic (e.g. Financial Mathematics)">
+            <datalist id="vid-topic-datalist"></datalist>
+          </div>
+          <div class="field">
+            <label for="vid-url">Video Link (Google Drive, YouTube, Vimeo, or MP4)</label>
+            <input type="url" id="vid-url" required placeholder="https://drive.google.com/file/d/... or https://youtu.be/...">
+          </div>
+        </div>
+        <div class="field">
+          <label for="vid-notes">Key Formulas &amp; Concept Notes (Shown Under Video Player)</label>
+          <textarea id="vid-notes" placeholder="Optional: Paste key formulas, worked steps, or a recap challenge for students…"></textarea>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary" id="vid-submit-btn">Publish Video to E-Learning</button>
+          <button type="button" class="btn btn-secondary" onclick="closeVideoPublisher()">Cancel</button>
+        </div>
+      </form>
 
       <form id="drive-publisher-form" class="panel form-grid hidden" style="margin-top:var(--space-md); background:var(--gold-soft);" onsubmit="addCustomDriveResource(event)">
         <h3>Publish New Google Drive Folder or Exam Paper</h3>
@@ -1230,18 +1313,25 @@
       <div class="subnav" style="margin-top: var(--space-md);" id="avault-tabs">
         <button class="subtab active" data-vtab="folders" onclick="switchVaultTab('folders', 'adm')">Google Drive Folders</button>
         <button class="subtab" data-vtab="drivefiles" onclick="switchVaultTab('drivefiles', 'adm')">Direct Past Papers (PDF &amp; Docs)</button>
+        <button class="subtab" data-vtab="videos" onclick="switchVaultTab('videos', 'adm')" id="adm-videos-tab-btn">Concept Videos (0)</button>
         <button class="subtab" data-vtab="concepts" onclick="switchVaultTab('concepts', 'adm')">Topic Concept Guides</button>
         <button class="subtab" data-vtab="studio" onclick="switchVaultTab('studio', 'adm')">Studio Mastery &amp; HP Analyzer</button>
       </div>
 
       <div class="form-row" style="margin-bottom: var(--space-md);">
-        <div class="field"><label for="avault-search">Search Vault</label><input type="text" id="avault-search" oninput="renderVault('adm')" placeholder="Search by year, paper code, topic, or title…"></div>
+        <div class="field"><label for="avault-search">Search Vault</label><input type="text" id="avault-search" oninput="renderVault('adm')" placeholder="Search by year, video title, paper code, or topic…"></div>
         <div class="field">
           <label for="avault-level">Filter Level</label>
           <select id="avault-level" onchange="renderVault('adm')">
             <option value="ALL">All Levels (O-Level &amp; A-Level)</option>
             <option value="O-Level">O-Level (4004 / 4075 / 4008)</option>
             <option value="A-Level">A-Level (6042 Pure Maths / 9709)</option>
+          </select>
+        </div>
+        <div class="field hidden" id="avault-topic-wrap">
+          <label for="avault-topic">Filter Video Topic</label>
+          <select id="avault-topic" onchange="renderVault('adm')">
+            <option value="ALL">All Topics</option>
           </select>
         </div>
       </div>
@@ -1471,7 +1561,8 @@ function mergeIncomingState(incoming) {
     attendance: incoming.attendance && typeof incoming.attendance === "object" ? incoming.attendance : {},
     topicsCovered: Array.isArray(incoming.topicsCovered) ? incoming.topicsCovered : [],
     tutorRemarks: incoming.tutorRemarks && typeof incoming.tutorRemarks === "object" ? incoming.tutorRemarks : {},
-    customDriveResources: Array.isArray(incoming.customDriveResources) ? incoming.customDriveResources : []
+    customDriveResources: Array.isArray(incoming.customDriveResources) ? incoming.customDriveResources : [],
+    conceptVideos: Array.isArray(incoming.conceptVideos) ? incoming.conceptVideos : []
   };
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
 }
@@ -1702,7 +1793,8 @@ function createDefaultState() {
     attendance: {},
     topicsCovered: [],
     tutorRemarks: {},
-    customDriveResources: []
+    customDriveResources: [],
+    conceptVideos: []
   };
 }
 
@@ -1793,6 +1885,15 @@ function extractDriveId(url) {
   return "";
 }
 
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function getAllFolders() {
   const custom = (appState.customDriveResources || []).filter(r => r.kind === "folder");
   return [...custom, ...GOOGLE_DRIVE_FOLDERS];
@@ -1800,6 +1901,275 @@ function getAllFolders() {
 function getAllDriveFiles() {
   const custom = (appState.customDriveResources || []).filter(r => r.kind !== "folder");
   return [...custom, ...GOOGLE_DRIVE_FILES];
+}
+function getConceptVideos() {
+  return Array.isArray(appState.conceptVideos) ? appState.conceptVideos : [];
+}
+
+function parseVideoUrl(rawUrl) {
+  const url = (rawUrl || "").trim();
+  if (!url) return null;
+
+  // YouTube (watch, youtu.be, shorts, embed, live)
+  const ytPatterns = [
+    /(?:youtube\.com\/watch\?.*v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/
+  ];
+  for (const re of ytPatterns) {
+    const m = url.match(re);
+    if (m && m[1]) {
+      return {
+        provider: "YouTube",
+        playerType: "iframe",
+        embedUrl: `https://www.youtube.com/embed/${m[1]}?rel=0`,
+        openUrl: `https://www.youtube.com/watch?v=${m[1]}`
+      };
+    }
+  }
+
+  // Google Drive video
+  if (/drive\.google\.com/i.test(url)) {
+    const id = extractDriveId(url);
+    if (id) {
+      return {
+        provider: "Google Drive",
+        playerType: "iframe",
+        embedUrl: `https://drive.google.com/file/d/${id}/preview`,
+        openUrl: `https://drive.google.com/file/d/${id}/view`
+      };
+    }
+  }
+
+  // Vimeo
+  const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (vimeoMatch && vimeoMatch[1]) {
+    return {
+      provider: "Vimeo",
+      playerType: "iframe",
+      embedUrl: `https://player.vimeo.com/video/${vimeoMatch[1]}`,
+      openUrl: `https://vimeo.com/${vimeoMatch[1]}`
+    };
+  }
+
+  // Direct HTML5 Video (.mp4, .webm, .ogg, .m4v)
+  if (/\.(mp4|webm|ogg|m4v)(\?.*)?$/i.test(url)) {
+    return {
+      provider: "MP4 Video",
+      playerType: "video",
+      embedUrl: url,
+      openUrl: url
+    };
+  }
+
+  // Fallback external embed URL
+  if (/^https?:\/\//i.test(url)) {
+    return {
+      provider: "Video Link",
+      playerType: "iframe",
+      embedUrl: url,
+      openUrl: url
+    };
+  }
+  return null;
+}
+
+function closeVaultViewer(scope) {
+  const viewer = document.getElementById(scope + "-vault-viewer");
+  if (viewer) {
+    viewer.innerHTML = "";
+    viewer.classList.add("hidden");
+  }
+}
+
+function refreshVideoTopicSuggestions() {
+  const lvl = document.getElementById("vid-level")?.value || "O-Level";
+  const dl = document.getElementById("vid-topic-datalist");
+  if (!dl) return;
+  let topics = [];
+  if (lvl === "A-Level") {
+    topics = [...SYLLABUS_TOPICS["A-Level"]];
+  } else if (lvl === "O-Level") {
+    topics = Array.from(new Set([...SYLLABUS_TOPICS["O-Level Syllabus B"], ...SYLLABUS_TOPICS["O-Level Syllabus A"]]));
+  } else {
+    topics = Array.from(new Set([...SYLLABUS_TOPICS["O-Level Syllabus B"], ...SYLLABUS_TOPICS["O-Level Syllabus A"], ...SYLLABUS_TOPICS["A-Level"]]));
+  }
+  dl.innerHTML = topics.map(t => `<option value="${escapeHtml(t)}"></option>`).join("");
+}
+
+function updateVideoTabLabelsAndTopicFilters() {
+  const vids = getConceptVideos();
+  const stuBtn = document.getElementById("stu-videos-tab-btn");
+  const admBtn = document.getElementById("adm-videos-tab-btn");
+  if (stuBtn) stuBtn.textContent = `Concept Videos (${vids.length})`;
+  if (admBtn) admBtn.textContent = `Concept Videos (${vids.length})`;
+
+  const uniqueTopics = Array.from(new Set(vids.map(v => v.topic).filter(Boolean))).sort();
+  ["svault-topic", "avault-topic"].forEach(selId => {
+    const sel = document.getElementById(selId);
+    if (!sel) return;
+    const prev = sel.value || "ALL";
+    sel.innerHTML = `<option value="ALL">All Topics (${vids.length})</option>`;
+    uniqueTopics.forEach(t => sel.add(new Option(t, t)));
+    if (Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+  });
+}
+
+function toggleVideoPublisher() {
+  const form = document.getElementById("video-publisher-form");
+  const driveForm = document.getElementById("drive-publisher-form");
+  if (driveForm) driveForm.classList.add("hidden");
+  if (!form) return;
+  const opening = form.classList.contains("hidden");
+  form.classList.toggle("hidden");
+  if (opening) {
+    refreshVideoTopicSuggestions();
+    form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
+function closeVideoPublisher() {
+  const form = document.getElementById("video-publisher-form");
+  if (!form) return;
+  form.reset();
+  document.getElementById("vid-edit-id").value = "";
+  document.getElementById("vid-form-title").textContent = "Publish Concept Explanation Video";
+  document.getElementById("vid-submit-btn").textContent = "Publish Video to E-Learning";
+  form.classList.add("hidden");
+}
+
+function saveConceptVideo(e) {
+  e.preventDefault();
+  const editId = document.getElementById("vid-edit-id").value;
+  const title = document.getElementById("vid-title").value.trim();
+  const level = document.getElementById("vid-level").value;
+  const duration = document.getElementById("vid-duration").value.trim();
+  const topic = document.getElementById("vid-topic").value.trim();
+  const url = document.getElementById("vid-url").value.trim();
+  const notes = document.getElementById("vid-notes").value.trim();
+
+  const parsed = parseVideoUrl(url);
+  if (!parsed) {
+    showToast("Please paste a valid Google Drive, YouTube, Vimeo, or MP4 link.");
+    return;
+  }
+
+  if (!Array.isArray(appState.conceptVideos)) appState.conceptVideos = [];
+
+  if (editId) {
+    const idx = appState.conceptVideos.findIndex(v => v.id === editId);
+    if (idx !== -1) {
+      appState.conceptVideos[idx] = {
+        ...appState.conceptVideos[idx],
+        title, level, duration, topic, url, notes,
+        provider: parsed.provider,
+        updatedAt: todayISO()
+      };
+      showToast(`Updated concept video "${title}".`);
+    }
+  } else {
+    appState.conceptVideos.unshift({
+      id: uid("vid"),
+      title, level, duration, topic, url, notes,
+      provider: parsed.provider,
+      addedAt: todayISO()
+    });
+    showToast(`Published "${title}" to Concept Videos.`);
+  }
+
+  persistState();
+  closeVideoPublisher();
+  switchVaultTab("videos", "adm");
+  renderOverview();
+}
+
+function editConceptVideo(vidId) {
+  const v = getConceptVideos().find(x => x.id === vidId);
+  if (!v) return;
+  const form = document.getElementById("video-publisher-form");
+  const driveForm = document.getElementById("drive-publisher-form");
+  if (driveForm) driveForm.classList.add("hidden");
+  form.classList.remove("hidden");
+  document.getElementById("vid-edit-id").value = v.id;
+  document.getElementById("vid-title").value = v.title || "";
+  document.getElementById("vid-level").value = v.level || "O-Level";
+  refreshVideoTopicSuggestions();
+  document.getElementById("vid-duration").value = v.duration || "";
+  document.getElementById("vid-topic").value = v.topic || "";
+  document.getElementById("vid-url").value = v.url || "";
+  document.getElementById("vid-notes").value = v.notes || "";
+  document.getElementById("vid-form-title").textContent = `Edit Video: ${v.title}`;
+  document.getElementById("vid-submit-btn").textContent = "Save Video Changes";
+  form.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function deleteConceptVideo(vidId, btn) {
+  if (btn.dataset.armed !== "true") {
+    btn.dataset.armed = "true";
+    btn.textContent = "Confirm?";
+    return;
+  }
+  appState.conceptVideos = getConceptVideos().filter(v => v.id !== vidId);
+  persistState();
+  closeVaultViewer("adm");
+  renderVault("adm");
+  renderOverview();
+  showToast("Concept video removed.");
+}
+
+function deleteCustomDriveResource(resId, btn) {
+  if (btn.dataset.armed !== "true") {
+    btn.dataset.armed = "true";
+    btn.textContent = "Confirm?";
+    return;
+  }
+  appState.customDriveResources = (appState.customDriveResources || []).filter(r => r.id !== resId);
+  persistState();
+  closeVaultViewer("adm");
+  renderVault("adm");
+  renderOverview();
+  showToast("Custom Drive link removed.");
+}
+
+function previewConceptVideo(vidId, scope) {
+  const v = getConceptVideos().find(x => x.id === vidId);
+  const viewer = document.getElementById(scope + "-vault-viewer");
+  if (!v || !viewer) return;
+
+  const parsed = parseVideoUrl(v.url);
+  if (!parsed) {
+    showToast("This video link could not be parsed.");
+    return;
+  }
+
+  const mediaHtml = parsed.playerType === "video"
+    ? `<video controls playsinline preload="metadata" src="${escapeHtml(parsed.embedUrl)}"></video>`
+    : `<iframe src="${escapeHtml(parsed.embedUrl)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen title="${escapeHtml(v.title)}"></iframe>`;
+
+  const driveTip = parsed.provider === "Google Drive"
+    ? `<div class="status-banner" style="margin-bottom:var(--space-sm);"><span>If Google Drive says the video is still processing or asks for permission, click <strong>Open Video in New Tab ↗</strong> (and make sure the file is shared as "Anyone with the link → Viewer").</span></div>`
+    : ``;
+
+  viewer.classList.remove("hidden");
+  viewer.innerHTML = `
+    <div class="reader-box" style="margin-bottom:var(--space-lg);">
+      <div class="reader-header">
+        <div>
+          <span class="tag tag-navy">${escapeHtml(v.level)}</span>
+          <span class="tag tag-gold">${escapeHtml(v.topic)}</span>
+          <span class="tag tag-ok">${escapeHtml(parsed.provider)}</span>
+          ${v.duration ? `<span class="tag">${escapeHtml(v.duration)}</span>` : ``}
+          <h3 style="margin:var(--space-xs) 0 0; font-family:var(--font-headline); color:var(--primary);">${escapeHtml(v.title)}</h3>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-primary btn-sm" href="${escapeHtml(parsed.openUrl)}" target="_blank" rel="noopener">Open Video in New Tab ↗</a>
+          <button class="btn btn-secondary btn-sm" onclick="closeVaultViewer('${scope}')">Close Player</button>
+        </div>
+      </div>
+      ${driveTip}
+      <div class="video-frame-wrap">${mediaHtml}</div>
+      ${v.notes ? `<div class="video-notes-box"><div class="figure-label" style="margin-bottom:4px;">Concept Notes &amp; Key Formulas</div>${escapeHtml(v.notes)}</div>` : ``}
+    </div>
+  `;
+  viewer.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 /* ==================== AUTHENTICATION ==================== */
@@ -1989,7 +2359,7 @@ function renderStudentPortalAll() {
   document.getElementById("stu-dash-kpis").innerHTML = `
     <div class="figure-card"><div class="figure-label">Assessment Average</div><div class="figure-value">${avgMark}</div><div class="figure-delta">${exams.length} topical &amp; exam scores</div></div>
     <div class="figure-card"><div class="figure-label">Mon–Fri Attendance</div><div class="figure-value">${att.pct !== null ? att.pct + "%" : "—"}</div><div class="figure-delta">${att.present}P · ${att.late}L · ${att.absent}A</div></div>
-    <div class="figure-card"><div class="figure-label">Google Drive Papers</div><div class="figure-value">${getAllFolders().length + getAllDriveFiles().length}</div><div class="figure-delta positive">O-Level &amp; A-Level Full Access</div></div>
+    <div class="figure-card"><div class="figure-label">E-Learning Library</div><div class="figure-value">${getAllFolders().length + getAllDriveFiles().length + getConceptVideos().length}</div><div class="figure-delta positive">${getConceptVideos().length} concept video(s) · Drive Vault</div></div>
     <div class="figure-card"><div class="figure-label">Monthly Fee Balance</div><div class="figure-value">$${fee.balance.toFixed(2)}</div><div class="figure-delta ${fee.balance === 0 ? "positive" : "error"}">${fee.balance === 0 ? "Account Cleared" : "Balance Due"}</div></div>
   `;
 
@@ -2145,8 +2515,9 @@ function switchVaultTab(tab, scope) {
   document.querySelectorAll(`#${tabsId} .subtab`).forEach(b => {
     b.classList.toggle("active", b.dataset.vtab === tab);
   });
-  const viewer = document.getElementById(scope + "-vault-viewer");
-  if (viewer) viewer.classList.add("hidden");
+  closeVaultViewer(scope);
+  const topicWrap = document.getElementById((scope === "stu" ? "svault-topic-wrap" : "avault-topic-wrap"));
+  if (topicWrap) topicWrap.classList.toggle("hidden", tab !== "videos");
   const hpPanel = document.getElementById(scope + "-hp-panel");
   if (hpPanel) {
     hpPanel.classList.toggle("hidden", tab !== "studio");
@@ -2156,11 +2527,60 @@ function switchVaultTab(tab, scope) {
 }
 
 function renderVault(scope) {
+  updateVideoTabLabelsAndTopicFilters();
   const tab = vaultTab[scope];
   const listEl = document.getElementById(scope + "-vault-list");
   if (!listEl) return;
   const q = (document.getElementById((scope === "stu" ? "svault-search" : "avault-search"))?.value || "").toLowerCase();
   const lvl = document.getElementById((scope === "stu" ? "svault-level" : "avault-level"))?.value || "ALL";
+  const topicFilter = document.getElementById((scope === "stu" ? "svault-topic" : "avault-topic"))?.value || "ALL";
+
+  if (tab === "videos") {
+    const vids = getConceptVideos();
+    const filteredVids = vids.filter(v => {
+      const matchQ = !q || (v.title || "").toLowerCase().includes(q) || (v.topic || "").toLowerCase().includes(q) || (v.notes || "").toLowerCase().includes(q) || (v.provider || "").toLowerCase().includes(q);
+      const matchL = lvl === "ALL" || v.level === lvl || v.level === "All Levels";
+      const matchT = topicFilter === "ALL" || v.topic === topicFilter;
+      return matchQ && matchL && matchT;
+    });
+
+    if (vids.length === 0) {
+      listEl.innerHTML = scope === "adm"
+        ? `<div class="empty-state"><h3>No Concept Videos Published Yet</h3><p>Click <strong>+ Upload / Add Concept Video</strong> above to link your Google Drive, YouTube (Unlisted), Vimeo, or MP4 teaching videos. Every video syncs immediately to all enrolled students' phones.</p><button class="btn btn-primary" onclick="toggleVideoPublisher()">+ Add First Concept Video</button></div>`
+        : `<div class="empty-state"><h3>Concept Videos Coming Soon</h3><p>Your Mathematics Clinic tutor has not uploaded concept videos yet. Check back soon or explore the Past Papers and Topic Concept Guides tabs.</p></div>`;
+      return;
+    }
+
+    if (filteredVids.length === 0) {
+      listEl.innerHTML = `<div class="empty-state"><h3>No Matching Videos</h3><p>Clear your search box or reset the Level and Topic filters to view all concept videos.</p></div>`;
+      return;
+    }
+
+    listEl.innerHTML = filteredVids.map(v => {
+      const parsed = parseVideoUrl(v.url);
+      const openUrl = parsed ? parsed.openUrl : v.url;
+      return `
+        <article class="figure-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:var(--space-sm);">
+          <div>
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); margin-bottom:var(--space-xs);">
+              <span class="tag tag-navy">${escapeHtml(v.level)}</span>
+              <span class="tag tag-gold">${escapeHtml(v.topic)}</span>
+              <span class="tag tag-ok">${escapeHtml(v.provider || "Video")}</span>
+              ${v.duration ? `<span class="tag">${escapeHtml(v.duration)}</span>` : ``}
+            </div>
+            <h3 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); font-size:1.05rem; color:var(--primary);">${escapeHtml(v.title)}</h3>
+            <p style="margin:0; font-size:0.86rem; color:var(--on-surface-variant);">${escapeHtml(v.notes ? (v.notes.length > 130 ? v.notes.slice(0, 130) + "…" : v.notes) : "Concept explanation lesson video.")}</p>
+          </div>
+          <div class="btn-row" style="margin-top:var(--space-xs);">
+            <button class="btn btn-primary btn-sm" onclick="previewConceptVideo('${v.id}','${scope}')">▶ Watch Video</button>
+            <a class="btn btn-secondary btn-sm" href="${escapeHtml(openUrl)}" target="_blank" rel="noopener">Open ↗</a>
+            ${scope === "adm" ? `<button class="btn btn-secondary btn-sm" onclick="editConceptVideo('${v.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteConceptVideo('${v.id}', this)">Remove</button>` : ``}
+          </div>
+        </article>
+      `;
+    }).join("");
+    return;
+  }
 
   let items = [];
   if (tab === "folders") items = getAllFolders();
@@ -2184,16 +2604,17 @@ function renderVault(scope) {
       <article class="figure-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:var(--space-sm);">
         <div>
           <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); margin-bottom:var(--space-xs);">
-            <span class="tag tag-navy">${f.level}</span>
+            <span class="tag tag-navy">${escapeHtml(f.level)}</span>
             <span class="tag tag-gold">Drive Folder</span>
-            <span class="tag">${f.code || "Archive"}</span>
+            <span class="tag">${escapeHtml(f.code || "Archive")}</span>
           </div>
-          <h3 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); font-size:1.05rem; color:var(--primary);">${f.title}</h3>
-          <p style="margin:0; font-size:0.86rem; color:var(--on-surface-variant);">${f.summary || ""}</p>
+          <h3 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); font-size:1.05rem; color:var(--primary);">${escapeHtml(f.title)}</h3>
+          <p style="margin:0; font-size:0.86rem; color:var(--on-surface-variant);">${escapeHtml(f.summary || "")}</p>
         </div>
         <div class="btn-row" style="margin-top:var(--space-xs);">
           <button class="btn btn-primary btn-sm" onclick="previewDriveResource('${f.id}','folder','${scope}')">Browse Inside Portal</button>
           <a class="btn btn-secondary btn-sm" href="https://drive.google.com/drive/folders/${f.driveId}" target="_blank" rel="noopener">Open in Drive ↗</a>
+          ${scope === "adm" && String(f.id).startsWith("cdr-") ? `<button class="btn btn-danger btn-sm" onclick="deleteCustomDriveResource('${f.id}', this)">Remove</button>` : ``}
         </div>
       </article>
     `).join("");
@@ -2209,17 +2630,18 @@ function renderVault(scope) {
         <article class="figure-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:var(--space-sm);">
           <div>
             <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); margin-bottom:var(--space-xs);">
-              <span class="tag tag-navy">${f.level}</span>
+              <span class="tag tag-navy">${escapeHtml(f.level)}</span>
               <span class="tag tag-ok">${f.kind === "doc" ? "Google Doc" : "PDF Paper"}</span>
-              <span class="tag">${f.code || "Exam"}</span>
+              <span class="tag">${escapeHtml(f.code || "Exam")}</span>
             </div>
-            <h3 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); font-size:1.03rem; color:var(--primary);">${f.title}</h3>
-            <p style="margin:0; font-size:0.86rem; color:var(--on-surface-variant);">${f.summary || ""}</p>
+            <h3 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); font-size:1.03rem; color:var(--primary);">${escapeHtml(f.title)}</h3>
+            <p style="margin:0; font-size:0.86rem; color:var(--on-surface-variant);">${escapeHtml(f.summary || "")}</p>
           </div>
           <div class="btn-row" style="margin-top:var(--space-xs);">
             <button class="btn btn-primary btn-sm" onclick="previewDriveResource('${f.id}','${f.kind}','${scope}')">Read in Portal</button>
             <a class="btn btn-gold btn-sm" href="${dlUrl}" target="_blank" rel="noopener">Download</a>
             <a class="btn btn-secondary btn-sm" href="${openUrl}" target="_blank" rel="noopener">Drive ↗</a>
+            ${scope === "adm" && String(f.id).startsWith("cdr-") ? `<button class="btn btn-danger btn-sm" onclick="deleteCustomDriveResource('${f.id}', this)">Remove</button>` : ``}
           </div>
         </article>
       `;
@@ -2229,11 +2651,11 @@ function renderVault(scope) {
       <article class="figure-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:var(--space-sm);">
         <div>
           <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); margin-bottom:var(--space-xs);">
-            <span class="tag tag-navy">${item.level}</span>
-            <span class="tag">${item.code}</span>
+            <span class="tag tag-navy">${escapeHtml(item.level)}</span>
+            <span class="tag">${escapeHtml(item.code)}</span>
           </div>
-          <h3 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); font-size:1.05rem; color:var(--primary);">${item.title}</h3>
-          <p style="margin:0; font-size:0.86rem; color:var(--on-surface-variant);">${item.summary}</p>
+          <h3 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); font-size:1.05rem; color:var(--primary);">${escapeHtml(item.title)}</h3>
+          <p style="margin:0; font-size:0.86rem; color:var(--on-surface-variant);">${escapeHtml(item.summary)}</p>
         </div>
         <div class="btn-row" style="margin-top:var(--space-xs);">
           <button class="btn btn-primary btn-sm" onclick="previewTextGuide('${item.id}','${scope}')">Read Guide</button>
@@ -2277,7 +2699,7 @@ function previewDriveResource(resId, kind, scope) {
         <div class="btn-row">
           ${dlHtml}
           <a class="btn btn-primary btn-sm" href="${openUrl}" target="_blank" rel="noopener">Open Full Screen in Google Drive ↗</a>
-          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('${scope}-vault-viewer').classList.add('hidden')">Close Viewer</button>
+          <button class="btn btn-secondary btn-sm" onclick="closeVaultViewer('${scope}')">Close Viewer</button>
         </div>
       </div>
       <div class="status-banner" style="margin-bottom:var(--space-sm);">
@@ -2303,7 +2725,7 @@ function previewTextGuide(itemId, scope) {
         </div>
         <div class="btn-row">
           <button class="btn btn-gold btn-sm" onclick="downloadTextGuide('${item.id}')">Download (.TXT)</button>
-          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('${scope}-vault-viewer').classList.add('hidden')">Close</button>
+          <button class="btn btn-secondary btn-sm" onclick="closeVaultViewer('${scope}')">Close</button>
         </div>
       </div>
       <div class="reader-body"><pre>${item.body}</pre></div>
@@ -2320,6 +2742,8 @@ function downloadTextGuide(itemId) {
 }
 
 function toggleDrivePublisher() {
+  const vidForm = document.getElementById("video-publisher-form");
+  if (vidForm) vidForm.classList.add("hidden");
   document.getElementById("drive-publisher-form").classList.toggle("hidden");
 }
 
@@ -2877,7 +3301,9 @@ function renderOverview() {
   document.getElementById("kpi-fees-sub").textContent = `$${totalBal.toFixed(0)} outstanding balance`;
   document.getElementById("kpi-att").textContent = avgAtt;
   document.getElementById("kpi-att-sub").textContent = `${attTotal} Mon–Fri sessions logged`;
-  document.getElementById("kpi-vault").textContent = getAllFolders().length + getAllDriveFiles().length;
+  document.getElementById("kpi-vault").textContent = getAllFolders().length + getAllDriveFiles().length + getConceptVideos().length;
+  const exSub = document.getElementById("kpi-exams-sub");
+  if (exSub) exSub.textContent = `${getConceptVideos().length} concept video(s) · O & A-Level Drive`;
 
   document.getElementById("overview-empty").classList.toggle("hidden", appState.students.length > 0);
   document.getElementById("overview-charts").classList.toggle("hidden", appState.students.length === 0);
