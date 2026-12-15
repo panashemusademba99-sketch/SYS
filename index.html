@@ -1094,6 +1094,214 @@
       .install-app-btn, .pwa-modal-backdrop { display: none !important; }
     }
 
+  
+    /* ==================== VISUAL INFOGRAPHICS, SPOTLIGHT & ZOOM LIGHTBOX ==================== */
+    .info-spotlight-card {
+      background: var(--surface-container-low);
+      border: 1.5px solid var(--outline);
+      border-top: 4px solid var(--gold-bright);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: 0 6px 22px rgba(20, 33, 61, 0.08);
+    }
+    .info-spotlight-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--space-lg);
+      align-items: center;
+      margin-top: var(--space-sm);
+    }
+    .info-spotlight-compact {
+      display: grid;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .info-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      border: 1.5px solid var(--outline-variant);
+      background: #14213d;
+      cursor: zoom-in;
+      box-shadow: 0 4px 14px rgba(20, 33, 61, 0.14);
+    }
+    .info-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .info-thumb-wrap:hover img {
+      transform: scale(1.03);
+    }
+    .info-zoom-badge {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(20, 33, 61, 0.88);
+      color: #f3d27c;
+      border: 1px solid rgba(212, 162, 67, 0.7);
+      padding: 0.22rem 0.55rem;
+      border-radius: var(--rounded);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+    .info-reviewed-ribbon {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      background: rgba(45, 90, 74, 0.94);
+      color: #fffdf8;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--rounded);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+    .info-progress-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding: 0.75rem 1rem;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 4px solid var(--gold-bright);
+      border-radius: var(--rounded-lg);
+    }
+    .info-progress-track {
+      flex: 1;
+      min-width: 160px;
+      height: 10px;
+      background: var(--surface-container);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--outline-variant);
+    }
+    .info-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-bright), var(--secondary));
+      border-radius: 99px;
+      transition: width 320ms ease;
+    }
+    .info-reader-img-box {
+      position: relative;
+      width: 100%;
+      background: #0d172b;
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      border: 1.5px solid var(--outline);
+      cursor: zoom-in;
+    }
+    .info-reader-img-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 640px;
+      object-fit: contain;
+      margin: 0 auto;
+    }
+    .info-quickcheck-box {
+      margin-top: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      background: linear-gradient(135deg, var(--surface-container-low) 0%, var(--gold-soft) 100%);
+      border: 1.5px solid var(--outline);
+      border-left: 5px solid var(--gold-bright);
+      border-radius: var(--rounded-lg);
+    }
+    .info-qc-options {
+      display: grid;
+      gap: 0.45rem;
+      margin: 0.75rem 0;
+    }
+    .info-qc-opt {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      width: 100%;
+      text-align: left;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1.5px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: 0.65rem 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 150ms ease, background-color 150ms ease, transform 120ms ease;
+    }
+    .info-qc-opt:hover {
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+    .info-qc-opt.selected {
+      border-color: var(--primary);
+      background: var(--primary-container);
+      font-weight: 700;
+    }
+    .info-qc-opt.correct {
+      border-color: var(--secondary);
+      background: var(--secondary-container);
+      color: var(--secondary);
+      font-weight: 700;
+    }
+    .info-qc-opt.wrong {
+      border-color: var(--error);
+      background: var(--error-container);
+      color: var(--error);
+    }
+    .info-lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 17, 32, 0.92);
+      backdrop-filter: blur(6px);
+      z-index: 3000;
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-md);
+    }
+    .info-lightbox-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid rgba(212, 162, 67, 0.35);
+      color: #f7f4ec;
+    }
+    .info-lightbox-stage {
+      flex: 1;
+      overflow: auto;
+      display: grid;
+      place-items: center;
+      padding: var(--space-md) 0;
+      -webkit-overflow-scrolling: touch;
+    }
+    .info-lightbox-stage img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--rounded);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+      transition: width 180ms ease;
+      background: #14213d;
+    }
+    @media (max-width: 820px) {
+      .info-spotlight-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .info-lightbox-backdrop, .info-spotlight-card { display: none !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -1282,6 +1490,9 @@
       </ul>
     </div>
 
+    <!-- Featured Visual Infographic Preview on Login Page -->
+    <div class="info-spotlight-card" id="auth-info-spotlight"></div>
+
     <!-- Interactive Daily Math Spark on Login Page -->
     <div class="spark-card" id="auth-spark-card"></div>
   </div>
@@ -1316,12 +1527,15 @@
           <p class="section-sub" id="stu-welcome-sub"></p>
         </div>
         <div class="btn-row">
+          <button class="btn btn-ok" onclick="switchStudentModule('svault'); switchVaultTab('infographics', 'stu')">Visual Infographics</button>
           <button class="btn btn-primary" onclick="switchStudentModule('svault'); switchVaultTab('videos', 'stu')">Watch Concept Videos</button>
           <button class="btn btn-gold" onclick="switchStudentModule('svault'); switchVaultTab('folders', 'stu')">Open Past Papers</button>
         </div>
       </div>
 
       <div class="kpi-grid" style="margin-top:var(--space-lg);" id="stu-dash-kpis"></div>
+
+      <div class="info-spotlight-card" id="stu-info-spotlight" style="margin-top:var(--space-lg);"></div>
 
       <div class="spark-card" id="stu-spark-card" style="margin-top:var(--space-lg);"></div>
 
@@ -1349,6 +1563,7 @@
       <div class="subnav" style="margin-top:var(--space-md);" id="svault-tabs">
         <button class="subtab active" data-vtab="folders" onclick="switchVaultTab('folders', 'stu')">Google Drive Folders</button>
         <button class="subtab" data-vtab="drivefiles" onclick="switchVaultTab('drivefiles', 'stu')">Direct Past Papers (PDF &amp; Docs)</button>
+        <button class="subtab" data-vtab="infographics" onclick="switchVaultTab('infographics', 'stu')" id="stu-info-tab-btn">Visual Infographics (6)</button>
         <button class="subtab" data-vtab="videos" onclick="switchVaultTab('videos', 'stu')" id="stu-videos-tab-btn">Concept Videos (0)</button>
         <button class="subtab" data-vtab="concepts" onclick="switchVaultTab('concepts', 'stu')">Topic Concept Guides</button>
         <button class="subtab" data-vtab="studio" onclick="switchVaultTab('studio', 'stu')">Studio Mastery &amp; HP Analyzer</button>
@@ -1368,13 +1583,14 @@
           </select>
         </div>
         <div class="field hidden" id="svault-topic-wrap">
-          <label for="svault-topic">Filter Video Topic</label>
+          <label for="svault-topic" id="svault-topic-label">Filter Topic</label>
           <select id="svault-topic" onchange="renderVault('stu')">
             <option value="ALL">All Topics</option>
           </select>
         </div>
       </div>
 
+      <div id="stu-info-progress" class="hidden"></div>
       <div id="stu-vault-viewer" class="hidden"></div>
       <div id="stu-vault-list" class="card-grid"></div>
       <div id="stu-hp-panel" class="panel hidden" style="margin-top:var(--space-md); background:var(--gold-soft);">
@@ -1790,10 +2006,77 @@
           <p class="section-sub">All O-Level &amp; A-Level Google Drive folders, past papers, marking schemes, concept guides, and Studio guides are pre-linked below. Add new Drive links anytime.</p>
         </div>
         <div class="btn-row">
+          <button class="btn btn-ok btn-sm" onclick="toggleInfographicPublisher()">+ Add Infographic</button>
           <button class="btn btn-primary btn-sm" onclick="toggleVideoPublisher()">+ Upload / Add Concept Video</button>
           <button class="btn btn-gold btn-sm" onclick="toggleDrivePublisher()">+ Add Drive Paper / Folder</button>
         </div>
       </div>
+
+
+      <form id="infographic-publisher-form" class="panel form-grid hidden" style="margin-top:var(--space-md); background:var(--secondary-container); border-top:3px solid var(--secondary);" onsubmit="saveCustomInfographic(event)">
+        <h3 id="info-form-title">Publish Visual Infographic &amp; Quick Check</h3>
+        <input type="hidden" id="info-edit-id">
+        <div class="status-banner" style="background:var(--surface-container-low);">
+          <span><strong>Google Drive Tip:</strong> Upload your PNG/JPG infographic to <strong>Google Drive</strong> (set sharing to <em>Anyone with the link → Viewer</em>) and paste the Drive link below. The portal automatically converts it into a fast high-resolution visual and syncs it to every student's phone via Firebase.</span>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="info-title">Infographic Title</label>
+            <input type="text" id="info-title" required placeholder="e.g. Mastering Vectors &amp; Matrices">
+          </div>
+          <div class="field">
+            <label for="info-level">Level</label>
+            <select id="info-level" onchange="refreshInfographicTopicSuggestions()">
+              <option value="O-Level">O-Level (4004 / 4075)</option>
+              <option value="A-Level">A-Level (6042 / 9709)</option>
+              <option value="All Levels">All Levels (O-Level &amp; A-Level)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="info-topic">Syllabus Topic</label>
+            <input type="text" id="info-topic" list="info-topic-datalist" required placeholder="e.g. Financial Mathematics">
+            <datalist id="info-topic-datalist"></datalist>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="info-url">Image Link (Google Drive share link or direct PNG/JPG URL)</label>
+            <input type="url" id="info-url" required placeholder="https://drive.google.com/file/d/.../view">
+          </div>
+          <div class="field">
+            <label for="info-summary">Short Description</label>
+            <input type="text" id="info-summary" required placeholder="Key formulas &amp; exam rules covered in this visual">
+          </div>
+        </div>
+        <div style="border-top:1px dashed var(--outline); padding-top:var(--space-sm);">
+          <div class="figure-label" style="margin-bottom:var(--space-xs);">Optional 1-Question Quick Check (Encourages Students to Read Actively)</div>
+          <div class="field" style="margin-bottom:var(--space-xs);">
+            <label for="info-qc-q">Quick Check Question</label>
+            <input type="text" id="info-qc-q" placeholder="e.g. What is the formula for Principal Balance in Hire Purchase?">
+          </div>
+          <div class="form-row">
+            <div class="field"><label for="info-qc-a">Option A</label><input type="text" id="info-qc-a" placeholder="First choice"></div>
+            <div class="field"><label for="info-qc-b">Option B</label><input type="text" id="info-qc-b" placeholder="Second choice"></div>
+            <div class="field"><label for="info-qc-c">Option C</label><input type="text" id="info-qc-c" placeholder="Third choice"></div>
+            <div class="field">
+              <label for="info-qc-correct">Correct Option</label>
+              <select id="info-qc-correct">
+                <option value="0">Option A</option>
+                <option value="1">Option B</option>
+                <option value="2">Option C</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" style="margin-top:var(--space-xs);">
+            <label for="info-qc-explain">Short Explanation Shown After Answering</label>
+            <input type="text" id="info-qc-explain" placeholder="e.g. Subtract the initial deposit from the cash price first.">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-ok" id="info-submit-btn">Publish Infographic to E-Learning</button>
+          <button type="button" class="btn btn-secondary" onclick="closeInfographicPublisher()">Cancel</button>
+        </div>
+      </form>
 
       <form id="video-publisher-form" class="panel form-grid hidden" style="margin-top:var(--space-md); background:var(--primary-container); border-top:3px solid var(--primary);" onsubmit="saveConceptVideo(event)">
         <h3 id="vid-form-title">Publish Concept Explanation Video</h3>
@@ -1873,6 +2156,7 @@
       <div class="subnav" style="margin-top: var(--space-md);" id="avault-tabs">
         <button class="subtab active" data-vtab="folders" onclick="switchVaultTab('folders', 'adm')">Google Drive Folders</button>
         <button class="subtab" data-vtab="drivefiles" onclick="switchVaultTab('drivefiles', 'adm')">Direct Past Papers (PDF &amp; Docs)</button>
+        <button class="subtab" data-vtab="infographics" onclick="switchVaultTab('infographics', 'adm')" id="adm-info-tab-btn">Visual Infographics (6)</button>
         <button class="subtab" data-vtab="videos" onclick="switchVaultTab('videos', 'adm')" id="adm-videos-tab-btn">Concept Videos (0)</button>
         <button class="subtab" data-vtab="concepts" onclick="switchVaultTab('concepts', 'adm')">Topic Concept Guides</button>
         <button class="subtab" data-vtab="studio" onclick="switchVaultTab('studio', 'adm')">Studio Mastery &amp; HP Analyzer</button>
@@ -1889,7 +2173,7 @@
           </select>
         </div>
         <div class="field hidden" id="avault-topic-wrap">
-          <label for="avault-topic">Filter Video Topic</label>
+          <label for="avault-topic" id="avault-topic-label">Filter Topic</label>
           <select id="avault-topic" onchange="renderVault('adm')">
             <option value="ALL">All Topics</option>
           </select>
@@ -2063,6 +2347,25 @@
   </div>
 </footer>
 
+<div class="info-lightbox-backdrop hidden no-print" id="info-lightbox" role="dialog" aria-modal="true" aria-labelledby="info-lightbox-title" onclick="if (event.target === this) closeInfographicLightbox()">
+  <div class="info-lightbox-bar">
+    <div>
+      <span class="tag tag-gold" id="info-lightbox-tag">Visual Guide</span>
+      <strong id="info-lightbox-title" style="margin-left:0.5rem; font-family:var(--font-headline); font-size:1.05rem;">Infographic</strong>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-secondary btn-sm" style="color:#fffdf8; border-color:#d4a243;" onclick="adjustLightboxZoom(-25)">− Zoom Out</button>
+      <span id="info-lightbox-zoom-label" style="font-size:0.8rem; font-weight:700; color:#f3d27c; min-width:46px; text-align:center;">100%</span>
+      <button type="button" class="btn btn-secondary btn-sm" style="color:#fffdf8; border-color:#d4a243;" onclick="adjustLightboxZoom(25)">+ Zoom In</button>
+      <a class="btn btn-gold btn-sm" id="info-lightbox-dl" href="#" download target="_blank" rel="noopener">Download</a>
+      <button type="button" class="btn btn-primary btn-sm" onclick="closeInfographicLightbox()">Close ✕</button>
+    </div>
+  </div>
+  <div class="info-lightbox-stage" id="info-lightbox-stage">
+    <img id="info-lightbox-img" src="" alt="Infographic Zoom View">
+  </div>
+</div>
+
 <div class="pwa-modal-backdrop hidden no-print" id="pwa-install-modal" role="dialog" aria-modal="true" aria-labelledby="pwa-modal-title" onclick="if (event.target === this) closeInstallModal()">
   <div class="pwa-modal-card">
     <div class="pwa-modal-head">
@@ -2162,7 +2465,9 @@ function mergeIncomingState(incoming) {
     topicsCovered: Array.isArray(incoming.topicsCovered) ? incoming.topicsCovered : [],
     tutorRemarks: incoming.tutorRemarks && typeof incoming.tutorRemarks === "object" ? incoming.tutorRemarks : {},
     customDriveResources: Array.isArray(incoming.customDriveResources) ? incoming.customDriveResources : [],
-    conceptVideos: Array.isArray(incoming.conceptVideos) ? incoming.conceptVideos : []
+    conceptVideos: Array.isArray(incoming.conceptVideos) ? incoming.conceptVideos : [],
+    customInfographics: Array.isArray(incoming.customInfographics) ? incoming.customInfographics : [],
+    infographicReviews: incoming.infographicReviews && typeof incoming.infographicReviews === "object" ? incoming.infographicReviews : {}
   };
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
 }
@@ -2193,7 +2498,7 @@ function initFirebaseCloud() {
             mergeIncomingState(data.payload);
             if (sessionRole === "admin") renderAll();
             else if (sessionRole === "student") renderStudentPortalAll();
-            else updateShellVisibility();
+            else { updateShellVisibility(); renderInfographicSpotlights(); }
           }
         } else if (appState.students.length > 0) {
           // Seed empty cloud database with existing local data once
@@ -2427,6 +2732,124 @@ const ELEARNING_CONCEPTS = [
   { id: "cg-alevel-mech-stats", level: "A-Level", title: "A-Level Mechanics & Statistics Core Guide", code: "Mechanics & Statistics", summary: "Projectile trajectories, Newton's Laws, circular motion, conditional probability, and Normal/Discrete distributions.", body: "A-LEVEL MECHANICS & STATISTICS GUIDE\n• Mechanics Projectiles: x = (V cos θ)t, y = (V sin θ)t - ½gt², trajectory y = x tan θ - (gx²)/(2V² cos² θ).\n• Equilibrium: Resolve horizontally & vertically (ΣFx = 0, ΣFy = 0) and take moments about a pivot.\n• Statistics: Conditional P(A|B) = P(A ∩ B)/P(B); Discrete E(X) = Σ x p(x); Normal distribution standardisation Z = (X - μ)/σ." }
 ];
 
+
+const BUILTIN_INFOGRAPHICS = [
+  {
+    id: "info-hire-purchase",
+    level: "O-Level",
+    topic: "Financial Mathematics (Bills, Interest & Hire Purchase)",
+    code: "Financial Math · 4004 / 4075",
+    title: "Understanding Hire Purchase: A High School Math Guide",
+    summary: "Complete 5-step calculation flow (Deposit → Principal Balance → Finance Charge → Total Cost → Monthly Instalment) with worked car & gas stove examples.",
+    url: "./infographic-hire-purchase.jpg",
+    quickCheck: {
+      question: "In a Hire Purchase agreement, how do you calculate the Principal Balance before computing the finance charge?",
+      options: [
+        "Cash Price − Deposit Amount",
+        "Cash Price + Total Interest",
+        "Monthly Instalment × Number of Months"
+      ],
+      correctIndex: 0,
+      explanation: "Step 2: Always subtract the initial Deposit from the Cash Price first—simple interest is charged on the remaining Principal Balance."
+    }
+  },
+  {
+    id: "info-commission",
+    level: "O-Level",
+    topic: "Financial Mathematics (Bills, Interest & Hire Purchase)",
+    code: "Consumer Arithmetic · 4004 / 4075",
+    title: "Mastering Commission: Formulas & Linear Models",
+    summary: "Commission fundamentals, fixed basic salary + sales commission, linear variation models (y = mx + c), and foreign-exchange commission fees.",
+    url: "./infographic-commission.jpg",
+    quickCheck: {
+      question: "A salesperson earns a basic salary plus 5% commission on sales. If they make $4,000 in sales, what is their commission earned?",
+      options: [
+        "$200 (5% × $4,000)",
+        "$800 ($4,000 ÷ 5)",
+        "$4,200 (Basic salary included)"
+      ],
+      correctIndex: 0,
+      explanation: "Commission = Commission Rate × Total Sales = 0.05 × $4,000 = $200. Add basic salary separately to find Gross Salary."
+    }
+  },
+  {
+    id: "info-limits-accuracy",
+    level: "O-Level",
+    topic: "Number & Operations (Standard Form, Approximation & Ratios)",
+    code: "Bounds & Error · 4004 / 4075",
+    title: "Mastering Limits of Accuracy: Bounds, Measurement & Error",
+    summary: "The Half-Unit Rule, inequality limits (LB ≤ x < UB), reference bounds table, minimum/maximum perimeter diagrams, and avoiding rounding errors.",
+    url: "./infographic-limits-accuracy.jpg",
+    quickCheck: {
+      question: "A length is recorded as 9.5 cm to the nearest 0.1 cm (1 d.p.). What are its Lower Bound (LB) and Upper Bound (UB)?",
+      options: [
+        "LB = 9.0 cm, UB = 10.0 cm",
+        "LB = 9.45 cm, UB = 9.55 cm",
+        "LB = 9.4 cm, UB = 9.6 cm"
+      ],
+      correctIndex: 1,
+      explanation: "Half of the 0.1 cm unit of accuracy is 0.05 cm, so LB = 9.5 − 0.05 = 9.45 cm and UB = 9.5 + 0.05 = 9.55 cm."
+    }
+  },
+  {
+    id: "info-circle-theorems",
+    level: "O-Level",
+    topic: "Geometry (Angles, Bearings, Polygons, Circle Theorems & Similarity)",
+    code: "Circle Geometry · 4004 / 4075",
+    title: "Mastering Circle Theorems: 8 Essential ZIMSEC Rules",
+    summary: "All 8 exam-tested circle theorems side by side with labelled diagrams: Angle at Centre, Semicircle 90°, Same Segment, Cyclic Quads, Tangents & Alternate Segment.",
+    url: "./infographic-circle-theorems.jpg",
+    quickCheck: {
+      question: "Four points A, B, C, and D all lie on the circumference of a circle. If ∠ABC = 108°, what is the opposite interior angle ∠ADC?",
+      options: [
+        "54° (Half the angle)",
+        "108° (Equal opposite angles)",
+        "72° (Opposite angles of a cyclic quad sum to 180°)"
+      ],
+      correctIndex: 2,
+      explanation: "Rule 04: Opposite angles of a cyclic quadrilateral are supplementary, so ∠ADC = 180° − 108° = 72°."
+    }
+  },
+  {
+    id: "info-quadratics",
+    level: "O-Level",
+    topic: "Algebra (Manipulation, Equations, Inequalities, Indices & Logs)",
+    code: "Algebra & Graphs · 4004 / 6042",
+    title: "Quadratic Equations & Graphs: Formula, Discriminant & Vertex",
+    summary: "Three solving methods (Factorisation, Quadratic Formula, Completing the Square), full Parabola anatomy diagram, and the Discriminant (b² − 4ac) test.",
+    url: "./infographic-quadratics.jpg",
+    quickCheck: {
+      question: "If a straight line is tangent to a quadratic curve (touching at exactly one point), what must be true about the discriminant b² − 4ac?",
+      options: [
+        "b² − 4ac > 0 (Two distinct real roots)",
+        "b² − 4ac = 0 (One repeated real root)",
+        "b² − 4ac < 0 (No real roots)"
+      ],
+      correctIndex: 1,
+      explanation: "A tangent touches the curve at a single repeated point of intersection, which always corresponds to b² − 4ac = 0."
+    }
+  },
+  {
+    id: "info-calculus",
+    level: "A-Level",
+    topic: "Pure: Calculus",
+    code: "Pure Maths 6042 · Form 5 & 6",
+    title: "A-Level Calculus Essentials: Differentiation & Integration Rules",
+    summary: "Chain/Product/Quotient/Implicit rules, standard derivatives table, Integration by Parts (LIATE), Volumes of Revolution, Trapezium Rule, Turning Points & 1st-Order DEs.",
+    url: "./infographic-calculus.jpg",
+    quickCheck: {
+      question: "At a stationary point where dy/dx = 0, if the second derivative d²y/dx² is strictly positive (> 0), what is the nature of that turning point?",
+      options: [
+        "A Local Minimum (∪-shaped curve)",
+        "A Local Maximum (∩-shaped curve)",
+        "A Point of Inflection"
+      ],
+      correctIndex: 0,
+      explanation: "When d²y/dx² > 0, the gradient is increasing through zero (from negative to positive), forming a local minimum."
+    }
+  }
+];
+
 const ELEARNING_STUDIO = [
   { id: "st-dimensions", level: "O-Level", title: "Mastering Dimensions", code: "Studio Guide 01 · Mensuration & Scale", summary: "Visual breakdown of linear (k), area (k²), and volume (k³) scale factors, plus unit conversion traps.", body: "STUDIO GUIDE 01 — MASTERING DIMENSIONS\n\nWhen a shape or solid is enlarged by linear scale factor k:\n• Lengths & Perimeters scale by k¹\n• Surface Areas & Cross-sections scale by k²\n• Volumes & Masses (uniform density) scale by k³\n\nCOMMON EXAM TRAPS EXPOSED:\n1. Converting 1 m² to cm²: 100 × 100 = 10,000 cm².\n2. Converting 1 m³ to cm³: 100³ = 1,000,000 cm³.\n3. Map Scales (e.g. 1 : 800,000): Area ratio is 1² : 800,000²." },
   { id: "st-master-hp", level: "O-Level", title: "Mastering Hire Purchase", code: "Studio Guide 02 · Financial Math", summary: "Step-by-step method for Cash Price vs. Hire Purchase Price (Deposit + Total Instalments) and surcharge.", body: "STUDIO GUIDE 02 — MASTERING HIRE PURCHASE\n\n1. Identify Cash Price (C) and Deposit (D, fixed $ or % of C).\n2. Compute Total Monthly Instalments = Monthly Payment × Number of Months.\n3. Hire Purchase Price (HP) = Deposit + Total Monthly Instalments.\n4. Extra Cost (Interest Paid) = HP Price − Cash Price.\n   Percentage Extra = (Extra Cost / Cash Price) × 100%." },
@@ -2462,7 +2885,9 @@ function createDefaultState() {
     topicsCovered: [],
     tutorRemarks: {},
     customDriveResources: [],
-    conceptVideos: []
+    conceptVideos: [],
+    customInfographics: [],
+    infographicReviews: {}
   };
 }
 
@@ -2586,6 +3011,7 @@ function renderMathSparks() {
 function toggleSparkHint() {
   sparkShowHint = !sparkShowHint;
   renderMathSparks();
+  renderInfographicSpotlights();
 }
 
 function toggleSparkAns(ev) {
@@ -2734,6 +3160,455 @@ function getConceptVideos() {
   return Array.isArray(appState.conceptVideos) ? appState.conceptVideos : [];
 }
 
+const DEMO_REVIEWS_KEY = "math_clinic_demo_info_reviews_v1";
+let spotlightIdx = 0;
+let lightboxZoom = 100;
+
+function getAllInfographics() {
+  const custom = Array.isArray(appState.customInfographics) ? appState.customInfographics : [];
+  return [...custom, ...BUILTIN_INFOGRAPHICS];
+}
+
+function resolveInfographicImage(rawUrl) {
+  const url = String(rawUrl || "").trim();
+  if (!url) return { imgUrl: "", fallbackUrl: "", downloadUrl: "", sourceLabel: "Image" };
+  if (/drive\.google\.com/i.test(url)) {
+    const id = extractDriveId(url);
+    if (id) {
+      return {
+        imgUrl: `https://drive.google.com/thumbnail?id=${id}&sz=w2000`,
+        fallbackUrl: `https://lh3.googleusercontent.com/d/${id}`,
+        downloadUrl: `https://drive.google.com/uc?export=download&id=${id}`,
+        sourceLabel: "Google Drive"
+      };
+    }
+  }
+  return {
+    imgUrl: url,
+    fallbackUrl: url,
+    downloadUrl: url,
+    sourceLabel: url.startsWith("./") ? "Built-In Guide" : "Web Image"
+  };
+}
+
+function getReviewedInfographicIds(stuId) {
+  const id = stuId || activeStudentId;
+  if (!id) return [];
+  if (id === DEMO_STUDENT_ID) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(DEMO_REVIEWS_KEY) || "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch (e) { return []; }
+  }
+  const map = appState.infographicReviews || {};
+  return Array.isArray(map[id]) ? map[id] : [];
+}
+
+function isInfographicReviewed(infoId, stuId) {
+  return getReviewedInfographicIds(stuId).includes(infoId);
+}
+
+function setInfographicReviewed(infoId, reviewed, silent) {
+  const id = activeStudentId;
+  if (!id) return;
+  let current = [...getReviewedInfographicIds(id)];
+  if (reviewed) {
+    if (!current.includes(infoId)) current.push(infoId);
+  } else {
+    current = current.filter(x => x !== infoId);
+  }
+  if (id === DEMO_STUDENT_ID) {
+    try { localStorage.setItem(DEMO_REVIEWS_KEY, JSON.stringify(current)); } catch (e) {}
+  } else {
+    if (!appState.infographicReviews || typeof appState.infographicReviews !== "object") {
+      appState.infographicReviews = {};
+    }
+    appState.infographicReviews[id] = current;
+    persistState();
+  }
+  if (!silent) {
+    showToast(reviewed ? "✅ Guide marked as Read & Reviewed!" : "Removed from reviewed guides.");
+    if (reviewed) launchMathSparkles();
+  }
+  renderInfographicSpotlights();
+  if (sessionRole === "student" && vaultTab.stu === "infographics") {
+    renderVault("stu");
+  }
+}
+
+function renderInfographicSpotlights() {
+  const all = getAllInfographics();
+  if (!all.length) return;
+  if (spotlightIdx >= all.length || spotlightIdx < 0) spotlightIdx = 0;
+  const item = all[spotlightIdx];
+  const img = resolveInfographicImage(item.url);
+
+  // 1. Login Gateway Teaser Card
+  const authEl = document.getElementById("auth-info-spotlight");
+  if (authEl) {
+    authEl.innerHTML = `
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">
+        <div>
+          <span class="tag tag-gold">🎨 Featured Visual Guide</span>
+          <span class="tag tag-navy">${escapeHtml(item.level)}</span>
+        </div>
+        <span style="font-size:0.76rem; font-weight:600; color:var(--on-surface-variant);">Visual ${spotlightIdx + 1} of ${all.length}</span>
+      </div>
+      <div class="info-spotlight-compact">
+        <div class="info-thumb-wrap" onclick="openInfographicLightbox('${item.id}')" title="Tap to zoom full-screen">
+          <img src="${escapeHtml(img.imgUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="if(this.dataset.fb){return;}this.dataset.fb='1';this.src='${escapeHtml(img.fallbackUrl)}';">
+          <span class="info-zoom-badge">🔍 Tap to Zoom</span>
+        </div>
+        <div>
+          <h3 style="margin:0 0 4px; font-family:var(--font-headline); font-size:1.05rem; color:var(--primary);">${escapeHtml(item.title)}</h3>
+          <p style="margin:0 0 var(--space-sm); font-size:0.86rem; color:var(--on-surface-variant);">${escapeHtml(item.summary)}</p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="openInfographicLightbox('${item.id}')">🔍 Zoom Guide</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="launchDemoStudent(); setTimeout(() => { switchStudentModule('svault'); switchVaultTab('infographics', 'stu'); previewInfographic('${item.id}', 'stu'); }, 40);">Try Quick Check →</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="cycleSpotlight(-1)" aria-label="Previous visual">←</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="cycleSpotlight(1)" aria-label="Next visual">→</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // 2. Student Dashboard Featured Visual Concept Spotlight
+  const stuEl = document.getElementById("stu-info-spotlight");
+  if (stuEl && sessionRole === "student") {
+    const reviewedIds = getReviewedInfographicIds();
+    const revCount = all.filter(x => reviewedIds.includes(x.id)).length;
+    const isRev = reviewedIds.includes(item.id);
+    const pct = all.length ? Math.round((revCount / all.length) * 100) : 0;
+
+    stuEl.innerHTML = `
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">
+        <div>
+          <span class="tag tag-gold">🎨 Featured Visual Concept</span>
+          <span class="tag tag-navy">${escapeHtml(item.level)}</span>
+          <span class="tag">${escapeHtml(item.topic)}</span>
+        </div>
+        <div style="font-size:0.8rem; font-weight:700; color:var(--secondary);">
+          ✓ ${revCount} of ${all.length} Visual Guides Reviewed (${pct}%)
+        </div>
+      </div>
+      <div class="info-spotlight-grid">
+        <div class="info-thumb-wrap" onclick="openInfographicLightbox('${item.id}')" title="Tap to zoom full-screen">
+          ${isRev ? `<span class="info-reviewed-ribbon">✓ Reviewed</span>` : ``}
+          <img src="${escapeHtml(img.imgUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="if(this.dataset.fb){return;}this.dataset.fb='1';this.src='${escapeHtml(img.fallbackUrl)}';">
+          <span class="info-zoom-badge">🔍 Tap to Zoom</span>
+        </div>
+        <div>
+          <h3 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); color:var(--primary);">${escapeHtml(item.title)}</h3>
+          <p style="margin:0 0 var(--space-md); font-size:0.9rem; color:var(--on-surface-variant);">${escapeHtml(item.summary)}</p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="switchStudentModule('svault'); switchVaultTab('infographics', 'stu'); previewInfographic('${item.id}', 'stu');">📖 Study &amp; Quick Check</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="openInfographicLightbox('${item.id}')">🔍 Zoom</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="cycleSpotlight(-1)">← Prev</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="cycleSpotlight(1)">Next →</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function cycleSpotlight(step) {
+  const all = getAllInfographics();
+  if (!all.length) return;
+  spotlightIdx = (spotlightIdx + step + all.length) % all.length;
+  renderInfographicSpotlights();
+}
+
+function openInfographicLightbox(infoId) {
+  const item = getAllInfographics().find(x => x.id === infoId);
+  const lb = document.getElementById("info-lightbox");
+  if (!item || !lb) return;
+  const img = resolveInfographicImage(item.url);
+  lightboxZoom = 100;
+  document.getElementById("info-lightbox-tag").textContent = `${item.level} · ${item.topic}`;
+  document.getElementById("info-lightbox-title").textContent = item.title;
+  const imgEl = document.getElementById("info-lightbox-img");
+  imgEl.dataset.fb = "";
+  imgEl.src = img.imgUrl;
+  imgEl.alt = item.title;
+  imgEl.onerror = function() {
+    if (this.dataset.fb) return;
+    this.dataset.fb = "1";
+    this.src = img.fallbackUrl;
+  };
+  imgEl.style.width = "100%";
+  imgEl.style.maxWidth = "100%";
+  document.getElementById("info-lightbox-zoom-label").textContent = "100%";
+  const dl = document.getElementById("info-lightbox-dl");
+  dl.href = img.downloadUrl;
+  dl.setAttribute("download", item.id + ".jpg");
+  lb.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+
+function adjustLightboxZoom(delta) {
+  lightboxZoom = Math.max(75, Math.min(250, lightboxZoom + delta));
+  const imgEl = document.getElementById("info-lightbox-img");
+  const lbl = document.getElementById("info-lightbox-zoom-label");
+  if (imgEl) {
+    imgEl.style.maxWidth = lightboxZoom > 100 ? "none" : "100%";
+    imgEl.style.width = lightboxZoom + "%";
+  }
+  if (lbl) lbl.textContent = lightboxZoom + "%";
+}
+
+function closeInfographicLightbox() {
+  const lb = document.getElementById("info-lightbox");
+  if (lb) lb.classList.add("hidden");
+  document.body.style.overflow = "";
+}
+
+function previewInfographic(infoId, scope) {
+  const item = getAllInfographics().find(x => x.id === infoId);
+  const viewer = document.getElementById(scope + "-vault-viewer");
+  if (!item || !viewer) return;
+
+  const img = resolveInfographicImage(item.url);
+  const isStudent = scope === "stu";
+  const reviewed = isStudent && isInfographicReviewed(item.id);
+  const qc = item.quickCheck;
+
+  let qcHtml = "";
+  if (qc && qc.question && Array.isArray(qc.options) && qc.options.length > 0) {
+    qcHtml = `
+      <div class="info-quickcheck-box" id="info-qc-panel-${item.id}">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">
+          <div>
+            <span class="tag tag-gold">⚡ 1-Question Quick Check</span>
+            <span style="font-size:0.82rem; font-weight:600; color:var(--on-surface-variant); margin-left:0.35rem;">Test your understanding of this visual guide</span>
+          </div>
+          ${isStudent ? `<button type="button" class="btn ${reviewed ? "btn-ok" : "btn-secondary"} btn-sm" onclick="setInfographicReviewed('${item.id}', ${!reviewed}); previewInfographic('${item.id}', '${scope}')">${reviewed ? "✓ Read & Reviewed" : "Mark as Read & Reviewed"}</button>` : ``}
+        </div>
+        <div style="font-family:var(--font-headline); font-size:1.05rem; color:var(--primary); margin-top:0.65rem; font-weight:700;">${escapeHtml(qc.question)}</div>
+        <div class="info-qc-options" id="info-qc-opts-${item.id}">
+          ${qc.options.map((opt, idx) => `
+            <button type="button" class="info-qc-opt" data-idx="${idx}" onclick="answerInfographicQuickCheck('${item.id}', ${idx}, '${scope}', event)">
+              <span class="tag tag-navy">${String.fromCharCode(65 + idx)}</span>
+              <span>${escapeHtml(opt)}</span>
+            </button>
+          `).join("")}
+        </div>
+        <div id="info-qc-feedback-${item.id}" class="hidden"></div>
+      </div>
+    `;
+  } else if (isStudent) {
+    qcHtml = `
+      <div class="status-banner ${reviewed ? "ok" : ""}" style="margin-top:var(--space-md);">
+        <span>${reviewed ? "You have marked this visual guide as Read & Reviewed." : "Finished studying this infographic? Mark it as reviewed to track your progress."}</span>
+        <button type="button" class="btn ${reviewed ? "btn-secondary" : "btn-ok"} btn-sm" onclick="setInfographicReviewed('${item.id}', ${!reviewed}); previewInfographic('${item.id}', '${scope}')">${reviewed ? "✓ Reviewed (Undo)" : "✓ Mark as Read & Reviewed"}</button>
+      </div>
+    `;
+  }
+
+  viewer.classList.remove("hidden");
+  viewer.innerHTML = `
+    <div class="reader-box" style="margin-bottom:var(--space-lg);">
+      <div class="reader-header">
+        <div>
+          <span class="tag tag-navy">${escapeHtml(item.level)}</span>
+          <span class="tag tag-gold">${escapeHtml(item.topic)}</span>
+          <span class="tag tag-ok">${escapeHtml(img.sourceLabel)}</span>
+          ${reviewed ? `<span class="tag tag-ok">✓ Reviewed</span>` : ``}
+          <h3 style="margin:var(--space-xs) 0 0; font-family:var(--font-headline); color:var(--primary);">${escapeHtml(item.title)}</h3>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-sm" onclick="openInfographicLightbox('${item.id}')">🔍 Full-Screen Zoom</button>
+          <a class="btn btn-gold btn-sm" href="${escapeHtml(img.downloadUrl)}" download="${escapeHtml(item.id)}.jpg" target="_blank" rel="noopener">Download Image</a>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeVaultViewer('${scope}')">Close</button>
+        </div>
+      </div>
+      <div class="info-reader-img-box" onclick="openInfographicLightbox('${item.id}')" title="Click to open full-screen zoom">
+        <img src="${escapeHtml(img.imgUrl)}" alt="${escapeHtml(item.title)}" onerror="if(this.dataset.fb){return;}this.dataset.fb='1';this.src='${escapeHtml(img.fallbackUrl)}';">
+        <span class="info-zoom-badge">🔍 Tap Image to Zoom Full-Screen</span>
+      </div>
+      <p style="margin:var(--space-sm) 0 0; font-size:0.9rem; color:var(--on-surface-variant);">${escapeHtml(item.summary)}</p>
+      ${qcHtml}
+    </div>
+  `;
+  viewer.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function answerInfographicQuickCheck(infoId, chosenIdx, scope, ev) {
+  const item = getAllInfographics().find(x => x.id === infoId);
+  if (!item || !item.quickCheck) return;
+  const qc = item.quickCheck;
+  const optsWrap = document.getElementById("info-qc-opts-" + infoId);
+  const fb = document.getElementById("info-qc-feedback-" + infoId);
+  if (!optsWrap || !fb) return;
+
+  const isCorrect = Number(chosenIdx) === Number(qc.correctIndex);
+  optsWrap.querySelectorAll(".info-qc-opt").forEach(btn => {
+    const idx = Number(btn.dataset.idx);
+    btn.classList.remove("selected", "correct", "wrong");
+    if (idx === Number(qc.correctIndex)) btn.classList.add("correct");
+    else if (idx === Number(chosenIdx) && !isCorrect) btn.classList.add("wrong");
+  });
+
+  fb.classList.remove("hidden");
+  if (isCorrect) {
+    fb.className = "spark-answer";
+    fb.innerHTML = `<strong>✓ Correct!</strong> ${escapeHtml(qc.explanation || "Great job mastering this visual guide!")}`;
+    if (ev && typeof ev.clientX === "number") launchMathSparkles(ev.clientX, ev.clientY);
+    else launchMathSparkles();
+    if (scope === "stu" && !isInfographicReviewed(infoId)) {
+      setInfographicReviewed(infoId, true, true);
+      showToast("✓ Correct! Guide marked as Read & Reviewed.");
+    }
+  } else {
+    fb.className = "status-banner alert";
+    fb.style.marginTop = "0.6rem";
+    fb.innerHTML = `<span><strong>Not quite — check the highlighted answer above.</strong> ${escapeHtml(qc.explanation || "Review the visual infographic and try again!")}</span>`;
+  }
+}
+
+function refreshInfographicTopicSuggestions() {
+  const lvl = document.getElementById("info-level")?.value || "O-Level";
+  const dl = document.getElementById("info-topic-datalist");
+  if (!dl) return;
+  let topics = [];
+  if (lvl === "A-Level") {
+    topics = [...SYLLABUS_TOPICS["A-Level"]];
+  } else if (lvl === "O-Level") {
+    topics = Array.from(new Set([...SYLLABUS_TOPICS["O-Level Syllabus B"], ...SYLLABUS_TOPICS["O-Level Syllabus A"]]));
+  } else {
+    topics = Array.from(new Set([...SYLLABUS_TOPICS["O-Level Syllabus B"], ...SYLLABUS_TOPICS["O-Level Syllabus A"], ...SYLLABUS_TOPICS["A-Level"]]));
+  }
+  dl.innerHTML = topics.map(t => `<option value="${escapeHtml(t)}"></option>`).join("");
+}
+
+function toggleInfographicPublisher() {
+  const form = document.getElementById("infographic-publisher-form");
+  const vidForm = document.getElementById("video-publisher-form");
+  const driveForm = document.getElementById("drive-publisher-form");
+  if (vidForm) vidForm.classList.add("hidden");
+  if (driveForm) driveForm.classList.add("hidden");
+  if (!form) return;
+  const opening = form.classList.contains("hidden");
+  form.classList.toggle("hidden");
+  if (opening) {
+    refreshInfographicTopicSuggestions();
+    form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
+function closeInfographicPublisher() {
+  const form = document.getElementById("infographic-publisher-form");
+  if (!form) return;
+  form.reset();
+  document.getElementById("info-edit-id").value = "";
+  document.getElementById("info-form-title").textContent = "Publish Visual Infographic & Quick Check";
+  document.getElementById("info-submit-btn").textContent = "Publish Infographic to E-Learning";
+  form.classList.add("hidden");
+}
+
+function saveCustomInfographic(e) {
+  e.preventDefault();
+  const editId = document.getElementById("info-edit-id").value;
+  const title = document.getElementById("info-title").value.trim();
+  const level = document.getElementById("info-level").value;
+  const topic = document.getElementById("info-topic").value.trim();
+  const url = document.getElementById("info-url").value.trim();
+  const summary = document.getElementById("info-summary").value.trim();
+
+  const qText = document.getElementById("info-qc-q").value.trim();
+  const optA = document.getElementById("info-qc-a").value.trim();
+  const optB = document.getElementById("info-qc-b").value.trim();
+  const optC = document.getElementById("info-qc-c").value.trim();
+  const correctIndex = parseInt(document.getElementById("info-qc-correct").value, 10) || 0;
+  const explanation = document.getElementById("info-qc-explain").value.trim();
+
+  let quickCheck = null;
+  if (qText && optA && optB) {
+    const options = optC ? [optA, optB, optC] : [optA, optB];
+    quickCheck = {
+      question: qText,
+      options,
+      correctIndex: Math.min(correctIndex, options.length - 1),
+      explanation: explanation || "Check the infographic above to verify the formula."
+    };
+  }
+
+  if (!Array.isArray(appState.customInfographics)) appState.customInfographics = [];
+
+  if (editId) {
+    const idx = appState.customInfographics.findIndex(x => x.id === editId);
+    if (idx !== -1) {
+      appState.customInfographics[idx] = {
+        ...appState.customInfographics[idx],
+        title, level, topic, url, summary, quickCheck,
+        updatedAt: todayISO()
+      };
+      showToast(`Updated infographic "${title}".`);
+    }
+  } else {
+    appState.customInfographics.unshift({
+      id: uid("cinfo"),
+      code: "Tutor Visual",
+      title, level, topic, url, summary, quickCheck,
+      addedAt: todayISO()
+    });
+    showToast(`🎨 Published "${title}" to Visual Infographics!`);
+    launchMathSparkles();
+  }
+
+  persistState();
+  closeInfographicPublisher();
+  renderInfographicSpotlights();
+  switchVaultTab("infographics", "adm");
+  renderOverview();
+}
+
+function editCustomInfographic(infoId) {
+  const item = (appState.customInfographics || []).find(x => x.id === infoId);
+  if (!item) return;
+  const form = document.getElementById("infographic-publisher-form");
+  const vidForm = document.getElementById("video-publisher-form");
+  const driveForm = document.getElementById("drive-publisher-form");
+  if (vidForm) vidForm.classList.add("hidden");
+  if (driveForm) driveForm.classList.add("hidden");
+  form.classList.remove("hidden");
+  document.getElementById("info-edit-id").value = item.id;
+  document.getElementById("info-title").value = item.title || "";
+  document.getElementById("info-level").value = item.level || "O-Level";
+  refreshInfographicTopicSuggestions();
+  document.getElementById("info-topic").value = item.topic || "";
+  document.getElementById("info-url").value = item.url || "";
+  document.getElementById("info-summary").value = item.summary || "";
+  if (item.quickCheck) {
+    document.getElementById("info-qc-q").value = item.quickCheck.question || "";
+    document.getElementById("info-qc-a").value = (item.quickCheck.options && item.quickCheck.options[0]) || "";
+    document.getElementById("info-qc-b").value = (item.quickCheck.options && item.quickCheck.options[1]) || "";
+    document.getElementById("info-qc-c").value = (item.quickCheck.options && item.quickCheck.options[2]) || "";
+    document.getElementById("info-qc-correct").value = String(item.quickCheck.correctIndex || 0);
+    document.getElementById("info-qc-explain").value = item.quickCheck.explanation || "";
+  }
+  document.getElementById("info-form-title").textContent = `Edit Infographic: ${item.title}`;
+  document.getElementById("info-submit-btn").textContent = "Save Infographic Changes";
+  form.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function deleteCustomInfographic(infoId, btn) {
+  if (btn.dataset.armed !== "true") {
+    btn.dataset.armed = "true";
+    btn.textContent = "Confirm?";
+    return;
+  }
+  appState.customInfographics = (appState.customInfographics || []).filter(x => x.id !== infoId);
+  persistState();
+  closeVaultViewer("adm");
+  renderInfographicSpotlights();
+  renderVault("adm");
+  renderOverview();
+  showToast("Custom infographic removed.");
+}
+
+
 function parseVideoUrl(rawUrl) {
   const url = (rawUrl || "").trim();
   if (!url) return null;
@@ -2825,17 +3700,24 @@ function refreshVideoTopicSuggestions() {
 
 function updateVideoTabLabelsAndTopicFilters() {
   const vids = getConceptVideos();
+  const infos = getAllInfographics();
   const stuBtn = document.getElementById("stu-videos-tab-btn");
   const admBtn = document.getElementById("adm-videos-tab-btn");
+  const stuInfoBtn = document.getElementById("stu-info-tab-btn");
+  const admInfoBtn = document.getElementById("adm-info-tab-btn");
   if (stuBtn) stuBtn.textContent = `Concept Videos (${vids.length})`;
   if (admBtn) admBtn.textContent = `Concept Videos (${vids.length})`;
+  if (stuInfoBtn) stuInfoBtn.textContent = `Visual Infographics (${infos.length})`;
+  if (admInfoBtn) admInfoBtn.textContent = `Visual Infographics (${infos.length})`;
 
-  const uniqueTopics = Array.from(new Set(vids.map(v => v.topic).filter(Boolean))).sort();
-  ["svault-topic", "avault-topic"].forEach(selId => {
+  [["stu", "svault-topic"], ["adm", "avault-topic"]].forEach(([sc, selId]) => {
     const sel = document.getElementById(selId);
     if (!sel) return;
+    const activeTab = vaultTab[sc];
+    const sourceList = activeTab === "infographics" ? infos : vids;
+    const uniqueTopics = Array.from(new Set(sourceList.map(x => x.topic).filter(Boolean))).sort();
     const prev = sel.value || "ALL";
-    sel.innerHTML = `<option value="ALL">All Topics (${vids.length})</option>`;
+    sel.innerHTML = `<option value="ALL">All Topics (${sourceList.length})</option>`;
     uniqueTopics.forEach(t => sel.add(new Option(t, t)));
     if (Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
   });
@@ -2844,7 +3726,9 @@ function updateVideoTabLabelsAndTopicFilters() {
 function toggleVideoPublisher() {
   const form = document.getElementById("video-publisher-form");
   const driveForm = document.getElementById("drive-publisher-form");
+  const infoForm = document.getElementById("infographic-publisher-form");
   if (driveForm) driveForm.classList.add("hidden");
+  if (infoForm) infoForm.classList.add("hidden");
   if (!form) return;
   const opening = form.classList.contains("hidden");
   form.classList.toggle("hidden");
@@ -3182,12 +4066,12 @@ function renderStudentPortalAll() {
   const avgMark = exams.length ? Math.round(exams.reduce((s, e) => s + e.pct, 0) / exams.length) + "%" : "—";
 
   // Welcome & KPIs
-  document.getElementById("stu-welcome-title").textContent = `Welcome back, ${stu.name} ✨`; renderMathSparks();
+  document.getElementById("stu-welcome-title").textContent = `Welcome back, ${stu.name} ✨`; renderMathSparks(); renderInfographicSpotlights();
   document.getElementById("stu-welcome-sub").textContent = `Student ID: ${stu.code} · ${stu.syllabus} (${stu.formLevel}) · Guardian: ${stu.parentName}`;
   document.getElementById("stu-dash-kpis").innerHTML = `
     <div class="figure-card"><div class="figure-label">Assessment Average</div><div class="figure-value">${avgMark}</div><div class="figure-delta">${exams.length} topical &amp; exam scores</div></div>
     <div class="figure-card"><div class="figure-label">Mon–Fri Attendance</div><div class="figure-value">${att.pct !== null ? att.pct + "%" : "—"}</div><div class="figure-delta">${att.present}P · ${att.late}L · ${att.absent}A</div></div>
-    <div class="figure-card"><div class="figure-label">E-Learning Library</div><div class="figure-value">${getAllFolders().length + getAllDriveFiles().length + getConceptVideos().length}</div><div class="figure-delta positive">${getConceptVideos().length} concept video(s) · Drive Vault</div></div>
+    <div class="figure-card"><div class="figure-label">E-Learning Library</div><div class="figure-value">${getAllFolders().length + getAllDriveFiles().length + getConceptVideos().length + getAllInfographics().length}</div><div class="figure-delta positive">${getAllInfographics().length} infographics · ${getConceptVideos().length} videos</div></div>
     <div class="figure-card"><div class="figure-label">Tuition Fee Balance</div><div class="figure-value">$${fee.balance.toFixed(2)}</div><div class="figure-delta ${fee.balance === 0 ? "positive" : "error"}">${fee.balance === 0 ? (fee.activePay && fee.activePay.endDate ? "Active through " + formatHumanDate(fee.activePay.endDate) : "Account Cleared") : (fee.isLapsed ? "Lapsed " + formatHumanDate(fee.lastLapsedPay.endDate) + " · Due" : "Balance Due")}</div></div>
   `;
 
@@ -3379,7 +4263,11 @@ function switchVaultTab(tab, scope) {
   });
   closeVaultViewer(scope);
   const topicWrap = document.getElementById((scope === "stu" ? "svault-topic-wrap" : "avault-topic-wrap"));
-  if (topicWrap) topicWrap.classList.toggle("hidden", tab !== "videos");
+  if (topicWrap) topicWrap.classList.toggle("hidden", tab !== "videos" && tab !== "infographics");
+  const topicSel = document.getElementById((scope === "stu" ? "svault-topic" : "avault-topic"));
+  if (topicSel) topicSel.value = "ALL";
+  const stuProg = document.getElementById("stu-info-progress");
+  if (stuProg && scope === "stu") stuProg.classList.toggle("hidden", tab !== "infographics");
   const hpPanel = document.getElementById(scope + "-hp-panel");
   if (hpPanel) {
     hpPanel.classList.toggle("hidden", tab !== "studio");
@@ -3396,6 +4284,73 @@ function renderVault(scope) {
   const q = (document.getElementById((scope === "stu" ? "svault-search" : "avault-search"))?.value || "").toLowerCase();
   const lvl = document.getElementById((scope === "stu" ? "svault-level" : "avault-level"))?.value || "ALL";
   const topicFilter = document.getElementById((scope === "stu" ? "svault-topic" : "avault-topic"))?.value || "ALL";
+
+  if (tab === "infographics") {
+    const infos = getAllInfographics();
+    const filteredInfos = infos.filter(item => {
+      const matchQ = !q || (item.title || "").toLowerCase().includes(q) || (item.topic || "").toLowerCase().includes(q) || (item.summary || "").toLowerCase().includes(q) || (item.code || "").toLowerCase().includes(q);
+      const matchL = lvl === "ALL" || item.level === lvl || item.level === "All Levels";
+      const matchT = topicFilter === "ALL" || item.topic === topicFilter;
+      return matchQ && matchL && matchT;
+    });
+
+    if (scope === "stu") {
+      const progEl = document.getElementById("stu-info-progress");
+      if (progEl) {
+        const revIds = getReviewedInfographicIds();
+        const revCount = infos.filter(x => revIds.includes(x.id)).length;
+        const pct = infos.length ? Math.round((revCount / infos.length) * 100) : 0;
+        progEl.classList.remove("hidden");
+        progEl.innerHTML = `
+          <div class="info-progress-wrap">
+            <div>
+              <strong>🎨 Visual Mastery Progress:</strong> ${revCount} of ${infos.length} Infographics Reviewed (${pct}%)
+            </div>
+            <div class="info-progress-track" aria-label="Infographics reviewed progress">
+              <div class="info-progress-fill" style="width:${pct}%;"></div>
+            </div>
+            <span class="tag ${pct === 100 ? "tag-ok" : "tag-gold"}">${pct === 100 ? "All Mastered!" : "Tap any guide to study & quiz"}</span>
+          </div>
+        `;
+      }
+    }
+
+    if (filteredInfos.length === 0) {
+      listEl.innerHTML = `<div class="empty-state"><h3>No Matching Infographics</h3><p>Clear your search box or reset the Level and Topic filters to view all visual guides.</p></div>`;
+      return;
+    }
+
+    listEl.innerHTML = filteredInfos.map(item => {
+      const img = resolveInfographicImage(item.url);
+      const isRev = scope === "stu" && isInfographicReviewed(item.id);
+      const isCustom = String(item.id).startsWith("cinfo-");
+      return `
+        <article class="figure-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:var(--space-sm);">
+          <div>
+            <div class="info-thumb-wrap" style="margin-bottom:var(--space-sm);" onclick="previewInfographic('${item.id}', '${scope}')" title="Open infographic &amp; quick check">
+              ${isRev ? `<span class="info-reviewed-ribbon">✓ Reviewed</span>` : ``}
+              <img src="${escapeHtml(img.imgUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="if(this.dataset.fb){return;}this.dataset.fb='1';this.src='${escapeHtml(img.fallbackUrl)}';">
+              <span class="info-zoom-badge">🔍 Tap to Study</span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); margin-bottom:var(--space-xs);">
+              <span class="tag tag-navy">${escapeHtml(item.level)}</span>
+              <span class="tag tag-gold">${escapeHtml(item.topic)}</span>
+              ${item.quickCheck ? `<span class="tag tag-ok">⚡ Quick Check</span>` : ``}
+            </div>
+            <h3 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); font-size:1.04rem; color:var(--primary);">${escapeHtml(item.title)}</h3>
+            <p style="margin:0; font-size:0.85rem; color:var(--on-surface-variant);">${escapeHtml(item.summary)}</p>
+          </div>
+          <div class="btn-row" style="margin-top:var(--space-xs);">
+            <button class="btn btn-primary btn-sm" onclick="previewInfographic('${item.id}','${scope}')">${item.quickCheck ? "📖 Study & Quiz" : "📖 View Guide"}</button>
+            <button class="btn btn-gold btn-sm" onclick="openInfographicLightbox('${item.id}')">🔍 Zoom</button>
+            <a class="btn btn-secondary btn-sm" href="${escapeHtml(img.downloadUrl)}" download="${escapeHtml(item.id)}.jpg" target="_blank" rel="noopener">Save</a>
+            ${scope === "adm" && isCustom ? `<button class="btn btn-secondary btn-sm" onclick="editCustomInfographic('${item.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteCustomInfographic('${item.id}', this)">Remove</button>` : ``}
+          </div>
+        </article>
+      `;
+    }).join("");
+    return;
+  }
 
   if (tab === "videos") {
     const vids = getConceptVideos();
@@ -3605,7 +4560,9 @@ function downloadTextGuide(itemId) {
 
 function toggleDrivePublisher() {
   const vidForm = document.getElementById("video-publisher-form");
+  const infoForm = document.getElementById("infographic-publisher-form");
   if (vidForm) vidForm.classList.add("hidden");
+  if (infoForm) infoForm.classList.add("hidden");
   document.getElementById("drive-publisher-form").classList.toggle("hidden");
 }
 
@@ -4407,9 +5364,9 @@ function renderOverview() {
   document.getElementById("kpi-fees-sub").textContent = `$${totalBal.toFixed(0)} outstanding balance`;
   document.getElementById("kpi-att").textContent = avgAtt;
   document.getElementById("kpi-att-sub").textContent = `${attTotal} Mon–Fri sessions logged`;
-  document.getElementById("kpi-vault").textContent = getAllFolders().length + getAllDriveFiles().length + getConceptVideos().length;
+  document.getElementById("kpi-vault").textContent = getAllFolders().length + getAllDriveFiles().length + getConceptVideos().length + getAllInfographics().length;
   const exSub = document.getElementById("kpi-exams-sub");
-  if (exSub) exSub.textContent = `${getConceptVideos().length} concept video(s) · O & A-Level Drive`;
+  if (exSub) exSub.textContent = `${getAllInfographics().length} visual infographics · ${getConceptVideos().length} videos`;
 
   document.getElementById("overview-empty").classList.toggle("hidden", appState.students.length > 0);
   document.getElementById("overview-charts").classList.toggle("hidden", appState.students.length === 0);
@@ -4808,7 +5765,7 @@ function registerServiceWorker() {
 }
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeInstallModal();
+  if (e.key === "Escape") { closeInstallModal(); closeInfographicLightbox(); }
 });
 
 window.addEventListener("DOMContentLoaded", () => {

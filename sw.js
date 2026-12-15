@@ -1,11 +1,17 @@
-const CACHE_NAME = "math-clinic-pwa-v1";
+const CACHE_NAME = "math-clinic-pwa-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",
-  "./apple-touch-icon.png"
+  "./apple-touch-icon.png",
+  "./infographic-hire-purchase.jpg",
+  "./infographic-commission.jpg",
+  "./infographic-limits-accuracy.jpg",
+  "./infographic-circle-theorems.jpg",
+  "./infographic-quadratics.jpg",
+  "./infographic-calculus.jpg"
 ];
 
 self.addEventListener("install", (event) => {
@@ -35,9 +41,9 @@ self.addEventListener("fetch", (event) => {
   // Only cache same-origin files; let Firebase, Google Drive, YouTube, and CDNs go straight to network
   if (url.origin !== self.location.origin) return;
 
-  const isIcon = /\.(png|ico|svg)$/i.test(url.pathname);
+  const isStaticAsset = /\.(png|ico|svg|jpg|jpeg|webp)$/i.test(url.pathname);
 
-  if (isIcon) {
+  if (isStaticAsset) {
     event.respondWith(
       caches.match(req).then((cached) => {
         if (cached) return cached;
