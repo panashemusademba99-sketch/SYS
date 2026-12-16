@@ -2430,6 +2430,164 @@
       gap: 0.65rem;
     }
 
+  
+    /* =========================================================================
+       ASSIGNMENTS MODULE, STUDENT SUBMISSION WORKSPACE & ADMIN GEMINI AI MARKER
+       ========================================================================= */
+    .asgn-card {
+      background: var(--surface-container-low);
+      border: 1.5px solid var(--outline-variant);
+      border-left: 5px solid var(--primary);
+      border-radius: 14px;
+      padding: 1.05rem 1.2rem;
+      display: grid;
+      gap: 0.65rem;
+      box-shadow: var(--shadow-card);
+      transition: border-color 150ms ease, transform 150ms ease;
+    }
+    .asgn-card:hover {
+      border-color: var(--primary);
+    }
+    .asgn-card.status-overdue { border-left-color: #c53030; }
+    .asgn-card.status-submitted { border-left-color: #2563eb; }
+    .asgn-card.status-marked { border-left-color: #15805d; }
+    .asgn-card.status-due-soon { border-left-color: #e8b849; }
+
+    .asgn-prompt-box {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      line-height: 1.6;
+      color: var(--on-surface);
+    }
+    .math-keypad-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-bottom: 0.45rem;
+    }
+    .math-key-btn {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: 7px;
+      padding: 0.28rem 0.58rem;
+      font-family: var(--font-headline);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 34px;
+      transition: all 120ms ease;
+    }
+    .math-key-btn:hover {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .asgn-photo-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 0.5rem;
+    }
+    .asgn-photo-thumb {
+      position: relative;
+      width: 132px;
+      height: 96px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid var(--outline-variant);
+      background: #0d172b;
+      cursor: zoom-in;
+    }
+    .asgn-photo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .asgn-photo-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(197, 48, 48, 0.92);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .asgn-feedback-box {
+      background: var(--secondary-container);
+      border: 1.5px solid var(--secondary);
+      border-radius: 12px;
+      padding: 0.95rem 1.1rem;
+      color: var(--on-surface);
+      display: grid;
+      gap: 0.55rem;
+    }
+    .ai-marker-card {
+      background: linear-gradient(135deg, #0f1d38 0%, #192f59 60%, #1f3c68 100%);
+      color: #f8fafc;
+      border: 1.5px solid #e8b849;
+      border-radius: 16px;
+      padding: 1.15rem 1.25rem;
+      box-shadow: 0 8px 24px rgba(15, 29, 56, 0.18);
+    }
+    .ai-marker-card label { color: #f6d57f !important; }
+    .ai-marker-card input, .ai-marker-card select {
+      background: rgba(255, 255, 255, 0.96) !important;
+      color: #0f172a !important;
+    }
+    .ai-breakdown-list {
+      display: grid;
+      gap: 0.45rem;
+      margin-top: 0.45rem;
+    }
+    .ai-breakdown-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      padding: 0.55rem 0.75rem;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: 9px;
+      font-size: 0.84rem;
+    }
+    .marking-desk-panel {
+      background: var(--surface-container-low);
+      border: 2px solid var(--primary);
+      border-top: 5px solid #e8b849;
+      border-radius: 16px;
+      padding: 1.25rem;
+      box-shadow: 0 12px 32px rgba(15, 29, 56, 0.12);
+    }
+    .btn-gemini {
+      background: linear-gradient(135deg, #1a73e8 0%, #6d28d9 100%) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    }
+    .btn-gemini:hover {
+      filter: brightness(1.08);
+    }
+    .btn-gemini:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+    @media print {
+      .ai-marker-card, .math-keypad-bar { display: none !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -2474,6 +2632,11 @@
         <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 15v-3M12 15V8M17 15v-5"/></svg>
         <span>Visual Infographics</span>
       </button>
+      <button class="top-nav-item" data-tsmod="sasgn" onclick="switchStudentModule('sasgn')">
+        <span class="nav-new-badge hidden" id="stu-asgn-nav-badge">0</span>
+        <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>
+        <span>Assignments</span>
+      </button>
       <button class="top-nav-item" data-tsmod="smarks" onclick="switchStudentModule('smarks')">
         <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
         <span>Marks &amp; Progress</span>
@@ -2504,6 +2667,11 @@
       <button class="top-nav-item" data-tmod="students" onclick="switchModule('students')">
         <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         <span>Students</span>
+      </button>
+      <button class="top-nav-item" data-tmod="assignments" onclick="switchModule('assignments')">
+        <span class="nav-new-badge hidden" id="adm-asgn-nav-badge">0</span>
+        <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>
+        <span>Assignments</span>
       </button>
       <button class="top-nav-item" data-tmod="academics" onclick="switchModule('academics')">
         <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -2723,6 +2891,7 @@
     <div class="nav-strip-inner" id="student-nav">
       <button class="nav-btn active" data-smod="sdash" onclick="switchStudentModule('sdash')"><span class="nav-icon">🏠</span> My Dashboard</button>
       <button class="nav-btn" data-smod="svault" onclick="switchStudentModule('svault')"><span class="nav-icon">📚</span> E-Learning &amp; Past Papers</button>
+      <button class="nav-btn" data-smod="sasgn" onclick="switchStudentModule('sasgn')"><span class="nav-icon">📋</span> Assignments</button>
       <button class="nav-btn" data-smod="smarks" onclick="switchStudentModule('smarks')"><span class="nav-icon">🏆</span> My Marks &amp; Progress</button>
       <button class="nav-btn" data-smod="satt" onclick="switchStudentModule('satt')"><span class="nav-icon">🗓️</span> Attendance &amp; Topics</button>
       <button class="nav-btn" data-smod="sfees" onclick="switchStudentModule('sfees')"><span class="nav-icon">💳</span> Fees &amp; Receipts</button>
@@ -2757,6 +2926,7 @@
           <p class="section-sub" id="stu-welcome-sub"></p>
         </div>
         <div class="btn-row">
+          <button class="btn btn-secondary" onclick="switchStudentModule('sasgn')">📋 My Assignments</button>
           <button class="btn btn-ok" onclick="switchStudentModule('svault'); switchVaultTab('infographics', 'stu')">Visual Infographics</button>
           <button class="btn btn-primary" onclick="switchStudentModule('svault'); switchVaultTab('videos', 'stu')">Watch Concept Videos</button>
           <button class="btn btn-gold" onclick="switchStudentModule('svault'); switchVaultTab('folders', 'stu')">Open Past Papers</button>
@@ -2766,6 +2936,8 @@
       <div class="kpi-grid" style="margin-top:var(--space-lg);" id="stu-dash-kpis"></div>
 
       <div id="stu-upcoming-events" style="margin-top:var(--space-lg);"></div>
+
+      <div id="stu-pending-assignments-banner" style="margin-top:var(--space-md);"></div>
 
       <div class="info-spotlight-card" id="stu-info-spotlight" style="margin-top:var(--space-lg);"></div>
 
@@ -2839,6 +3011,28 @@
         </div>
         <div id="shp-result" class="status-banner ok" style="margin-top:var(--space-sm);"></div>
       </div>
+    </section>
+
+    <!-- Student: Assignments & Online Submission -->
+    <section id="smod-sasgn" class="smodule-view hidden">
+      <div class="section-head">
+        <div>
+          <h2>My Assignments &amp; Homework Submissions</h2>
+          <p class="section-sub">View assignments posted by your tutor, write your working (or attach photos of handwritten working), submit online before the due date, and view your marked feedback.</p>
+        </div>
+        <div class="btn-row">
+          <select id="stu-asgn-filter" onchange="renderStudentAssignments()" style="width:auto; min-width:170px; min-height:38px; font-size:0.84rem;">
+            <option value="ALL">All Assignments</option>
+            <option value="PENDING">Pending / To Do</option>
+            <option value="SUBMITTED">Submitted (Awaiting Mark)</option>
+            <option value="MARKED">Marked &amp; Graded</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="stu-asgn-kpis" class="kpi-grid" style="margin-top:var(--space-lg);"></div>
+      <div id="stu-asgn-workspace" class="hidden" style="margin-top:var(--space-lg);"></div>
+      <div id="stu-asgn-list" style="display:grid; gap:var(--space-md); margin-top:var(--space-lg);"></div>
     </section>
 
     <!-- Student: Marks & Progress -->
@@ -2958,6 +3152,7 @@
       <button class="nav-btn" data-mod="settings" onclick="switchModule('settings')"><span class="nav-icon">⚙️</span> 8. Settings</button>
       <button class="nav-btn" data-mod="topics" onclick="switchModule('topics')"><span class="nav-icon">🧭</span> 9. Topics Covered</button>
       <button class="nav-btn" data-mod="events" onclick="switchModule('events')"><span class="nav-icon">🔔</span> 10. Events &amp; Reminders</button>
+      <button class="nav-btn" data-mod="assignments" onclick="switchModule('assignments')"><span class="nav-icon">📋</span> 11. Assignments &amp; AI Marking</button>
     </div>
   </nav>
 
@@ -3522,6 +3717,13 @@
             </label>
             <button type="button" class="btn btn-danger" onclick="resetWorkspace(this)">Reset Workspace</button>
           </div>
+          <div style="margin-top:var(--space-sm); padding-top:var(--space-sm); border-top:var(--hairline); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <div>
+              <strong style="font-size:0.86rem;">✨ Gemini AI Assignment Marker (Admin-Only)</strong>
+              <div style="font-size:0.78rem; color:var(--on-surface-variant);" id="settings-gemini-summary">Configure your private Gemini API key on this device.</div>
+            </div>
+            <button type="button" class="btn btn-gemini btn-sm" onclick="switchModule('assignments'); openGeminiConfigCard();">Configure Gemini AI</button>
+          </div>
         </div>
       </div>
     </section>
@@ -3652,6 +3854,155 @@
           </div>
           <div id="admin-events-wrap"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- MODULE 11: ASSIGNMENTS & GEMINI AI MARKING DESK (ADMIN-ONLY) -->
+    <section id="mod-assignments" class="module-view hidden">
+      <div class="section-head">
+        <div>
+          <h2>11. Assignments &amp; Gemini AI Marking Desk</h2>
+          <p class="section-sub">Post assignments with due dates to your students' portals, review their typed &amp; handwritten submissions, and grade manually or with Admin-only Gemini AI assistance.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-gemini btn-sm" onclick="toggleGeminiConfigCard()">✨ Gemini AI Settings</button>
+        </div>
+      </div>
+
+      <!-- Admin-Only Gemini AI Configuration Card (Stored ONLY in Admin browser localStorage — NEVER synced to students!) -->
+      <div id="admin-gemini-config-card" class="ai-marker-card hidden" style="margin-top:var(--space-md);">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:0.75rem; margin-bottom:0.85rem;">
+          <div>
+            <span class="tag tag-gold" style="background:rgba(232,184,73,0.2); color:#f6d57f;">🔒 Admin Portal Only · Private Device Key</span>
+            <h3 style="margin:6px 0 2px; font-family:var(--font-headline); color:#ffffff; font-size:1.12rem;">✨ Gemini AI Auto-Marker Setup</h3>
+            <p style="margin:0; font-size:0.82rem; color:rgba(241,245,249,0.85); max-width:70ch;">
+              Paste your free Google AI Studio Gemini API key below. Your key stays <strong>strictly on this admin browser</strong> (it is never uploaded to Firebase and never exposed to students). Gemini reads both typed math working and photos of handwritten exercise books!
+            </p>
+          </div>
+          <span class="tag" id="gemini-status-badge" style="background:rgba(255,255,255,0.12); color:#f6d57f; border-color:rgba(232,184,73,0.6);">Not Connected</span>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="adm-gemini-key">Gemini API Key (from aistudio.google.com/apikey)</label>
+            <input type="password" id="adm-gemini-key" placeholder="AIzaSy... (stays private on this admin device)">
+          </div>
+          <div class="field">
+            <label for="adm-gemini-model">Gemini Marking Model</label>
+            <select id="adm-gemini-model">
+              <option value="gemini-2.5-flash">Gemini 2.5 Flash (Fast, Accurate &amp; Vision)</option>
+              <option value="gemini-2.5-pro">Gemini 2.5 Pro (Deep A-Level / Proof Marking)</option>
+              <option value="gemini-2.0-flash">Gemini 2.0 Flash (Lightweight Fallback)</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:0.85rem;">
+          <button type="button" class="btn btn-gold btn-sm" onclick="saveAdminGeminiConfig()">Save Key on This Device</button>
+          <button type="button" class="btn btn-gemini btn-sm" id="btn-test-gemini" onclick="testAdminGeminiConnection()">Test Gemini Connection</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="color:#ffffff; border-color:rgba(255,255,255,0.4);" onclick="clearAdminGeminiConfig()">Clear Key</button>
+          <a class="btn btn-secondary btn-sm" style="color:#f6d57f; border-color:rgba(232,184,73,0.6);" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get Free API Key ↗</a>
+          <button type="button" class="btn btn-secondary btn-sm" style="color:#ffffff; border-color:rgba(255,255,255,0.3); margin-left:auto;" onclick="toggleGeminiConfigCard()">Close</button>
+        </div>
+      </div>
+
+      <div class="subnav" style="margin-top: var(--space-md);" id="adm-asgn-subtabs">
+        <button class="subtab active" data-atab="manage" onclick="switchAdminAsgnTab('manage')">📋 Post &amp; Manage Assignments</button>
+        <button class="subtab" data-atab="marking" onclick="switchAdminAsgnTab('marking')" id="adm-asgn-marking-tab-btn">✨ Submissions &amp; AI Marking Desk (0)</button>
+      </div>
+
+      <!-- Sub-tab 1: Post & Manage Assignments -->
+      <div id="adm-asgn-tab-manage" class="split-layout">
+        <form class="panel form-grid" id="assignment-form" onsubmit="saveAssignment(event)">
+          <h3 id="asgn-form-title">Post New Assignment</h3>
+          <input type="hidden" id="asgn-edit-id">
+          <div class="field">
+            <label for="asgn-title">Assignment Title</label>
+            <input type="text" id="asgn-title" required placeholder="e.g. Form 4 Homework #3 — Quadratic Equations">
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="asgn-target">Assign To</label>
+              <select id="asgn-target" onchange="refreshAssignmentTopicSuggestions()">
+                <option value="ALL">All Enrolled Students</option>
+                <option value="O-Level">All O-Level Students</option>
+                <option value="O-Level Syllabus A">O-Level Syllabus A (4075)</option>
+                <option value="O-Level Syllabus B">O-Level Syllabus B (4004)</option>
+                <option value="A-Level">A-Level (6042 / 9709)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="asgn-marks">Total Marks</label>
+              <input type="number" id="asgn-marks" min="1" max="500" value="25" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="asgn-topic">Syllabus Topic (Links to Report Card &amp; Academics)</label>
+            <input type="text" id="asgn-topic" list="asgn-topic-datalist" required placeholder="e.g. Algebra (Manipulation, Equations, Inequalities)">
+            <datalist id="asgn-topic-datalist"></datalist>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="asgn-due-date">Due Date</label>
+              <input type="date" id="asgn-due-date" required>
+            </div>
+            <div class="field">
+              <label for="asgn-due-time">Due Time</label>
+              <input type="time" id="asgn-due-time" value="18:00" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="asgn-instructions">Assignment Questions &amp; Instructions (Visible to Students)</label>
+            <textarea id="asgn-instructions" style="min-height:125px;" required placeholder="1. Solve 2x² - 7x + 3 = 0 by factorisation. [3]&#10;2. Use the quadratic formula to solve x² + 4x - 2 = 0 to 2 d.p. [4]&#10;Show all clear steps of your working."></textarea>
+          </div>
+          <div class="field">
+            <label for="asgn-drive-url">Optional Worksheet / PDF Link (Google Drive)</label>
+            <input type="url" id="asgn-drive-url" placeholder="https://drive.google.com/file/d/... (optional)">
+          </div>
+          <div class="field">
+            <label for="asgn-scheme">🔒 Model Answers / Marking Scheme (Admin &amp; Gemini AI Only — Hidden from Students)</label>
+            <textarea id="asgn-scheme" style="min-height:95px;" placeholder="Optional: Paste expected answers &amp; mark allocation (M1/A1) so Gemini AI marks strictly to your scheme. If left blank, Gemini solves &amp; marks using ZIMSEC/Cambridge standards."></textarea>
+          </div>
+          <label style="display:flex; align-items:center; gap:0.55rem; font-size:0.84rem; font-weight:600; cursor:pointer;">
+            <input type="checkbox" id="asgn-add-event" checked style="width:18px; min-height:18px; margin:0;">
+            <span>Also post due date to Events &amp; Phone Reminders Hub (Bell + .ics Alarm)</span>
+          </label>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" id="asgn-submit-btn">📋 Post Assignment to Students</button>
+            <button type="button" class="btn btn-secondary hidden" id="asgn-cancel-btn" onclick="resetAssignmentForm()">Cancel Edit</button>
+          </div>
+        </form>
+
+        <div class="panel">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:var(--space-md);">
+            <h3 style="margin:0;">Posted Assignments</h3>
+            <span class="tag tag-navy" id="adm-asgn-count-tag">0 Posted</span>
+          </div>
+          <div id="admin-assignments-list"></div>
+        </div>
+      </div>
+
+      <!-- Sub-tab 2: Submissions & Gemini AI Marking Desk -->
+      <div id="adm-asgn-tab-marking" class="hidden" style="display:grid; gap:var(--space-lg);">
+        <div class="panel">
+          <div class="form-row">
+            <div class="field">
+              <label for="mark-filter-asgn">Filter by Assignment</label>
+              <select id="mark-filter-asgn" onchange="renderAdminSubmissions()">
+                <option value="ALL">All Assignments</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="mark-filter-status">Submission Status</label>
+              <select id="mark-filter-status" onchange="renderAdminSubmissions()">
+                <option value="UNMARKED">Awaiting Marking</option>
+                <option value="ALL">All Submissions</option>
+                <option value="MARKED">Already Marked</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="admin-marking-desk-panel" class="hidden"></div>
+        <div id="admin-submissions-list" style="display:grid; gap:var(--space-md);"></div>
       </div>
     </section>
   </main>
@@ -3836,7 +4187,9 @@ function mergeIncomingState(incoming) {
     infographicReviews: incoming.infographicReviews && typeof incoming.infographicReviews === "object" ? incoming.infographicReviews : {},
     studentGamification: incoming.studentGamification && typeof incoming.studentGamification === "object" ? incoming.studentGamification : {},
     events: Array.isArray(incoming.events) ? incoming.events : [],
-    readNotifications: incoming.readNotifications && typeof incoming.readNotifications === "object" ? incoming.readNotifications : {}
+    readNotifications: incoming.readNotifications && typeof incoming.readNotifications === "object" ? incoming.readNotifications : {},
+    assignments: Array.isArray(incoming.assignments) ? incoming.assignments : [],
+    assignmentSubmissions: Array.isArray(incoming.assignmentSubmissions) ? incoming.assignmentSubmissions : []
   };
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
 }
@@ -4263,7 +4616,9 @@ function createDefaultState() {
     infographicReviews: {},
     studentGamification: {},
     events: [],
-    readNotifications: {}
+    readNotifications: {},
+    assignments: [],
+    assignmentSubmissions: []
   };
 }
 
@@ -5752,6 +6107,8 @@ function updateShellVisibility() {
 
   updateTopbarGamificationUI();
   updateNotifBellUI();
+  updateAssignmentNavBadges();
+  if (sessionRole === 'admin') updateAdminGeminiStatusUI();
   syncTopNavActiveState();
 }
 
@@ -5783,7 +6140,7 @@ function renderStudentPortalAll() {
   const avgMark = exams.length ? Math.round(exams.reduce((s, e) => s + e.pct, 0) / exams.length) + "%" : "—";
 
   // Welcome & KPIs
-  document.getElementById("stu-welcome-title").textContent = `Welcome back, ${stu.name} ✨`; renderMathSparks(); renderInfographicSpotlights(); renderStudentUpcomingEvents(); updateNotifBellUI();
+  document.getElementById("stu-welcome-title").textContent = `Welcome back, ${stu.name} ✨`; renderMathSparks(); renderInfographicSpotlights(); renderStudentUpcomingEvents(); renderStudentPendingAssignmentsBanner(); renderStudentAssignments(); updateAssignmentNavBadges(); updateNotifBellUI();
   document.getElementById("stu-welcome-sub").textContent = `Student ID: ${stu.code} · ${stu.syllabus} (${stu.formLevel}) · Guardian: ${stu.parentName}`;
   document.getElementById("stu-dash-kpis").innerHTML = `
     <div class="figure-card"><div class="figure-label">Assessment Average</div><div class="figure-value">${avgMark}</div><div class="figure-delta">${exams.length} topical &amp; exam scores</div></div>
@@ -6667,6 +7024,7 @@ function deleteStudent(id, btn) {
   appState.pastPaperLogs = appState.pastPaperLogs.filter(p => p.studentId !== id);
   appState.payments = appState.payments.filter(p => p.studentId !== id);
   appState.topicsCovered = appState.topicsCovered.filter(t => t.studentId !== id);
+  appState.assignmentSubmissions = (appState.assignmentSubmissions || []).filter(s => s.studentId !== id);
   delete appState.attendance[id];
   delete appState.tutorRemarks[id];
   persistState();
@@ -6699,6 +7057,7 @@ function populateStudentSelects() {
   populateTopicsForSelectedStudent("tc-student", "tc-topic");
   showStudentFeeContext();
   populateEventTargetSelect();
+  populateAssignmentTargetSelect();
 }
 
 function populateTopicsForSelectedStudent(studentSelectId, topicSelectId) {
@@ -7754,7 +8113,11 @@ function renderOverview() {
   const feeAlertBanner = overdue.length
     ? `<div class="status-banner alert"><span><strong>Fee Balance Alert:</strong> ${overdue.length} student(s) have unpaid balances${lapsedCount ? ` (${lapsedCount} lapsed renewal${lapsedCount === 1 ? "" : "s"})` : ""}.</span><button class="btn btn-secondary btn-sm" onclick="switchModule('fees')">Manage Fees</button></div>`
     : ``;
-  document.getElementById("overview-alerts").innerHTML = nextEvBanner + feeAlertBanner;
+  const unmarkedSubs = (appState.assignmentSubmissions || []).filter(s => s.status !== "marked");
+  const asgnMarkBanner = unmarkedSubs.length
+    ? `<div class="status-banner" style="border-left-color:#6d28d9; background:var(--primary-container);"><span><strong>✨ ${unmarkedSubs.length} Assignment Submission${unmarkedSubs.length === 1 ? "" : "s"} Ready for Marking:</strong> Grade manually or with Gemini AI.</span><button class="btn btn-gemini btn-sm" onclick="switchModule('assignments'); switchAdminAsgnTab('marking');">Open AI Marking Desk</button></div>`
+    : ``;
+  document.getElementById("overview-alerts").innerHTML = asgnMarkBanner + nextEvBanner + feeAlertBanner;
 
   if (appState.students.length > 0 && typeof Chart !== "undefined" && currentModule === "overview") {
     const tracks = ["O-Level Syllabus A", "O-Level Syllabus B", "A-Level"];
@@ -8689,6 +9052,1330 @@ function renderAdminEvents() {
 }
 
 
+
+/* ==================== ASSIGNMENTS, STUDENT SUBMISSIONS & ADMIN-ONLY GEMINI AI MARKER ==================== */
+const ADMIN_GEMINI_KEY_STORAGE = "math_clinic_admin_gemini_key_v1";
+const ADMIN_GEMINI_MODEL_STORAGE = "math_clinic_admin_gemini_model_v1";
+const SUB_PHOTOS_LOCAL_STORAGE = "math_clinic_sub_photos_v1";
+let adminAsgnTab = "manage";
+let activeStudentAsgnId = null;
+let pendingSubmissionPhotos = [];
+let activeMarkingSubId = null;
+let activeAiBreakdownDraft = null;
+let submissionPhotosMemoryCache = {};
+
+function getAdminGeminiKey() {
+  if (sessionRole !== "admin") return "";
+  try { return (localStorage.getItem(ADMIN_GEMINI_KEY_STORAGE) || "").trim(); } catch (e) { return ""; }
+}
+
+function getAdminGeminiModel() {
+  try { return localStorage.getItem(ADMIN_GEMINI_MODEL_STORAGE) || "gemini-2.5-flash"; } catch (e) { return "gemini-2.5-flash"; }
+}
+
+function updateAdminGeminiStatusUI() {
+  if (sessionRole !== "admin") return;
+  const key = getAdminGeminiKey();
+  const model = getAdminGeminiModel();
+  const keyInp = document.getElementById("adm-gemini-key");
+  const modSel = document.getElementById("adm-gemini-model");
+  const badge = document.getElementById("gemini-status-badge");
+  const setSum = document.getElementById("settings-gemini-summary");
+
+  if (keyInp && document.activeElement !== keyInp) keyInp.value = key;
+  if (modSel) modSel.value = model;
+  if (badge) {
+    if (key) {
+      badge.textContent = `✓ Key Saved (${model})`;
+      badge.style.background = "rgba(21, 128, 93, 0.35)";
+      badge.style.color = "#a7f3d0";
+      badge.style.borderColor = "#34d399";
+    } else {
+      badge.textContent = "Not Connected";
+      badge.style.background = "rgba(255,255,255,0.12)";
+      badge.style.color = "#f6d57f";
+      badge.style.borderColor = "rgba(232,184,73,0.6)";
+    }
+  }
+  if (setSum) {
+    setSum.textContent = key
+      ? `Active on this admin device (${model}). Never exposed to students.`
+      : "No API key saved on this device yet. Add a free Google AI Studio key for 1-click AI marking.";
+  }
+}
+
+function toggleGeminiConfigCard() {
+  if (sessionRole !== "admin") return;
+  const card = document.getElementById("admin-gemini-config-card");
+  if (!card) return;
+  card.classList.toggle("hidden");
+  updateAdminGeminiStatusUI();
+}
+
+function openGeminiConfigCard() {
+  if (sessionRole !== "admin") return;
+  const card = document.getElementById("admin-gemini-config-card");
+  if (card) {
+    card.classList.remove("hidden");
+    updateAdminGeminiStatusUI();
+    card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
+function saveAdminGeminiConfig() {
+  if (sessionRole !== "admin") return;
+  const key = (document.getElementById("adm-gemini-key")?.value || "").trim();
+  const model = document.getElementById("adm-gemini-model")?.value || "gemini-2.5-flash";
+  try {
+    if (key) localStorage.setItem(ADMIN_GEMINI_KEY_STORAGE, key);
+    else localStorage.removeItem(ADMIN_GEMINI_KEY_STORAGE);
+    localStorage.setItem(ADMIN_GEMINI_MODEL_STORAGE, model);
+  } catch (e) {}
+  updateAdminGeminiStatusUI();
+  showToast(key ? `✨ Gemini AI key saved privately on this admin device (${model}).` : "Gemini API key cleared.");
+}
+
+function clearAdminGeminiConfig() {
+  if (sessionRole !== "admin") return;
+  try { localStorage.removeItem(ADMIN_GEMINI_KEY_STORAGE); } catch (e) {}
+  const inp = document.getElementById("adm-gemini-key");
+  if (inp) inp.value = "";
+  updateAdminGeminiStatusUI();
+  showToast("Gemini API key removed from this browser.");
+}
+
+async function testAdminGeminiConnection() {
+  if (sessionRole !== "admin") return;
+  saveAdminGeminiConfig();
+  const key = getAdminGeminiKey();
+  const model = getAdminGeminiModel();
+  if (!key) {
+    showToast("Paste your Google AI Studio Gemini API key first.");
+    return;
+  }
+  const btn = document.getElementById("btn-test-gemini");
+  if (btn) { btn.disabled = true; btn.textContent = "Testing…"; }
+  try {
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: "Reply with exactly: READY" }] }],
+          generationConfig: { maxOutputTokens: 16, temperature: 0 }
+        })
+      }
+    );
+    const data = await resp.json();
+    if (!resp.ok) {
+      throw new Error((data && data.error && data.error.message) || `HTTP ${resp.status}`);
+    }
+    showToast(`✅ Gemini AI (${model}) connected and ready to mark assignments!`);
+    launchMathSparkles();
+  } catch (err) {
+    console.error("Gemini connection test failed:", err);
+    showToast("Gemini test failed: " + (err.message || "Check your API key & internet."));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Test Gemini Connection"; }
+  }
+}
+
+/* --- Lightweight Photo Compression & Isolated Firestore Subcollection Storage --- */
+function compressImageFileToDataUrl(file, maxDim, quality) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read image"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image file"));
+      img.onload = () => {
+        let w = img.width;
+        let h = img.height;
+        const limit = maxDim || 1050;
+        if (w > limit || h > limit) {
+          if (w >= h) { h = Math.round((h * limit) / w); w = limit; }
+          else { w = Math.round((w * limit) / h); h = limit; }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality || 0.68));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function getLocalPhotosMap() {
+  try {
+    const raw = localStorage.getItem(SUB_PHOTOS_LOCAL_STORAGE);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch (e) { return {}; }
+}
+
+async function saveSubmissionPhotos(subId, photosArr) {
+  const clean = Array.isArray(photosArr) ? photosArr.slice(0, 2) : [];
+  submissionPhotosMemoryCache[subId] = clean;
+  try {
+    const map = getLocalPhotosMap();
+    if (clean.length) map[subId] = clean;
+    else delete map[subId];
+    localStorage.setItem(SUB_PHOTOS_LOCAL_STORAGE, JSON.stringify(map));
+  } catch (e) { console.warn("Local photo cache full:", e); }
+
+  if (cloudDocRef) {
+    try {
+      const ref = cloudDocRef.collection("submission_photos").doc(subId);
+      if (clean.length) {
+        await ref.set({ photos: clean, updatedAt: new Date().toISOString() });
+      } else {
+        await ref.delete().catch(() => {});
+      }
+    } catch (err) {
+      console.warn("Firestore photo subcollection save failed:", err);
+    }
+  }
+}
+
+async function loadSubmissionPhotos(subId) {
+  if (Array.isArray(submissionPhotosMemoryCache[subId])) {
+    return submissionPhotosMemoryCache[subId];
+  }
+  const localMap = getLocalPhotosMap();
+  if (Array.isArray(localMap[subId]) && localMap[subId].length) {
+    submissionPhotosMemoryCache[subId] = localMap[subId];
+    return localMap[subId];
+  }
+  if (cloudDocRef) {
+    try {
+      const snap = await cloudDocRef.collection("submission_photos").doc(subId).get();
+      if (snap.exists && snap.data() && Array.isArray(snap.data().photos)) {
+        submissionPhotosMemoryCache[subId] = snap.data().photos;
+        return snap.data().photos;
+      }
+    } catch (err) {
+      console.warn("Could not load submission photos from cloud:", err);
+    }
+  }
+  return [];
+}
+
+function openRawImageLightbox(dataUrl, caption) {
+  const lb = document.getElementById("info-lightbox");
+  if (!lb || !dataUrl) return;
+  lightboxZoom = 100;
+  document.getElementById("info-lightbox-tag").textContent = "Student Working";
+  document.getElementById("info-lightbox-title").textContent = caption || "Handwritten Submission Photo";
+  const imgEl = document.getElementById("info-lightbox-img");
+  imgEl.dataset.fb = "1";
+  imgEl.src = dataUrl;
+  imgEl.alt = caption || "Student Working";
+  imgEl.style.width = "100%";
+  imgEl.style.maxWidth = "100%";
+  document.getElementById("info-lightbox-zoom-label").textContent = "100%";
+  const dl = document.getElementById("info-lightbox-dl");
+  dl.href = dataUrl;
+  dl.setAttribute("download", "student_working.jpg");
+  lb.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+
+/* --- Demo Assignments & Shared Helpers --- */
+function getDemoAssignments() {
+  const in2Days = addDaysISO(todayISO(), 2);
+  const ago2Days = addDaysISO(todayISO(), -2);
+  return [
+    {
+      id: "demo-asgn-1",
+      title: "Form 4 Homework #3 — Quadratic Equations & Factorisation",
+      target: "O-Level",
+      topic: "Algebra (Manipulation, Equations, Inequalities, Indices & Logs)",
+      totalMarks: 20,
+      dueDate: in2Days,
+      dueTime: "18:00",
+      instructions: "Locked in Demo Browse Tour.",
+      driveUrl: "",
+      markingScheme: ""
+    },
+    {
+      id: "demo-asgn-2",
+      title: "Financial Mathematics — Hire Purchase & Commission Drill",
+      target: "O-Level",
+      topic: "Financial Mathematics (Bills, Interest & Hire Purchase)",
+      totalMarks: 25,
+      dueDate: ago2Days,
+      dueTime: "18:00",
+      instructions: "Locked in Demo Browse Tour.",
+      driveUrl: "",
+      markingScheme: ""
+    }
+  ];
+}
+
+function getAssignmentDueMeta(asgn, sub) {
+  if (sub && sub.status === "marked") {
+    return { cls: "status-marked", pillCls: "upcoming", label: `🏆 MARKED · ${sub.score}/${asgn.totalMarks} (${sub.pct}%)` };
+  }
+  if (sub) {
+    return { cls: "status-submitted", pillCls: "upcoming", label: sub.isLate ? "✅ SUBMITTED (LATE) · Awaiting Mark" : "✅ SUBMITTED · Awaiting Mark" };
+  }
+  const dStr = asgn.dueDate || todayISO();
+  const tStr = asgn.dueTime || "23:59";
+  const [y, m, d] = dStr.split("-").map(Number);
+  const [hh, mm] = tStr.split(":").map(Number);
+  const dueDt = new Date(y, (m || 1) - 1, d || 1, hh || 23, mm || 59, 0);
+  const now = new Date();
+  const gap = diffDaysISO(todayISO(), dStr);
+
+  if (dueDt.getTime() < now.getTime()) {
+    return { cls: "status-overdue", pillCls: "urgent", label: `⚠️ OVERDUE (Due ${formatHumanDate(dStr)})` };
+  }
+  if (gap === 0) {
+    return { cls: "status-due-soon", pillCls: "urgent", label: `🔴 DUE TODAY · ${tStr}` };
+  }
+  if (gap === 1) {
+    return { cls: "status-due-soon", pillCls: "soon", label: `⚡ DUE TOMORROW · ${tStr}` };
+  }
+  return { cls: "", pillCls: "upcoming", label: `📅 Due ${formatHumanDate(dStr)} · ${tStr}` };
+}
+
+function getAssignmentsForStudent(stu) {
+  if (!stu) return [];
+  if (stu.id === DEMO_STUDENT_ID) return getDemoAssignments();
+  const list = Array.isArray(appState.assignments) ? appState.assignments : [];
+  return list
+    .filter(a => doesEventMatchStudent({ target: a.target }, stu))
+    .sort((a, b) => String(a.dueDate || "").localeCompare(String(b.dueDate || "")));
+}
+
+function getStudentSubmissionForAssignment(assignmentId, stuId) {
+  const id = stuId || activeStudentId;
+  if (!id || id === DEMO_STUDENT_ID) return null;
+  return (appState.assignmentSubmissions || []).find(s => s.assignmentId === assignmentId && s.studentId === id) || null;
+}
+
+function updateAssignmentNavBadges() {
+  // Student pending assignment badge
+  const stuBadge = document.getElementById("stu-asgn-nav-badge");
+  if (stuBadge) {
+    if (sessionRole === "student" && activeStudentId) {
+      const stu = getStudentById(activeStudentId);
+      const list = getAssignmentsForStudent(stu);
+      const pending = isDemoMode()
+        ? 1
+        : list.filter(a => !getStudentSubmissionForAssignment(a.id, stu.id)).length;
+      stuBadge.textContent = pending > 9 ? "9+" : String(pending);
+      stuBadge.classList.toggle("hidden", pending === 0);
+    } else {
+      stuBadge.classList.add("hidden");
+    }
+  }
+
+  // Admin unmarked submissions badge
+  const admBadge = document.getElementById("adm-asgn-nav-badge");
+  const markTabBtn = document.getElementById("adm-asgn-marking-tab-btn");
+  const unmarkedCount = (appState.assignmentSubmissions || []).filter(s => s.status !== "marked").length;
+  if (admBadge) {
+    admBadge.textContent = unmarkedCount > 9 ? "9+" : String(unmarkedCount);
+    admBadge.classList.toggle("hidden", sessionRole !== "admin" || unmarkedCount === 0);
+  }
+  if (markTabBtn) {
+    markTabBtn.textContent = `✨ Submissions & AI Marking Desk (${unmarkedCount} Unmarked)`;
+  }
+}
+
+/* ==================== ADMIN: POST & MANAGE ASSIGNMENTS ==================== */
+function switchAdminAsgnTab(tab) {
+  adminAsgnTab = tab;
+  document.querySelectorAll("#adm-asgn-subtabs .subtab").forEach(b => {
+    b.classList.toggle("active", b.dataset.atab === tab);
+  });
+  document.getElementById("adm-asgn-tab-manage").classList.toggle("hidden", tab !== "manage");
+  document.getElementById("adm-asgn-tab-marking").classList.toggle("hidden", tab !== "marking");
+  if (tab === "marking") {
+    populateMarkingAssignmentFilter();
+    renderAdminSubmissions();
+  } else {
+    renderAdminAssignments();
+  }
+}
+
+function populateAssignmentTargetSelect() {
+  const sel = document.getElementById("asgn-target");
+  if (!sel) return;
+  const prev = sel.value || "ALL";
+  sel.innerHTML = `
+    <option value="ALL">All Enrolled Students</option>
+    <option value="O-Level">All O-Level Students</option>
+    <option value="O-Level Syllabus A">O-Level Syllabus A (4075)</option>
+    <option value="O-Level Syllabus B">O-Level Syllabus B (4004)</option>
+    <option value="A-Level">A-Level (6042 / 9709)</option>
+  `;
+  if (appState.students.length) {
+    const grp = document.createElement("optgroup");
+    grp.label = "Individual Student";
+    appState.students.forEach(s => {
+      grp.appendChild(new Option(`${s.name} (${s.code} · ${s.syllabus})`, s.id));
+    });
+    sel.appendChild(grp);
+  }
+  if (Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+  refreshAssignmentTopicSuggestions();
+}
+
+function refreshAssignmentTopicSuggestions() {
+  const target = document.getElementById("asgn-target")?.value || "ALL";
+  const dl = document.getElementById("asgn-topic-datalist");
+  if (!dl) return;
+  let topics = [];
+  if (target === "A-Level") {
+    topics = [...SYLLABUS_TOPICS["A-Level"]];
+  } else if (target === "O-Level Syllabus A") {
+    topics = [...SYLLABUS_TOPICS["O-Level Syllabus A"]];
+  } else if (target === "O-Level Syllabus B" || target === "O-Level") {
+    topics = Array.from(new Set([...SYLLABUS_TOPICS["O-Level Syllabus B"], ...SYLLABUS_TOPICS["O-Level Syllabus A"]]));
+  } else {
+    const stu = appState.students.find(s => s.id === target);
+    if (stu && SYLLABUS_TOPICS[stu.syllabus]) topics = [...SYLLABUS_TOPICS[stu.syllabus]];
+    else topics = Array.from(new Set([...SYLLABUS_TOPICS["O-Level Syllabus B"], ...SYLLABUS_TOPICS["O-Level Syllabus A"], ...SYLLABUS_TOPICS["A-Level"]]));
+  }
+  dl.innerHTML = topics.map(t => `<option value="${escapeHtml(t)}"></option>`).join("");
+}
+
+function saveAssignment(e) {
+  e.preventDefault();
+  if (sessionRole !== "admin") return;
+  const editId = document.getElementById("asgn-edit-id").value;
+  const title = document.getElementById("asgn-title").value.trim();
+  const target = document.getElementById("asgn-target").value;
+  const totalMarks = parseFloat(document.getElementById("asgn-marks").value) || 25;
+  const topic = document.getElementById("asgn-topic").value.trim();
+  const dueDate = document.getElementById("asgn-due-date").value;
+  const dueTime = document.getElementById("asgn-due-time").value || "18:00";
+  const instructions = document.getElementById("asgn-instructions").value.trim();
+  const driveUrl = document.getElementById("asgn-drive-url").value.trim();
+  const markingScheme = document.getElementById("asgn-scheme").value.trim();
+  const addEvent = document.getElementById("asgn-add-event").checked;
+
+  if (!title || !dueDate || !instructions) return;
+  if (!Array.isArray(appState.assignments)) appState.assignments = [];
+
+  if (editId) {
+    const idx = appState.assignments.findIndex(x => x.id === editId);
+    if (idx !== -1) {
+      appState.assignments[idx] = {
+        ...appState.assignments[idx],
+        title, target, totalMarks, topic, dueDate, dueTime, instructions, driveUrl, markingScheme,
+        updatedAt: todayISO()
+      };
+      showToast(`Updated assignment "${title}".`);
+    }
+  } else {
+    const newAsgn = {
+      id: uid("asgn"),
+      title, target, totalMarks, topic, dueDate, dueTime, instructions, driveUrl, markingScheme,
+      createdAt: todayISO()
+    };
+    appState.assignments.unshift(newAsgn);
+
+    if (addEvent) {
+      if (!Array.isArray(appState.events)) appState.events = [];
+      appState.events.unshift({
+        id: uid("ev"),
+        title: `Assignment Due: ${title}`,
+        type: "Assignment Due",
+        target,
+        date: dueDate,
+        time: dueTime,
+        duration: 30,
+        location: "Submit inside The Maths Clinic Student Portal",
+        notes: `Topic: ${topic} (${totalMarks} marks). Open the Assignments tab to write and submit your work before ${dueTime}.`,
+        createdAt: todayISO()
+      });
+    }
+    showToast(`📋 Posted "${title}" — live on students' portals now!`);
+    launchMathSparkles();
+  }
+
+  resetAssignmentForm();
+  persistState();
+  renderAll();
+}
+
+function editAssignment(asgnId) {
+  const a = (appState.assignments || []).find(x => x.id === asgnId);
+  if (!a) return;
+  switchAdminAsgnTab("manage");
+  document.getElementById("asgn-edit-id").value = a.id;
+  document.getElementById("asgn-title").value = a.title || "";
+  populateAssignmentTargetSelect();
+  document.getElementById("asgn-target").value = a.target || "ALL";
+  refreshAssignmentTopicSuggestions();
+  document.getElementById("asgn-marks").value = a.totalMarks || 25;
+  document.getElementById("asgn-topic").value = a.topic || "";
+  document.getElementById("asgn-due-date").value = a.dueDate || addDaysISO(todayISO(), 3);
+  document.getElementById("asgn-due-time").value = a.dueTime || "18:00";
+  document.getElementById("asgn-instructions").value = a.instructions || "";
+  document.getElementById("asgn-drive-url").value = a.driveUrl || "";
+  document.getElementById("asgn-scheme").value = a.markingScheme || "";
+  document.getElementById("asgn-add-event").checked = false;
+  document.getElementById("asgn-form-title").textContent = `Edit Assignment: ${a.title}`;
+  document.getElementById("asgn-submit-btn").textContent = "Save Assignment Changes";
+  document.getElementById("asgn-cancel-btn").classList.remove("hidden");
+  document.getElementById("assignment-form").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function resetAssignmentForm() {
+  const form = document.getElementById("assignment-form");
+  if (form) form.reset();
+  const editEl = document.getElementById("asgn-edit-id");
+  if (editEl) editEl.value = "";
+  const dEl = document.getElementById("asgn-due-date");
+  if (dEl) dEl.value = addDaysISO(todayISO(), 3);
+  const tEl = document.getElementById("asgn-due-time");
+  if (tEl) tEl.value = "18:00";
+  const mEl = document.getElementById("asgn-marks");
+  if (mEl) mEl.value = "25";
+  const evChk = document.getElementById("asgn-add-event");
+  if (evChk) evChk.checked = true;
+  const ft = document.getElementById("asgn-form-title");
+  if (ft) ft.textContent = "Post New Assignment";
+  const sb = document.getElementById("asgn-submit-btn");
+  if (sb) sb.textContent = "📋 Post Assignment to Students";
+  const cb = document.getElementById("asgn-cancel-btn");
+  if (cb) cb.classList.add("hidden");
+}
+
+function deleteAssignment(asgnId, btn) {
+  if (btn && btn.dataset.armed !== "true") {
+    btn.dataset.armed = "true";
+    btn.textContent = "Confirm?";
+    return;
+  }
+  appState.assignments = (appState.assignments || []).filter(a => a.id !== asgnId);
+  appState.assignmentSubmissions = (appState.assignmentSubmissions || []).filter(s => s.assignmentId !== asgnId);
+  if (activeMarkingSubId && !(appState.assignmentSubmissions || []).some(s => s.id === activeMarkingSubId)) {
+    activeMarkingSubId = null;
+  }
+  persistState();
+  renderAll();
+  showToast("Assignment and its submissions deleted.");
+}
+
+function shareAssignmentWhatsApp(asgnId) {
+  const a = (appState.assignments || []).find(x => x.id === asgnId);
+  if (!a) return;
+  const portalUrl = window.location.href.split("#")[0];
+  const msg = [
+    `📋 *THE MATHS CLINIC — NEW ASSIGNMENT*`,
+    ``,
+    `*Title:* ${a.title}`,
+    `📘 *Topic:* ${a.topic}`,
+    `🎯 *For:* ${getTargetAudienceLabel(a.target)}`,
+    `🏆 *Total Marks:* ${a.totalMarks}`,
+    `⏰ *Due Date:* ${formatHumanDate(a.dueDate)} at ${a.dueTime || "18:00"}`,
+    ``,
+    `Sign in to your Student Portal → *Assignments* tab to write your working and submit before the deadline:`,
+    portalUrl
+  ].join("\n");
+  const stu = appState.students.find(s => s.id === a.target);
+  let phoneParam = "";
+  if (stu && stu.phone) {
+    const digits = stu.phone.replace(/\D/g, "");
+    if (digits.length >= 9) phoneParam = digits;
+  }
+  const waUrl = phoneParam
+    ? `https://wa.me/${phoneParam}?text=${encodeURIComponent(msg)}`
+    : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  window.open(waUrl, "_blank", "noopener");
+}
+
+function renderAdminAssignments() {
+  const wrap = document.getElementById("admin-assignments-list");
+  const countTag = document.getElementById("adm-asgn-count-tag");
+  if (!wrap) return;
+  const list = Array.isArray(appState.assignments) ? appState.assignments : [];
+  if (countTag) countTag.textContent = `${list.length} Posted`;
+
+  if (list.length === 0) {
+    wrap.innerHTML = `<div class="empty-state"><h3>No Assignments Posted Yet</h3><p>Create your first assignment on the left with a due date and questions. Enrolled students will see it immediately under their <strong>Assignments</strong> tab, write their answers, and submit straight to your AI Marking Desk.</p></div>`;
+    return;
+  }
+
+  wrap.innerHTML = `<div style="display:grid; gap:0.85rem;">${list.map(a => {
+    const subs = (appState.assignmentSubmissions || []).filter(s => s.assignmentId === a.id);
+    const unmarked = subs.filter(s => s.status !== "marked").length;
+    const marked = subs.filter(s => s.status === "marked").length;
+    const eligibleCount = appState.students.filter(stu => doesEventMatchStudent({ target: a.target }, stu)).length;
+    const dueMeta = getAssignmentDueMeta(a, null);
+    return `
+      <div class="asgn-card ${dueMeta.cls}">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
+          <div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.35rem; align-items:center; margin-bottom:4px;">
+              <span class="tag tag-navy">🎯 ${escapeHtml(getTargetAudienceLabel(a.target))}</span>
+              <span class="tag tag-gold">${escapeHtml(a.totalMarks)} Marks</span>
+              <span class="event-countdown-pill ${dueMeta.pillCls}">${escapeHtml(dueMeta.label)}</span>
+              ${a.markingScheme ? `<span class="tag tag-ok">✓ Scheme Ready</span>` : ``}
+            </div>
+            <div style="font-family:var(--font-headline); font-weight:800; font-size:1.02rem; color:var(--on-surface);">${escapeHtml(a.title)}</div>
+            <div style="font-size:0.8rem; color:var(--on-surface-variant); margin-top:2px;">Topic: ${escapeHtml(a.topic || "General Mathematics")}</div>
+          </div>
+          <div style="text-align:right;">
+            <span class="tag ${unmarked > 0 ? "tag-alert" : "tag-ok"}">${subs.length}/${eligibleCount || subs.length} Submitted</span>
+            <div style="font-size:0.74rem; color:var(--on-surface-variant); margin-top:3px;">${unmarked} Unmarked · ${marked} Marked</div>
+          </div>
+        </div>
+        <div class="asgn-prompt-box" style="max-height:110px; overflow-y:auto; font-size:0.83rem;">${escapeHtml(a.instructions)}</div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-sm" onclick="openSubmissionsForAssignment('${a.id}')">✨ View &amp; Mark Submissions (${subs.length})</button>
+          <button type="button" class="btn btn-ok btn-sm" onclick="shareAssignmentWhatsApp('${a.id}')">📲 WhatsApp</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="editAssignment('${a.id}')">Edit</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="deleteAssignment('${a.id}', this)">Delete</button>
+        </div>
+      </div>
+    `;
+  }).join("")}</div>`;
+}
+
+function openSubmissionsForAssignment(asgnId) {
+  switchAdminAsgnTab("marking");
+  const sel = document.getElementById("mark-filter-asgn");
+  if (sel) sel.value = asgnId;
+  const stSel = document.getElementById("mark-filter-status");
+  if (stSel) stSel.value = "ALL";
+  renderAdminSubmissions();
+}
+
+function populateMarkingAssignmentFilter() {
+  const sel = document.getElementById("mark-filter-asgn");
+  if (!sel) return;
+  const prev = sel.value || "ALL";
+  sel.innerHTML = `<option value="ALL">All Assignments</option>`;
+  (appState.assignments || []).forEach(a => {
+    sel.add(new Option(`${a.title} (Due ${formatHumanDate(a.dueDate)})`, a.id));
+  });
+  if (Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+}
+
+/* ==================== ADMIN: SUBMISSIONS & GEMINI AI MARKING DESK ==================== */
+function renderAdminSubmissions() {
+  if (sessionRole !== "admin") return;
+  populateMarkingAssignmentFilter();
+  const listWrap = document.getElementById("admin-submissions-list");
+  if (!listWrap) return;
+
+  const asgnFilter = document.getElementById("mark-filter-asgn")?.value || "ALL";
+  const statusFilter = document.getElementById("mark-filter-status")?.value || "UNMARKED";
+
+  const subs = [...(appState.assignmentSubmissions || [])].filter(s => {
+    const matchA = asgnFilter === "ALL" || s.assignmentId === asgnFilter;
+    const matchS = statusFilter === "ALL"
+      || (statusFilter === "UNMARKED" && s.status !== "marked")
+      || (statusFilter === "MARKED" && s.status === "marked");
+    return matchA && matchS;
+  });
+
+  if (subs.length === 0) {
+    listWrap.innerHTML = `<div class="empty-state"><h3>No ${statusFilter === "UNMARKED" ? "Unmarked" : statusFilter === "MARKED" ? "Marked" : ""} Submissions</h3><p>When students submit their assignments on the Student Portal, their typed working and handwritten photos will appear here immediately for manual or Gemini AI marking.</p></div>`;
+    return;
+  }
+
+  listWrap.innerHTML = subs.map(sub => {
+    const asgn = (appState.assignments || []).find(a => a.id === sub.assignmentId);
+    const stu = appState.students.find(s => s.id === sub.studentId);
+    const isMarked = sub.status === "marked";
+    const snippet = (sub.answerText || "").trim();
+    return `
+      <div class="asgn-card ${isMarked ? "status-marked" : "status-submitted"}">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:0.65rem;">
+          <div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.35rem; align-items:center; margin-bottom:4px;">
+              <span class="tag ${isMarked ? "tag-ok" : "tag-alert"}">${isMarked ? `MARKED · ${sub.score}/${asgn ? asgn.totalMarks : sub.totalMarks} (${sub.pct}%)` : "AWAITING MARK"}</span>
+              ${sub.isLate ? `<span class="tag tag-gold">Submitted Late</span>` : `<span class="tag tag-navy">On Time</span>`}
+              ${sub.photoCount > 0 ? `<span class="tag">📷 ${sub.photoCount} Photo${sub.photoCount > 1 ? "s" : ""}</span>` : ``}
+              ${sub.markedBy ? `<span class="tag">${escapeHtml(sub.markedBy)}</span>` : ``}
+            </div>
+            <div style="font-family:var(--font-headline); font-weight:800; font-size:1rem; color:var(--on-surface);">
+              ${escapeHtml(stu ? `${stu.name} (${stu.code})` : "Student")} — ${escapeHtml(asgn ? asgn.title : "Assignment")}
+            </div>
+            <div style="font-size:0.8rem; color:var(--on-surface-variant); margin-top:2px;">
+              ${stu ? escapeHtml(stu.syllabus) + " · " : ""}Submitted: ${escapeHtml(sub.submittedAt || todayISO())}
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn ${isMarked ? "btn-secondary" : "btn-gemini"} btn-sm" onclick="openAdminMarkingDesk('${sub.id}')">${isMarked ? "Review / Edit Grade" : "✨ Open Marking Desk"}</button>
+          </div>
+        </div>
+        ${snippet ? `<div style="font-size:0.84rem; color:var(--on-surface-variant); background:var(--background); padding:0.55rem 0.75rem; border-radius:8px; border:1px solid var(--outline-variant);">${escapeHtml(snippet.length > 220 ? snippet.slice(0, 220) + "…" : snippet)}</div>` : ``}
+      </div>
+    `;
+  }).join("");
+}
+
+async function openAdminMarkingDesk(subId) {
+  if (sessionRole !== "admin") return;
+  const sub = (appState.assignmentSubmissions || []).find(s => s.id === subId);
+  const panel = document.getElementById("admin-marking-desk-panel");
+  if (!sub || !panel) return;
+  const asgn = (appState.assignments || []).find(a => a.id === sub.assignmentId);
+  const stu = appState.students.find(s => s.id === sub.studentId);
+  if (!asgn) return;
+
+  activeMarkingSubId = sub.id;
+  activeAiBreakdownDraft = Array.isArray(sub.aiBreakdown) ? sub.aiBreakdown : null;
+  const photos = await loadSubmissionPhotos(sub.id);
+  const hasGeminiKey = Boolean(getAdminGeminiKey());
+
+  panel.classList.remove("hidden");
+  panel.innerHTML = `
+    <div class="marking-desk-panel">
+      <div class="reader-header">
+        <div>
+          <span class="tag tag-navy">${escapeHtml(stu ? `${stu.name} (${stu.code} · ${stu.syllabus})` : "Student")}</span>
+          <span class="tag tag-gold">Out of ${asgn.totalMarks} Marks</span>
+          ${sub.isLate ? `<span class="tag tag-alert">Submitted Late</span>` : `<span class="tag tag-ok">Submitted On Time</span>`}
+          <h3 style="margin:6px 0 0; font-family:var(--font-headline); font-size:1.18rem; color:var(--on-surface);">Marking Desk: ${escapeHtml(asgn.title)}</h3>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeAdminMarkingDesk()">Close Desk</button>
+        </div>
+      </div>
+
+      <div class="card-grid" style="margin-bottom:var(--space-md);">
+        <div>
+          <div class="figure-label">Assignment Questions</div>
+          <div class="asgn-prompt-box" style="max-height:220px; overflow-y:auto;">${escapeHtml(asgn.instructions)}</div>
+          ${asgn.markingScheme ? `
+            <div class="figure-label" style="margin-top:0.75rem;">Your Model Answers / Marking Scheme (Admin-Only)</div>
+            <div class="asgn-prompt-box" style="max-height:160px; overflow-y:auto; background:var(--gold-soft); border-color:var(--gold-bright);">${escapeHtml(asgn.markingScheme)}</div>
+          ` : ``}
+        </div>
+
+        <div>
+          <div class="figure-label">Student's Submitted Working (${escapeHtml(sub.submittedAt || todayISO())})</div>
+          <div class="asgn-prompt-box" style="max-height:260px; overflow-y:auto; background:var(--surface-container-low); border:1.5px solid var(--primary);">${sub.answerText ? escapeHtml(sub.answerText) : "<em style='color:var(--on-surface-variant);'>No typed text — see handwritten working photo(s) below.</em>"}</div>
+          ${photos.length ? `
+            <div class="figure-label" style="margin-top:0.75rem;">Handwritten Working Photos (Click to Zoom · Readable by Gemini Vision)</div>
+            <div class="asgn-photo-grid">
+              ${photos.map((pUrl, i) => `
+                <div class="asgn-photo-thumb" onclick="openRawImageLightbox('${pUrl}', '${escapeHtml((stu ? stu.name : "Student") + " — Working Page " + (i + 1)).replace(/'/g, "\\'")}')">
+                  <img src="${pUrl}" alt="Working page ${i + 1}">
+                </div>
+              `).join("")}
+            </div>
+          ` : ``}
+        </div>
+      </div>
+
+      <!-- Admin-Only Gemini AI Auto-Marking Bar -->
+      <div style="background:linear-gradient(90deg, #0f1d38 0%, #1d3560 100%); color:#ffffff; border:1.5px solid #e8b849; border-radius:12px; padding:0.9rem 1.1rem; margin-bottom:var(--space-md); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
+        <div>
+          <div style="font-family:var(--font-headline); font-weight:800; font-size:0.94rem; color:#f6d57f;">✨ Gemini AI Marking Assistant (Admin-Only)</div>
+          <div style="font-size:0.8rem; color:rgba(241,245,249,0.85);">
+            ${hasGeminiKey
+              ? `Ready with <strong>${escapeHtml(getAdminGeminiModel())}</strong> — checks algebraic steps, M1/A1 method marks &amp; handwritten photos, then fills the grade below for your review.`
+              : `Add your free Gemini API key once to auto-mark in 1 click, or copy the formatted prompt to paste into Gemini Chat.`}
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-gemini btn-sm" id="btn-run-gemini-mark" onclick="markSubmissionWithGemini('${sub.id}')">✨ Mark with Gemini AI</button>
+          <button type="button" class="btn btn-gold btn-sm" onclick="copySubmissionForGeminiChat('${sub.id}')">📋 Copy for Gemini Chat</button>
+          ${!hasGeminiKey ? `<button type="button" class="btn btn-secondary btn-sm" style="color:#ffffff; border-color:#e8b849;" onclick="openGeminiConfigCard()">Set API Key</button>` : ``}
+        </div>
+      </div>
+
+      <div id="ai-marking-breakdown-preview">${renderBreakdownHTML(activeAiBreakdownDraft)}</div>
+
+      <form class="form-grid" style="margin-top:var(--space-md);" onsubmit="publishMarkedGrade(event, '${sub.id}')">
+        <div class="form-row">
+          <div class="field">
+            <label for="grade-score">Final Score (out of ${asgn.totalMarks})</label>
+            <input type="number" id="grade-score" min="0" max="${asgn.totalMarks}" step="0.5" value="${sub.score !== undefined && sub.score !== null ? sub.score : ""}" required placeholder="e.g. ${Math.round(asgn.totalMarks * 0.8)}">
+          </div>
+          <div class="field">
+            <label for="grade-marked-by">Marked By Label</label>
+            <select id="grade-marked-by">
+              <option value="Tutor (${escapeHtml(appState.settings.tutorName || "Lead Tutor")})" ${sub.markedBy && !sub.markedBy.includes("Gemini") ? "selected" : ""}>Tutor (${escapeHtml(appState.settings.tutorName || "Lead Tutor")})</option>
+              <option value="Gemini AI · Approved by Tutor" ${sub.markedBy && sub.markedBy.includes("Gemini") ? "selected" : ""}>Gemini AI · Approved by Tutor</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="grade-feedback">Feedback, Corrections &amp; Tutor Remarks (Shown to Student)</label>
+          <textarea id="grade-feedback" style="min-height:130px;" required placeholder="Enter strengths, step-by-step corrections, and guidance for the student…">${escapeHtml(sub.feedback || "")}</textarea>
+        </div>
+        <label style="display:flex; align-items:center; gap:0.55rem; font-size:0.84rem; font-weight:600; cursor:pointer;">
+          <input type="checkbox" id="grade-sync-academics" checked style="width:18px; min-height:18px; margin:0;">
+          <span>Also record / update this score in <strong>2. Academics &amp; Student Report Card</strong></span>
+        </label>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-ok">✅ Approve &amp; Publish Grade to Student</button>
+          <button type="button" class="btn btn-secondary" onclick="closeAdminMarkingDesk()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  `;
+  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function closeAdminMarkingDesk() {
+  activeMarkingSubId = null;
+  activeAiBreakdownDraft = null;
+  const panel = document.getElementById("admin-marking-desk-panel");
+  if (panel) {
+    panel.innerHTML = "";
+    panel.classList.add("hidden");
+  }
+}
+
+function renderBreakdownHTML(breakdown) {
+  if (!Array.isArray(breakdown) || breakdown.length === 0) return "";
+  return `
+    <div style="margin-top:0.5rem;">
+      <div class="figure-label">Question-by-Question Mark Breakdown</div>
+      <div class="ai-breakdown-list">
+        ${breakdown.map(row => `
+          <div class="ai-breakdown-row">
+            <div style="flex:1; min-width:180px;">
+              <strong>${escapeHtml(row.item || "Question")}</strong>
+              <div style="color:var(--on-surface-variant); margin-top:2px;">${escapeHtml(row.comment || "")}</div>
+            </div>
+            <span class="tag tag-navy">${escapeHtml(row.awarded)} / ${escapeHtml(row.max)}</span>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+async function markSubmissionWithGemini(subId) {
+  if (sessionRole !== "admin") return;
+  const apiKey = getAdminGeminiKey();
+  if (!apiKey) {
+    openGeminiConfigCard();
+    showToast("Paste your free Google AI Studio Gemini API key above to enable 1-click AI marking.");
+    return;
+  }
+
+  const sub = (appState.assignmentSubmissions || []).find(s => s.id === subId);
+  if (!sub) return;
+  const asgn = (appState.assignments || []).find(a => a.id === sub.assignmentId);
+  const stu = appState.students.find(s => s.id === sub.studentId);
+  if (!asgn) return;
+
+  const btn = document.getElementById("btn-run-gemini-mark");
+  if (btn) { btn.disabled = true; btn.textContent = "✨ Gemini is marking…"; }
+
+  try {
+    const photos = await loadSubmissionPhotos(sub.id);
+    const model = getAdminGeminiModel();
+    const promptText = [
+      `You are an expert ZIMSEC and Cambridge O-Level & A-Level Mathematics examiner marking a student's homework assignment for Mathematics Clinic.`,
+      `Student: ${stu ? stu.name : "Student"} (${stu ? stu.syllabus : "Mathematics"}, ${stu ? stu.formLevel : ""})`,
+      `Assignment Title: ${asgn.title}`,
+      `Syllabus Topic: ${asgn.topic}`,
+      `Total Marks Available: ${asgn.totalMarks}`,
+      ``,
+      `ASSIGNMENT QUESTIONS:`,
+      asgn.instructions,
+      ``,
+      asgn.markingScheme ? `TUTOR'S MODEL ANSWERS / MARKING SCHEME (follow closely):\n${asgn.markingScheme}\n` : `No separate marking scheme supplied — solve every question accurately yourself first, then award fair Method (M1) and Accuracy (A1) marks.`,
+      `STUDENT'S TYPED WORKING:`,
+      sub.answerText || "(No typed text — inspect the attached handwritten working photo(s) carefully.)",
+      ``,
+      `Return ONLY valid JSON matching this exact schema:`,
+      `{`,
+      `  "score": <number between 0 and ${asgn.totalMarks}>,`,
+      `  "breakdown": [ { "item": "Q1", "awarded": <number>, "max": <number>, "comment": "concise marking comment noting M1/A1" } ],`,
+      `  "strengths": "1-2 sentences highlighting what the student did well",`,
+      `  "corrections": "Clear step-by-step corrections for any mistakes or missing steps",`,
+      `  "summary": "Encouraging 1-2 sentence overall tutor remark"`,
+      `}`
+    ].join("\n");
+
+    const parts = [{ text: promptText }];
+    photos.forEach(dataUrl => {
+      const m = String(dataUrl || "").match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+      if (m) {
+        parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
+      }
+    });
+
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: {
+            temperature: 0.2,
+            responseMimeType: "application/json"
+          }
+        })
+      }
+    );
+
+    const data = await resp.json();
+    if (!resp.ok) {
+      throw new Error((data && data.error && data.error.message) || `API Error ${resp.status}`);
+    }
+
+    const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error("Gemini did not return structured JSON.");
+    const parsed = JSON.parse(jsonMatch[0]);
+
+    const rawScore = parseFloat(parsed.score);
+    const clampedScore = isNaN(rawScore) ? 0 : Math.max(0, Math.min(asgn.totalMarks, Math.round(rawScore * 2) / 2));
+    activeAiBreakdownDraft = Array.isArray(parsed.breakdown) ? parsed.breakdown : [];
+
+    const feedbackLines = [];
+    if (parsed.summary) feedbackLines.push(parsed.summary);
+    if (parsed.strengths) feedbackLines.push(`\nSTRENGTHS:\n${parsed.strengths}`);
+    if (parsed.corrections) feedbackLines.push(`\nCORRECTIONS & WORKING TIPS:\n${parsed.corrections}`);
+
+    const scoreEl = document.getElementById("grade-score");
+    const fbEl = document.getElementById("grade-feedback");
+    const byEl = document.getElementById("grade-marked-by");
+    const bdWrap = document.getElementById("ai-marking-breakdown-preview");
+
+    if (scoreEl) scoreEl.value = clampedScore;
+    if (fbEl) fbEl.value = feedbackLines.join("\n").trim();
+    if (byEl) byEl.value = "Gemini AI · Approved by Tutor";
+    if (bdWrap) bdWrap.innerHTML = renderBreakdownHTML(activeAiBreakdownDraft);
+
+    showToast(`✨ Gemini AI suggested ${clampedScore}/${asgn.totalMarks} — review below and click Approve & Publish!`);
+    launchMathSparkles();
+  } catch (err) {
+    console.error("Gemini AI marking failed:", err);
+    showToast("Gemini marking failed: " + (err.message || "Check your API key or internet."));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "✨ Mark with Gemini AI"; }
+  }
+}
+
+function copySubmissionForGeminiChat(subId) {
+  if (sessionRole !== "admin") return;
+  const sub = (appState.assignmentSubmissions || []).find(s => s.id === subId);
+  if (!sub) return;
+  const asgn = (appState.assignments || []).find(a => a.id === sub.assignmentId);
+  const stu = appState.students.find(s => s.id === sub.studentId);
+  if (!asgn) return;
+
+  const txt = [
+    `Please mark this Mathematics Clinic assignment out of ${asgn.totalMarks} marks using ZIMSEC/Cambridge M1/A1 marking standards. Give a score, question-by-question breakdown, strengths, and step-by-step corrections.`,
+    ``,
+    `Student: ${stu ? stu.name : "Student"} (${stu ? stu.syllabus : ""})`,
+    `Assignment: ${asgn.title} (${asgn.topic})`,
+    ``,
+    `QUESTIONS:\n${asgn.instructions}`,
+    asgn.markingScheme ? `\nMARKING SCHEME:\n${asgn.markingScheme}` : "",
+    `\nSTUDENT'S SUBMISSION:\n${sub.answerText || "(Handwritten photo uploaded in portal)"}`
+  ].filter(Boolean).join("\n");
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast("📋 Copied assignment & student answers — paste straight into Gemini!"));
+  } else {
+    showToast("Clipboard unavailable on this browser.");
+  }
+}
+
+function publishMarkedGrade(e, subId) {
+  e.preventDefault();
+  if (sessionRole !== "admin") return;
+  const sub = (appState.assignmentSubmissions || []).find(s => s.id === subId);
+  if (!sub) return;
+  const asgn = (appState.assignments || []).find(a => a.id === sub.assignmentId);
+  if (!asgn) return;
+
+  const score = parseFloat(document.getElementById("grade-score").value);
+  const totalMarks = asgn.totalMarks || 25;
+  const pct = totalMarks > 0 ? Math.round((score / totalMarks) * 100) : 0;
+  const feedback = document.getElementById("grade-feedback").value.trim();
+  const markedBy = document.getElementById("grade-marked-by").value;
+  const syncAc = document.getElementById("grade-sync-academics").checked;
+
+  sub.status = "marked";
+  sub.score = score;
+  sub.totalMarks = totalMarks;
+  sub.pct = pct;
+  sub.feedback = feedback;
+  sub.aiBreakdown = activeAiBreakdownDraft || sub.aiBreakdown || [];
+  sub.markedBy = markedBy;
+  sub.markedAt = todayISO();
+
+  if (syncAc) {
+    const existingIdx = sub.syncedAssessmentId
+      ? appState.assessments.findIndex(a => a.id === sub.syncedAssessmentId)
+      : -1;
+    const rec = {
+      id: existingIdx !== -1 ? appState.assessments[existingIdx].id : uid("asmt"),
+      studentId: sub.studentId,
+      examType: "Assignment",
+      topic: asgn.topic || asgn.title,
+      score,
+      total: totalMarks,
+      pct,
+      date: todayISO(),
+      month: appState.settings.activeMonth
+    };
+    if (existingIdx !== -1) appState.assessments[existingIdx] = rec;
+    else appState.assessments.unshift(rec);
+    sub.syncedAssessmentId = rec.id;
+  }
+
+  closeAdminMarkingDesk();
+  persistState();
+  renderAll();
+  showToast(`✅ Published grade (${score}/${totalMarks} · ${pct}%) to the student's portal!`);
+  launchMathSparkles();
+}
+
+/* ==================== STUDENT: VIEW, WRITE & SUBMIT ASSIGNMENTS ==================== */
+function renderStudentPendingAssignmentsBanner() {
+  const wrap = document.getElementById("stu-pending-assignments-banner");
+  if (!wrap || sessionRole !== "student") return;
+  const stu = getStudentById(activeStudentId);
+  const all = getAssignmentsForStudent(stu);
+  const isDemo = isDemoMode();
+  const pending = isDemo ? all.slice(0, 1) : all.filter(a => !getStudentSubmissionForAssignment(a.id, stu.id));
+  if (!pending.length) {
+    wrap.innerHTML = "";
+    return;
+  }
+  const nextA = pending[0];
+  const dueMeta = getAssignmentDueMeta(nextA, null);
+  wrap.innerHTML = `
+    <div class="status-banner" style="border-left-color:var(--primary); background:var(--primary-container);">
+      <span><strong>📋 ${pending.length} Pending Assignment${pending.length > 1 ? "s" : ""}:</strong> ${escapeHtml(nextA.title)} <span class="event-countdown-pill ${dueMeta.pillCls}" style="margin-left:4px;">${escapeHtml(dueMeta.label)}</span></span>
+      <button type="button" class="btn btn-primary btn-sm" onclick="switchStudentModule('sasgn')">Open Assignments →</button>
+    </div>
+  `;
+}
+
+function renderStudentAssignments() {
+  const listWrap = document.getElementById("stu-asgn-list");
+  const kpiWrap = document.getElementById("stu-asgn-kpis");
+  if (!listWrap || sessionRole !== "student") return;
+
+  const stu = getStudentById(activeStudentId);
+  const isDemo = isDemoMode();
+  const all = getAssignmentsForStudent(stu);
+  const filterVal = document.getElementById("stu-asgn-filter")?.value || "ALL";
+
+  const pendingCount = isDemo ? 1 : all.filter(a => !getStudentSubmissionForAssignment(a.id, stu.id)).length;
+  const submittedCount = isDemo ? 0 : all.filter(a => { const s = getStudentSubmissionForAssignment(a.id, stu.id); return s && s.status !== "marked"; }).length;
+  const markedSubs = isDemo ? [] : all.map(a => getStudentSubmissionForAssignment(a.id, stu.id)).filter(s => s && s.status === "marked");
+  const avgPct = markedSubs.length ? Math.round(markedSubs.reduce((acc, s) => acc + s.pct, 0) / markedSubs.length) + "%" : (isDemo ? "84%" : "—");
+
+  if (kpiWrap) {
+    kpiWrap.innerHTML = `
+      <div class="figure-card"><div class="figure-label">Total Assigned</div><div class="figure-value">${all.length}</div><div class="figure-delta">${escapeHtml(stu.syllabus)}</div></div>
+      <div class="figure-card"><div class="figure-label">Pending / To Do</div><div class="figure-value">${pendingCount}</div><div class="figure-delta ${pendingCount > 0 ? "error" : "positive"}">${pendingCount > 0 ? "Submit before due date" : "All submitted!"}</div></div>
+      <div class="figure-card"><div class="figure-label">Awaiting Marking</div><div class="figure-value">${submittedCount}</div><div class="figure-delta">In tutor's marking queue</div></div>
+      <div class="figure-card"><div class="figure-label">Assignment Average</div><div class="figure-value">${avgPct}</div><div class="figure-delta positive">${isDemo ? "1 sample graded" : `${markedSubs.length} marked`}</div></div>
+    `;
+  }
+
+  const filtered = all.filter(a => {
+    const sub = getStudentSubmissionForAssignment(a.id, stu.id);
+    if (filterVal === "PENDING") return !sub;
+    if (filterVal === "SUBMITTED") return Boolean(sub && sub.status !== "marked");
+    if (filterVal === "MARKED") return Boolean(sub && sub.status === "marked");
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    listWrap.innerHTML = `<div class="empty-state"><h3>No Assignments in This View</h3><p>When your Mathematics Clinic tutor posts a new assignment with a due date, it will appear right here so you can write your working and submit it online.</p></div>`;
+    return;
+  }
+
+  listWrap.innerHTML = filtered.map(a => {
+    const sub = getStudentSubmissionForAssignment(a.id, stu.id);
+    const dueMeta = getAssignmentDueMeta(a, sub);
+    const safeTitle = escapeHtml(a.title).replace(/'/g, "\\'");
+
+    if (isDemo) {
+      return `
+        <div class="asgn-card ${dueMeta.cls}">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
+            <div>
+              <div style="display:flex; flex-wrap:wrap; gap:0.35rem; align-items:center; margin-bottom:4px;">
+                <span class="tag tag-navy">${escapeHtml(a.topic || "Mathematics")}</span>
+                <span class="tag tag-gold">${a.totalMarks} Marks</span>
+                <span class="event-countdown-pill ${dueMeta.pillCls}">${escapeHtml(dueMeta.label)}</span>
+                <span class="tag tag-alert">🔒 Demo Locked</span>
+              </div>
+              <div style="font-family:var(--font-headline); font-weight:800; font-size:1.05rem; color:var(--on-surface);">${escapeHtml(a.title)}</div>
+              <div style="font-size:0.84rem; color:var(--on-surface-variant); margin-top:4px;">Sign in with your enrolled Student ID to read the assignment questions, write your working, upload photos, and view marked feedback.</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openDemoLockModal('${safeTitle}', 'Student Assignment')">🔒 Enrolled Students Only</button>
+          </div>
+        </div>
+      `;
+    }
+
+    const isMarked = sub && sub.status === "marked";
+    return `
+      <div class="asgn-card ${dueMeta.cls}">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:0.65rem;">
+          <div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.35rem; align-items:center; margin-bottom:4px;">
+              <span class="tag tag-navy">${escapeHtml(a.topic || "Mathematics")}</span>
+              <span class="tag tag-gold">${a.totalMarks} Marks</span>
+              <span class="event-countdown-pill ${dueMeta.pillCls}">${escapeHtml(dueMeta.label)}</span>
+            </div>
+            <div style="font-family:var(--font-headline); font-weight:800; font-size:1.06rem; color:var(--on-surface);">${escapeHtml(a.title)}</div>
+            <div style="font-size:0.8rem; color:var(--on-surface-variant); margin-top:2px;">
+              Posted ${formatHumanDate(a.createdAt || todayISO())} · Due ${formatHumanDate(a.dueDate)} at ${escapeHtml(a.dueTime || "18:00")}
+            </div>
+          </div>
+          <div class="btn-row">
+            ${isMarked
+              ? `<button type="button" class="btn btn-ok btn-sm" onclick="openStudentAssignmentWorkspace('${a.id}')">🏆 View Marked Result (${sub.pct}%)</button>`
+              : sub
+                ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openStudentAssignmentWorkspace('${a.id}')">✏️ View / Edit Submission</button>`
+                : `<button type="button" class="btn btn-primary btn-sm" onclick="openStudentAssignmentWorkspace('${a.id}')">✏️ Write &amp; Submit Assignment</button>`
+            }
+          </div>
+        </div>
+
+        <div class="asgn-prompt-box" style="max-height:110px; overflow-y:auto; font-size:0.84rem;">${escapeHtml(a.instructions)}</div>
+
+        ${isMarked ? `
+          <div class="asgn-feedback-box">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">
+              <strong style="font-family:var(--font-headline); font-size:0.96rem; color:var(--secondary);">🏆 Marked Score: ${sub.score} / ${a.totalMarks} (${sub.pct}%)</strong>
+              <span class="tag tag-ok">Marked ${formatHumanDate(sub.markedAt || todayISO())}</span>
+            </div>
+            <div style="font-size:0.86rem; white-space:pre-wrap;">${escapeHtml(sub.feedback || "")}</div>
+            ${renderBreakdownHTML(sub.aiBreakdown)}
+          </div>
+        ` : ``}
+      </div>
+    `;
+  }).join("");
+}
+
+async function openStudentAssignmentWorkspace(asgnId) {
+  if (isDemoMode()) {
+    openDemoLockModal("Assignment Submission Workspace", "Student Assignment");
+    return;
+  }
+  const asgn = (appState.assignments || []).find(a => a.id === asgnId);
+  const ws = document.getElementById("stu-asgn-workspace");
+  if (!asgn || !ws) return;
+
+  activeStudentAsgnId = asgn.id;
+  const sub = getStudentSubmissionForAssignment(asgn.id, activeStudentId);
+  const isMarked = sub && sub.status === "marked";
+  pendingSubmissionPhotos = sub ? await loadSubmissionPhotos(sub.id) : [];
+
+  const mathKeys = ["²", "³", "√(", "π", "±", "≤", "≥", "≠", "÷", "×", "∫", "θ", "°", "⇒", "∴"];
+
+  ws.classList.remove("hidden");
+  ws.innerHTML = `
+    <div class="panel" style="border:2px solid var(--primary); border-top:5px solid #e8b849;">
+      <div class="reader-header">
+        <div>
+          <span class="tag tag-navy">${escapeHtml(asgn.topic || "Mathematics")}</span>
+          <span class="tag tag-gold">${asgn.totalMarks} Marks</span>
+          <span class="tag">Due ${formatHumanDate(asgn.dueDate)} · ${escapeHtml(asgn.dueTime || "18:00")}</span>
+          <h3 style="margin:6px 0 0; font-family:var(--font-headline); font-size:1.18rem; color:var(--on-surface);">${escapeHtml(asgn.title)}</h3>
+        </div>
+        <div class="btn-row">
+          ${asgn.driveUrl ? `<a class="btn btn-gold btn-sm" href="${escapeHtml(asgn.driveUrl)}" target="_blank" rel="noopener">📎 Open Worksheet PDF ↗</a>` : ``}
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeStudentAssignmentWorkspace()">Close</button>
+        </div>
+      </div>
+
+      <div class="figure-label">Assignment Questions &amp; Instructions</div>
+      <div class="asgn-prompt-box" style="margin-bottom:var(--space-md);">${escapeHtml(asgn.instructions)}</div>
+
+      ${isMarked ? `
+        <div class="asgn-feedback-box" style="margin-bottom:var(--space-md);">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <strong style="font-family:var(--font-headline); font-size:1.08rem; color:var(--secondary);">🏆 Final Grade: ${sub.score} / ${asgn.totalMarks} (${sub.pct}%)</strong>
+            <span class="tag tag-ok">Marked on ${formatHumanDate(sub.markedAt || todayISO())}</span>
+          </div>
+          <div style="font-size:0.88rem; white-space:pre-wrap; line-height:1.6;">${escapeHtml(sub.feedback || "")}</div>
+          ${renderBreakdownHTML(sub.aiBreakdown)}
+        </div>
+        <div class="figure-label">Your Submitted Working (Locked After Marking)</div>
+        <div class="asgn-prompt-box">${sub.answerText ? escapeHtml(sub.answerText) : "<em>Submitted via handwritten working photos below.</em>"}</div>
+        <div id="stu-ws-photo-preview" class="asgn-photo-grid"></div>
+      ` : `
+        <form class="form-grid" onsubmit="submitStudentAssignment(event, '${asgn.id}')">
+          <div class="field">
+            <label for="stu-asgn-answer">Write Your Working &amp; Final Answers</label>
+            <div class="math-keypad-bar" aria-label="Quick Math Symbols">
+              ${mathKeys.map(sym => `<button type="button" class="math-key-btn" onclick="insertMathSymbol('${sym}')">${sym}</button>`).join("")}
+            </div>
+            <textarea id="stu-asgn-answer" style="min-height:190px; font-family:var(--font-body); line-height:1.65;" placeholder="Q1) 2x² - 7x + 3 = 0&#10;(2x - 1)(x - 3) = 0&#10;x = 0.5 or x = 3&#10;&#10;Show clear step-by-step working for every question...">${escapeHtml(sub ? (sub.answerText || "") : "")}</textarea>
+          </div>
+
+          <div class="field">
+            <label>Optional: Snap or Attach Photos of Handwritten Working (Max 2 Photos)</label>
+            <div class="btn-row">
+              <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                📷 Add Working Photo (Camera / Gallery)
+                <input type="file" accept="image/*" multiple onchange="handleStudentPhotoUpload(event)" class="hidden">
+              </label>
+              <span style="font-size:0.78rem; color:var(--on-surface-variant);">Photos are automatically compressed so they upload fast on mobile data.</span>
+            </div>
+            <div id="stu-ws-photo-preview" class="asgn-photo-grid"></div>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" id="btn-submit-stu-asgn">${sub ? "✅ Update & Resubmit Assignment" : "✅ Post / Submit Assignment to Tutor"}</button>
+            <button type="button" class="btn btn-secondary" onclick="closeStudentAssignmentWorkspace()">Close</button>
+          </div>
+        </form>
+      `}
+    </div>
+  `;
+
+  renderStudentWorkspacePhotos(isMarked);
+  ws.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function closeStudentAssignmentWorkspace() {
+  activeStudentAsgnId = null;
+  pendingSubmissionPhotos = [];
+  const ws = document.getElementById("stu-asgn-workspace");
+  if (ws) {
+    ws.innerHTML = "";
+    ws.classList.add("hidden");
+  }
+}
+
+function insertMathSymbol(sym) {
+  const ta = document.getElementById("stu-asgn-answer");
+  if (!ta) return;
+  const start = ta.selectionStart || 0;
+  const end = ta.selectionEnd || 0;
+  ta.value = ta.value.slice(0, start) + sym + ta.value.slice(end);
+  ta.focus();
+  ta.selectionStart = ta.selectionEnd = start + sym.length;
+}
+
+async function handleStudentPhotoUpload(e) {
+  const files = Array.from(e.target.files || []);
+  e.target.value = "";
+  if (!files.length) return;
+  const remaining = 2 - pendingSubmissionPhotos.length;
+  if (remaining <= 0) {
+    showToast("Maximum 2 photos per assignment. Remove one first to add another.");
+    return;
+  }
+  const toProcess = files.slice(0, remaining);
+  showToast("Compressing working photo…");
+  for (const file of toProcess) {
+    try {
+      const dataUrl = await compressImageFileToDataUrl(file, 1050, 0.68);
+      pendingSubmissionPhotos.push(dataUrl);
+    } catch (err) {
+      showToast("Could not read one of the selected images.");
+    }
+  }
+  renderStudentWorkspacePhotos(false);
+  showToast(`📷 Attached ${pendingSubmissionPhotos.length} working photo(s).`);
+}
+
+function removePendingSubmissionPhoto(idx) {
+  pendingSubmissionPhotos.splice(idx, 1);
+  renderStudentWorkspacePhotos(false);
+}
+
+function renderStudentWorkspacePhotos(readOnly) {
+  const wrap = document.getElementById("stu-ws-photo-preview");
+  if (!wrap) return;
+  if (!pendingSubmissionPhotos.length) {
+    wrap.innerHTML = "";
+    return;
+  }
+  wrap.innerHTML = pendingSubmissionPhotos.map((pUrl, idx) => `
+    <div class="asgn-photo-thumb" onclick="openRawImageLightbox('${pUrl}', 'My Handwritten Working — Page ${idx + 1}')">
+      <img src="${pUrl}" alt="Working page ${idx + 1}">
+      ${!readOnly ? `<button type="button" class="asgn-photo-remove" onclick="event.stopPropagation(); removePendingSubmissionPhoto(${idx})" title="Remove photo">×</button>` : ``}
+    </div>
+  `).join("");
+}
+
+async function submitStudentAssignment(e, asgnId) {
+  e.preventDefault();
+  if (isDemoMode()) {
+    openDemoLockModal("Assignment Submission", "Student Assignment");
+    return;
+  }
+  const asgn = (appState.assignments || []).find(a => a.id === asgnId);
+  if (!asgn || !activeStudentId) return;
+
+  const answerText = (document.getElementById("stu-asgn-answer")?.value || "").trim();
+  if (!answerText && pendingSubmissionPhotos.length === 0) {
+    showToast("Please type your answers or attach a photo of your handwritten working before submitting.");
+    return;
+  }
+
+  const btn = document.getElementById("btn-submit-stu-asgn");
+  if (btn) { btn.disabled = true; btn.textContent = "Submitting…"; }
+
+  try {
+    if (!Array.isArray(appState.assignmentSubmissions)) appState.assignmentSubmissions = [];
+    const existingIdx = appState.assignmentSubmissions.findIndex(
+      s => s.assignmentId === asgn.id && s.studentId === activeStudentId
+    );
+    const subId = existingIdx !== -1 ? appState.assignmentSubmissions[existingIdx].id : uid("sub");
+
+    const [y, m, d] = (asgn.dueDate || todayISO()).split("-").map(Number);
+    const [hh, mm] = (asgn.dueTime || "23:59").split(":").map(Number);
+    const dueDt = new Date(y, (m || 1) - 1, d || 1, hh || 23, mm || 59, 0);
+    const now = new Date();
+    const isLate = now.getTime() > dueDt.getTime();
+    const stamp = `${formatHumanDate(todayISO())} · ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+    await saveSubmissionPhotos(subId, pendingSubmissionPhotos);
+
+    const record = {
+      id: subId,
+      assignmentId: asgn.id,
+      studentId: activeStudentId,
+      answerText,
+      hasPhotos: pendingSubmissionPhotos.length > 0,
+      photoCount: pendingSubmissionPhotos.length,
+      submittedAt: stamp,
+      isLate,
+      status: "submitted",
+      totalMarks: asgn.totalMarks
+    };
+
+    if (existingIdx !== -1) appState.assignmentSubmissions[existingIdx] = record;
+    else appState.assignmentSubmissions.unshift(record);
+
+    awardSparkPoints(20, "asgn-sub-" + asgn.id);
+    persistState();
+    closeStudentAssignmentWorkspace();
+    renderStudentPortalAll();
+    showToast("✅ Assignment posted to your tutor for marking! (+20 Spark Points)");
+    launchMathSparkles();
+  } catch (err) {
+    console.error("Submission error:", err);
+    showToast("Could not submit assignment. Check your connection and try again.");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "✅ Post / Submit Assignment to Tutor"; }
+  }
+}
+
+
 function renderAll() {
   populateStudentSelects();
   renderOverview();
@@ -8702,6 +10389,10 @@ function renderAll() {
   renderSettings();
   renderTopicsCovered();
   renderAdminEvents();
+  renderAdminAssignments();
+  if (adminAsgnTab === 'marking') renderAdminSubmissions();
+  updateAdminGeminiStatusUI();
+  updateAssignmentNavBadges();
   updateNotifBellUI();
 }
 
@@ -8833,6 +10524,8 @@ window.addEventListener("DOMContentLoaded", () => {
   });
   const evDateEl = document.getElementById("ev-date");
   if (evDateEl) evDateEl.value = addDaysISO(todayISO(), 1);
+  const asgnDueEl = document.getElementById("asgn-due-date");
+  if (asgnDueEl) asgnDueEl.value = addDaysISO(todayISO(), 3);
   const feeEndEl = document.getElementById("fee-end-date");
   if (feeEndEl) feeEndEl.value = addOneMonthMinusOneDay(todayISO());
   const attWeek = document.getElementById("att-week");
