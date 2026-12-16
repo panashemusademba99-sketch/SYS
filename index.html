@@ -2326,6 +2326,110 @@
       .notif-bell-btn, .notif-modal-backdrop, .events-countdown-panel { display: none !important; }
     }
 
+  
+    /* =========================================================================
+       DEMO BROWSE-ONLY LOCKED PLACEHOLDERS & ENROLLMENT GATE MODAL
+       ========================================================================= */
+    .demo-banner-bar {
+      background: linear-gradient(90deg, #112240 0%, #1d355e 100%);
+      color: #ffffff;
+      border: 1.5px solid #e8b849;
+      border-radius: 14px;
+      padding: 0.85rem 1.15rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: 0 6px 20px rgba(15, 29, 56, 0.14);
+    }
+    .locked-visual-stage {
+      position: relative;
+      width: 100%;
+      min-height: 255px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(232, 184, 73, 0.16), transparent 48%),
+        radial-gradient(circle at 82% 78%, rgba(37, 99, 235, 0.18), transparent 50%),
+        linear-gradient(135deg, #0d1930 0%, #14274a 55%, #19325c 100%);
+      border-radius: 12px;
+      border: 1.5px dashed rgba(232, 184, 73, 0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.65rem 1.25rem;
+      color: #f8fafc;
+      gap: 0.55rem;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .locked-visual-stage.compact {
+      min-height: 175px;
+      padding: 1.15rem 1rem;
+    }
+    .locked-visual-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(232, 184, 73, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(232, 184, 73, 0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+    .locked-visual-stage > * { position: relative; z-index: 1; }
+    .locked-padlock-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: rgba(232, 184, 73, 0.16);
+      border: 2px solid #e8b849;
+      display: grid;
+      place-items: center;
+      font-size: 1.45rem;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+    .locked-mini-thumb {
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 80% 20%, rgba(232, 184, 73, 0.18), transparent 55%),
+        linear-gradient(135deg, #0f1d38 0%, #1a3159 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: #f6d57f;
+      padding: 0.5rem;
+      text-align: center;
+    }
+    .locked-mini-thumb .lock-ico {
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+    .locked-mini-thumb .lock-lbl {
+      font-family: var(--font-headline);
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .locked-qc-box {
+      margin-top: 0.85rem;
+      padding: 0.95rem 1.1rem;
+      background: var(--surface-container);
+      border: 1.5px dashed var(--outline);
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
   </style>
 </head>
 <body>
@@ -2490,8 +2594,8 @@
         <button type="submit" class="btn btn-primary" style="flex:1;">Sign In to Student Portal</button>
       </div>
       <div style="border-top:var(--hairline); padding-top:var(--space-md); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
-        <span style="font-size:0.84rem; color:var(--on-surface-variant);">Want to preview the student experience immediately?</span>
-        <button type="button" class="btn btn-gold btn-sm" onclick="launchDemoStudent()">Try Demo Student</button>
+        <span style="font-size:0.84rem; color:var(--on-surface-variant);">Want to explore the portal layout first? (Resources &amp; infographics stay locked)</span>
+        <button type="button" class="btn btn-gold btn-sm" onclick="launchDemoStudent()">Browse Demo Tour</button>
       </div>
     </form>
 
@@ -2632,6 +2736,17 @@
     <div id="admin-impersonate-bar" class="status-banner ok hidden no-print">
       <span id="impersonate-label">Previewing Student Portal</span>
       <button class="btn btn-primary btn-sm" onclick="exitStudentPreview()">Return to Admin Dashboard</button>
+    </div>
+
+    <!-- Persistent Demo Browse-Only Banner -->
+    <div id="demo-browse-banner" class="demo-banner-bar hidden no-print">
+      <div>
+        <div style="font-family:var(--font-headline); font-weight:800; font-size:0.92rem; color:#f3d27c;">🔒 Demo Browse-Only Tour</div>
+        <div style="font-size:0.82rem; color:rgba(255,255,255,0.88);">You can browse all portal sections and resource titles, but infographics, past papers, videos, guides, and downloads are locked for enrolled Mathematics Clinic students.</div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-gold btn-sm" onclick="goToStudentLoginFromDemo()">Sign In with Student ID</button>
+      </div>
     </div>
 
     <!-- Student: Dashboard -->
@@ -2790,7 +2905,7 @@
           <p class="section-sub">Official Mathematics Clinic academic report ready for printing or PDF export.</p>
         </div>
         <div class="btn-row">
-          <button class="btn btn-gold" onclick="window.print()">Print / Save PDF</button>
+          <button class="btn btn-gold" onclick="printStudentReportCard()">Print / Save PDF</button>
           <button class="btn btn-secondary" onclick="downloadReportText(activeStudentId)">Download .TXT</button>
         </div>
       </div>
@@ -3593,6 +3708,28 @@
   </div>
 </div>
 
+<div class="pwa-modal-backdrop hidden no-print" id="demo-lock-modal" role="dialog" aria-modal="true" aria-labelledby="demo-lock-title" onclick="if (event.target === this) closeDemoLockModal()">
+  <div class="pwa-modal-card">
+    <div style="display:flex; align-items:center; gap:0.85rem; margin-bottom:0.85rem;">
+      <div class="locked-padlock-circle" style="width:48px; height:48px; font-size:1.25rem; flex-shrink:0; background:#112240; color:#f3d27c;">🔒</div>
+      <div>
+        <div class="figure-label" style="margin-bottom:2px; color:#9a6b16;">Enrolled Students Only</div>
+        <h3 id="demo-lock-title" style="margin:0; font-family:var(--font-headline); font-size:1.12rem; color:var(--on-surface);">Content Locked in Demo Tour</h3>
+      </div>
+    </div>
+    <p id="demo-lock-desc" style="margin:0 0 1rem; font-size:0.9rem; color:var(--on-surface-variant);">
+      Viewing infographics, opening Google Drive past papers, watching concept videos, and downloading study materials require an active Mathematics Clinic Student ID &amp; PIN.
+    </p>
+    <div class="status-banner" style="margin-bottom:1rem; font-size:0.84rem;">
+      <span>Already enrolled? Sign in with your <strong>Student ID</strong> (e.g. MC-101) and <strong>4-digit PIN</strong> from your tutor to unlock full access.</span>
+    </div>
+    <div class="btn-row" style="justify-content:flex-end;">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeDemoLockModal()">Continue Browsing</button>
+      <button type="button" class="btn btn-gold btn-sm" onclick="goToStudentLoginFromDemo()">Sign In with Student ID →</button>
+    </div>
+  </div>
+</div>
+
 <div class="pwa-modal-backdrop hidden no-print" id="pwa-install-modal" role="dialog" aria-modal="true" aria-labelledby="pwa-modal-title" onclick="if (event.target === this) closeInstallModal()">
   <div class="pwa-modal-card">
     <div class="pwa-modal-head">
@@ -4224,6 +4361,7 @@ let sparkShowAns = false;
 
 function renderMathSparks() {
   const sp = DAILY_MATH_SPARKS[sparkIdx];
+  const locked = isGuestOrDemo();
   const html = `
     <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">
       <div>
@@ -4234,12 +4372,17 @@ function renderMathSparks() {
     </div>
     <div class="spark-eq">${escapeHtml(sp.q)}</div>
     <div class="btn-row">
-      <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSparkHint()">💡 ${sparkShowHint ? "Hide Hint" : "Show Hint"}</button>
-      <button type="button" class="btn btn-gold btn-sm" onclick="toggleSparkAns(event)">✨ ${sparkShowAns ? "Hide Solution" : "Reveal Solution"}</button>
-      <button type="button" class="btn btn-primary btn-sm" onclick="nextMathSpark()">Next Challenge →</button>
+      ${locked ? `
+        <button type="button" class="btn btn-secondary btn-sm" onclick="openDemoLockModal('Daily Math Spark Hint & Worked Solution', 'Worked Solution')">🔒 Sign In for Hint &amp; Solution</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="nextMathSpark()">Browse Next →</button>
+      ` : `
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSparkHint()">💡 ${sparkShowHint ? "Hide Hint" : "Show Hint"}</button>
+        <button type="button" class="btn btn-gold btn-sm" onclick="toggleSparkAns(event)">✨ ${sparkShowAns ? "Hide Solution" : "Reveal Solution"}</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="nextMathSpark()">Next Challenge →</button>
+      `}
     </div>
-    ${sparkShowHint ? `<div class="spark-hint"><strong>Hint:</strong> ${escapeHtml(sp.hint)}</div>` : ``}
-    ${sparkShowAns ? `<div class="spark-answer"><strong>Solution:</strong> ${escapeHtml(sp.ans)}</div>` : ``}
+    ${!locked && sparkShowHint ? `<div class="spark-hint"><strong>Hint:</strong> ${escapeHtml(sp.hint)}</div>` : ``}
+    ${!locked && sparkShowAns ? `<div class="spark-answer"><strong>Solution:</strong> ${escapeHtml(sp.ans)}</div>` : ``}
   `;
   ["auth-spark-card", "stu-spark-card"].forEach(id => {
     const el = document.getElementById(id);
@@ -4248,12 +4391,15 @@ function renderMathSparks() {
 }
 
 function toggleSparkHint() {
+  if (isGuestOrDemo()) { openDemoLockModal("Daily Math Spark Hint", "Worked Hint"); return; }
   sparkShowHint = !sparkShowHint;
   renderMathSparks();
+  renderInfographicSpotlights();
   renderInfographicSpotlights();
 }
 
 function toggleSparkAns(ev) {
+  if (isGuestOrDemo()) { openDemoLockModal("Daily Math Spark Solution", "Worked Solution"); return; }
   sparkShowAns = !sparkShowAns;
   renderMathSparks();
   if (sparkShowAns) {
@@ -4402,6 +4548,78 @@ function getConceptVideos() {
   return Array.isArray(appState.conceptVideos) ? appState.conceptVideos : [];
 }
 
+function isDemoMode() {
+  return sessionRole === "student" && activeStudentId === DEMO_STUDENT_ID;
+}
+
+function isGuestOrDemo() {
+  return sessionRole !== "admin" && (sessionRole === null || activeStudentId === DEMO_STUDENT_ID);
+}
+
+function openDemoLockModal(itemTitle, categoryLabel) {
+  const modal = document.getElementById("demo-lock-modal");
+  const titleEl = document.getElementById("demo-lock-title");
+  const descEl = document.getElementById("demo-lock-desc");
+  if (!modal) {
+    showToast("🔒 Locked in Demo Mode — sign in with your Student ID to unlock.");
+    return;
+  }
+  const cat = categoryLabel || "Study Material";
+  if (titleEl) titleEl.textContent = `${cat} Locked in Demo Mode`;
+  if (descEl) {
+    descEl.innerHTML = itemTitle
+      ? `<strong>${escapeHtml(itemTitle)}</strong> is reserved for enrolled Mathematics Clinic learners. You are currently in the browse-only Demo Tour — sign in with your Student ID and 4-digit PIN to view, zoom, watch, or download.`
+      : `Viewing infographics, opening Google Drive past papers, watching concept videos, and downloading study materials require an active Mathematics Clinic Student ID &amp; PIN.`;
+  }
+  modal.classList.remove("hidden");
+}
+
+function closeDemoLockModal() {
+  const modal = document.getElementById("demo-lock-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function goToStudentLoginFromDemo() {
+  closeDemoLockModal();
+  if (sessionRole !== null) signOut();
+  switchAuthTab("student");
+  const inp = document.getElementById("login-stu-id");
+  if (inp) {
+    inp.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => inp.focus(), 200);
+  }
+}
+
+function printStudentReportCard() {
+  if (isDemoMode()) {
+    openDemoLockModal("Monthly Report Card Export", "Report Card PDF");
+    return;
+  }
+  window.print();
+}
+
+function buildLockedVisualStageHTML(item, compact) {
+  const safeTitle = escapeHtml(item.title || "Visual Infographic");
+  const safeLevel = escapeHtml(item.level || "O-Level / A-Level");
+  const safeTopic = escapeHtml(item.topic || "Mathematics");
+  return `
+    <div class="locked-visual-stage ${compact ? "compact" : ""}" onclick="openDemoLockModal('${safeTitle.replace(/'/g, "\\'")}', 'Visual Infographic')" title="Enrolled students only — click to sign in">
+      <div class="locked-padlock-circle">🔒</div>
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:0.35rem;">
+        <span class="tag tag-gold" style="background:rgba(232,184,73,0.18); color:#f6d57f; border-color:rgba(232,184,73,0.55);">${safeLevel}</span>
+        <span class="tag" style="background:rgba(255,255,255,0.1); color:#e2e8f0; border-color:rgba(255,255,255,0.22);">${safeTopic}</span>
+      </div>
+      <div style="font-family:var(--font-headline); font-weight:800; font-size:${compact ? "0.96rem" : "1.1rem"}; color:#ffffff; max-width:36ch;">
+        Visual Infographic Locked in Demo Mode
+      </div>
+      <div style="font-size:0.8rem; color:rgba(241,245,249,0.82); max-width:44ch;">
+        Sign in with your enrolled Student ID &amp; PIN to view, zoom, download this high-resolution chart, and complete the Quick Check.
+      </div>
+      <button type="button" class="btn btn-gold btn-sm" style="margin-top:0.2rem;" onclick="event.stopPropagation(); goToStudentLoginFromDemo();">Sign In to Unlock</button>
+    </div>
+  `;
+}
+
 const DEMO_REVIEWS_KEY = "math_clinic_demo_info_reviews_v1";
 const DEMO_GAMIFY_KEY = "math_clinic_demo_gamify_v1";
 let selectedInfographicId = { stu: "info-hire-purchase", adm: "info-hire-purchase" };
@@ -4465,6 +4683,7 @@ function awardSparkPoints(amount, reasonKey) {
 }
 
 function toggleInfographicBookmark(infoId, scope) {
+  if (scope === 'stu' && isDemoMode()) { openDemoLockModal('Bookmarks', 'Student Bookmarks'); return; }
   const g = getStudentGamification(activeStudentId || DEMO_STUDENT_ID);
   if (!Array.isArray(g.bookmarks)) g.bookmarks = [];
   const exists = g.bookmarks.includes(infoId);
@@ -4641,6 +4860,7 @@ function isInfographicReviewed(infoId, stuId) {
 }
 
 function setInfographicReviewed(infoId, reviewed, silent) {
+  if (isDemoMode()) { openDemoLockModal('Progress Tracking', 'Study Progress'); return; }
   const id = activeStudentId;
   if (!id) return;
   let current = [...getReviewedInfographicIds(id)];
@@ -4675,30 +4895,27 @@ function renderInfographicSpotlights() {
   const item = all[spotlightIdx];
   const img = resolveInfographicImage(item.url);
 
-  // 1. Login Gateway Teaser Card
+  // 1. Login Gateway Teaser Card (ALWAYS LOCKED — no real infographic image exposed before sign-in!)
   const authEl = document.getElementById("auth-info-spotlight");
   if (authEl) {
     authEl.innerHTML = `
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">
         <div>
-          <span class="tag tag-gold">🎨 Featured Visual Guide</span>
+          <span class="tag tag-gold">🎨 Visual Infographics Catalog</span>
           <span class="tag tag-navy">${escapeHtml(item.level)}</span>
+          <span class="tag tag-alert">🔒 Enrolled Only</span>
         </div>
-        <span style="font-size:0.76rem; font-weight:600; color:var(--on-surface-variant);">Visual ${spotlightIdx + 1} of ${all.length}</span>
+        <span style="font-size:0.76rem; font-weight:600; color:var(--on-surface-variant);">Topic ${spotlightIdx + 1} of ${all.length}</span>
       </div>
       <div class="info-spotlight-compact">
-        <div class="info-thumb-wrap" onclick="openInfographicLightbox('${item.id}')" title="Tap to zoom full-screen">
-          <img src="${escapeHtml(img.imgUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="if(this.dataset.fb){return;}this.dataset.fb='1';this.src='${escapeHtml(img.fallbackUrl)}';">
-          <span class="info-zoom-badge">🔍 Tap to Zoom</span>
-        </div>
+        ${buildLockedVisualStageHTML(item, true)}
         <div>
           <h3 style="margin:0 0 4px; font-family:var(--font-headline); font-size:1.05rem; color:var(--primary);">${escapeHtml(item.title)}</h3>
           <p style="margin:0 0 var(--space-sm); font-size:0.86rem; color:var(--on-surface-variant);">${escapeHtml(item.summary)}</p>
           <div class="btn-row">
-            <button type="button" class="btn btn-primary btn-sm" onclick="openInfographicLightbox('${item.id}')">🔍 Zoom Guide</button>
-            <button type="button" class="btn btn-gold btn-sm" onclick="launchDemoStudent(); setTimeout(() => { selectedInfographicId.stu = '${item.id}'; switchStudentModule('svault'); switchVaultTab('infographics', 'stu'); }, 40);">Try Quick Check →</button>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="cycleSpotlight(-1)" aria-label="Previous visual">←</button>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="cycleSpotlight(1)" aria-label="Next visual">→</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="launchDemoStudent(); setTimeout(() => { selectedInfographicId.stu = '${item.id}'; switchStudentModule('svault'); switchVaultTab('infographics', 'stu'); }, 40);">Browse Catalog Tour →</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="cycleSpotlight(-1)" aria-label="Previous topic">←</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="cycleSpotlight(1)" aria-label="Next topic">→</button>
           </div>
         </div>
       </div>
@@ -4708,6 +4925,36 @@ function renderInfographicSpotlights() {
   // 2. Student Dashboard Featured Visual Concept Spotlight
   const stuEl = document.getElementById("stu-info-spotlight");
   if (stuEl && sessionRole === "student") {
+    const isDemo = isDemoMode();
+    if (isDemo) {
+      stuEl.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">
+          <div>
+            <span class="tag tag-gold">🎨 Visual Concept Hub</span>
+            <span class="tag tag-navy">${escapeHtml(item.level)}</span>
+            <span class="tag tag-alert">🔒 Locked in Demo</span>
+          </div>
+          <div style="font-size:0.8rem; font-weight:700; color:var(--on-surface-variant);">
+            ${all.length} High-Yield Visual Infographics Available
+          </div>
+        </div>
+        <div class="info-spotlight-grid">
+          ${buildLockedVisualStageHTML(item, true)}
+          <div>
+            <h3 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); color:var(--primary);">${escapeHtml(item.title)}</h3>
+            <p style="margin:0 0 var(--space-md); font-size:0.9rem; color:var(--on-surface-variant);">${escapeHtml(item.summary)}</p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary btn-sm" onclick="selectedInfographicId.stu = '${item.id}'; switchStudentModule('svault'); switchVaultTab('infographics', 'stu');">Browse Infographics Catalog</button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="goToStudentLoginFromDemo()">🔒 Sign In to View</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="cycleSpotlight(-1)">← Prev</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="cycleSpotlight(1)">Next →</button>
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
     const reviewedIds = getReviewedInfographicIds();
     const revCount = all.filter(x => reviewedIds.includes(x.id)).length;
     const isRev = reviewedIds.includes(item.id);
@@ -4753,6 +5000,7 @@ function cycleSpotlight(step) {
 }
 
 function openInfographicLightbox(infoId) {
+  if (isGuestOrDemo()) { const it = getAllInfographics().find(x => x.id === infoId); openDemoLockModal(it ? it.title : 'Visual Infographic', 'Visual Infographic'); return; }
   const item = getAllInfographics().find(x => x.id === infoId);
   const lb = document.getElementById("info-lightbox");
   if (!item || !lb) return;
@@ -4797,6 +5045,7 @@ function closeInfographicLightbox() {
 }
 
 function previewInfographic(infoId, scope) {
+  if (scope === 'stu' && isDemoMode()) { const it = getAllInfographics().find(x => x.id === infoId); openDemoLockModal(it ? it.title : 'Visual Infographic', 'Visual Infographic'); return; }
   const item = getAllInfographics().find(x => x.id === infoId);
   const viewer = document.getElementById(scope + "-vault-viewer");
   if (!item || !viewer) return;
@@ -4867,6 +5116,7 @@ function previewInfographic(infoId, scope) {
 }
 
 function answerInfographicQuickCheck(infoId, chosenIdx, scope, ev) {
+  if (scope === 'stu' && isDemoMode()) { openDemoLockModal('Interactive Quick Check', 'Quick Check Quiz'); return; }
   const item = getAllInfographics().find(x => x.id === infoId);
   if (!item || !item.quickCheck) return;
   const qc = item.quickCheck;
@@ -5277,6 +5527,7 @@ function deleteCustomDriveResource(resId, btn) {
 }
 
 function previewConceptVideo(vidId, scope) {
+  if (scope === 'stu' && isDemoMode()) { const v0 = getConceptVideos().find(x => x.id === vidId); openDemoLockModal(v0 ? v0.title : 'Concept Video', 'Concept Video Lesson'); return; }
   const v = getConceptVideos().find(x => x.id === vidId);
   const viewer = document.getElementById(scope + "-vault-viewer");
   if (!v || !viewer) return;
@@ -5402,7 +5653,7 @@ function getDemoDatasets() {
 
 function launchDemoStudent() {
   enterStudentSession(DEMO_STUDENT_ID, false);
-  showToast("Viewing Demo Student Portal (Read-Only Preview · Full Google Drive Vault Access)");
+  showToast("🔒 Demo Browse Tour — Explore the layout! All infographics, papers & videos are locked for enrolled students.");
 }
 
 async function handleAdminLogin(e) {
@@ -5456,6 +5707,8 @@ function signOut() {
 function updateShellVisibility() {
   document.getElementById("auth-gateway").classList.toggle("hidden", sessionRole !== null);
   document.getElementById("student-shell").classList.toggle("hidden", sessionRole !== "student");
+  const demoBarEl = document.getElementById("demo-browse-banner");
+  if (demoBarEl && sessionRole !== "student") demoBarEl.classList.add("hidden");
   document.getElementById("admin-shell").classList.toggle("hidden", sessionRole !== "admin");
   document.getElementById("hdr-signout-btn").classList.toggle("hidden", sessionRole === null);
 
@@ -5488,6 +5741,8 @@ function updateShellVisibility() {
       if (avatarEl) avatarEl.textContent = initials;
       const bar = document.getElementById("admin-impersonate-bar");
       if (bar) bar.classList.toggle("hidden", !adminPreviewingStudent);
+      const demoBar = document.getElementById("demo-browse-banner");
+      if (demoBar) demoBar.classList.toggle("hidden", !isDemoMode());
       const impLbl = document.getElementById("impersonate-label");
       if (impLbl) impLbl.textContent = `Admin Preview Mode: Viewing portal as ${stu.name} (${stu.code})`;
     }
@@ -5546,11 +5801,14 @@ function renderStudentPortalAll() {
     <div class="status-banner" style="background:var(--background);">
       <div>
         <span class="tag tag-navy">${f.level}</span>
+        ${isDemo ? `<span class="tag tag-alert">🔒 Locked</span>` : ``}
         <div style="font-weight:600; margin-top:2px;">${f.title}</div>
       </div>
       <div class="btn-row">
-        <button class="btn btn-primary btn-sm" onclick="switchStudentModule('svault'); previewDriveResource('${f.id}','folder','stu')">Browse</button>
-        <a class="btn btn-secondary btn-sm" href="https://drive.google.com/drive/folders/${f.driveId}" target="_blank" rel="noopener">Open Drive</a>
+        ${isDemo
+          ? `<button class="btn btn-secondary btn-sm" onclick="openDemoLockModal('${escapeHtml(f.title).replace(/'/g, "\'")}', 'Google Drive Archive')">🔒 Enrolled Only</button>`
+          : `<button class="btn btn-primary btn-sm" onclick="switchStudentModule('svault'); previewDriveResource('${f.id}','folder','stu')">Browse</button><a class="btn btn-secondary btn-sm" href="https://drive.google.com/drive/folders/${f.driveId}" target="_blank" rel="noopener">Open Drive</a>`
+        }
       </div>
     </div>
   `).join("");
@@ -5732,8 +5990,9 @@ function switchVaultTab(tab, scope) {
   if (stuProg && scope === "stu") stuProg.classList.toggle("hidden", tab !== "infographics");
   const hpPanel = document.getElementById(scope + "-hp-panel");
   if (hpPanel) {
-    hpPanel.classList.toggle("hidden", tab !== "studio");
-    if (tab === "studio") calcHP(scope === "stu" ? "s" : "a");
+    const hideHp = tab !== "studio" || (scope === "stu" && isDemoMode());
+    hpPanel.classList.toggle("hidden", hideHp);
+    if (!hideHp) calcHP(scope === "stu" ? "s" : "a");
   }
   if (scope === "stu") {
     const tEl = document.getElementById("svault-main-title");
@@ -5762,6 +6021,7 @@ function renderVault(scope) {
   const tab = vaultTab[scope];
   const listEl = document.getElementById(scope + "-vault-list");
   if (!listEl) return;
+  const isDemo = scope === "stu" && isDemoMode();
   const q = (document.getElementById((scope === "stu" ? "svault-search" : "avault-search"))?.value || "").toLowerCase();
   const lvl = document.getElementById((scope === "stu" ? "svault-level" : "avault-level"))?.value || "ALL";
   const topicFilter = document.getElementById((scope === "stu" ? "svault-topic" : "avault-topic"))?.value || "ALL";
@@ -5793,6 +6053,84 @@ function renderVault(scope) {
     let activeItem = filteredInfos.find(x => x.id === selectedInfographicId[scope]) || filteredInfos[0];
     selectedInfographicId[scope] = activeItem.id;
 
+    // STRICT DEMO BROWSE-ONLY MODE: NO INFOGRAPHIC IMAGES RENDERED AT ALL!
+    if (isDemo) {
+      const safeTitleArg = escapeHtml(activeItem.title).replace(/'/g, "\\'");
+      listEl.innerHTML = `
+        <div class="info-master-detail" id="${scope}-active-session-anchor">
+          <div class="active-session-card">
+            <div class="active-session-toolbar">
+              <span class="session-live-label">
+                <span class="tag tag-alert">🔒 DEMO TOUR</span>
+                <span>Preview Locked · ${escapeHtml(activeItem.level)}</span>
+              </span>
+              <div class="session-action-links">
+                <button type="button" class="session-icon-btn" onclick="openDemoLockModal('${safeTitleArg}', 'Visual Infographic')">🔒 Zoom</button>
+                <button type="button" class="session-icon-btn" onclick="openDemoLockModal('${safeTitleArg}', 'Visual Infographic Download')">🔒 Download</button>
+                <button type="button" class="session-icon-btn" onclick="openDemoLockModal('${safeTitleArg}', 'Bookmarks')">🔒 Bookmark</button>
+              </div>
+            </div>
+
+            <div style="padding:1rem;">
+              ${buildLockedVisualStageHTML(activeItem, false)}
+            </div>
+
+            <div class="active-session-body">
+              <div>
+                <div style="display:flex; flex-wrap:wrap; gap:0.35rem; margin-bottom:0.35rem;">
+                  <span class="tag tag-navy">${escapeHtml(activeItem.level)}</span>
+                  <span class="tag tag-gold">${escapeHtml(activeItem.topic)}</span>
+                  <span class="tag tag-alert">🔒 Enrolled Students Only</span>
+                </div>
+                <h3 style="margin:0; font-family:var(--font-headline); font-size:1.18rem; font-weight:800; color:var(--on-surface);">${escapeHtml(activeItem.title)}</h3>
+                <p style="margin:4px 0 0; font-size:0.86rem; color:var(--on-surface-variant);">${escapeHtml(activeItem.summary)}</p>
+              </div>
+
+              <div class="locked-qc-box">
+                <div>
+                  <div style="font-family:var(--font-headline); font-weight:800; font-size:0.88rem; color:var(--on-surface);">🔒 1-Question Quick Check &amp; Spark Points</div>
+                  <div style="font-size:0.78rem; color:var(--on-surface-variant);">Sign in with your enrolled Student ID to view the infographic and test yourself for +10 Spark Points.</div>
+                </div>
+                <button type="button" class="btn btn-gold btn-sm" onclick="goToStudentLoginFromDemo()">Sign In to Unlock</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="starter-pack-panel">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
+              <div>
+                <h3 style="margin:0; font-family:var(--font-headline); font-size:1.1rem; font-weight:800; color:var(--on-surface);">The O-Level &amp; A-Level Starter Pack</h3>
+                <div style="font-size:0.8rem; color:var(--on-surface-variant); margin-top:2px;">Browse Catalog (${filteredInfos.length} Locked Visual Topic${filteredInfos.length === 1 ? "" : "s"})</div>
+              </div>
+              <span class="tag tag-alert">🔒 Demo</span>
+            </div>
+
+            <div class="starter-pack-grid">
+              ${filteredInfos.map(item => {
+                const isSel = item.id === activeItem.id;
+                return `
+                  <article class="starter-mini-card ${isSel ? "selected" : ""}" onclick="selectInfographicForStage('${item.id}', '${scope}')">
+                    <div class="starter-mini-thumb">
+                      <div class="locked-mini-thumb">
+                        <span class="lock-ico">🔒</span>
+                        <span class="lock-lbl">${escapeHtml(item.level)} · Locked</span>
+                      </div>
+                    </div>
+                    <div class="starter-mini-meta">
+                      <div class="starter-mini-title">${escapeHtml(item.title)}</div>
+                      <div class="starter-mini-sub">${escapeHtml(item.level)} · ${escapeHtml((item.code || item.topic || "").split("·")[0].trim())}</div>
+                    </div>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    // FULL ENROLLED STUDENT / ADMIN EXPERIENCE
     const img = resolveInfographicImage(activeItem.url);
     const isStudent = scope === "stu";
     const reviewedIds = isStudent ? getReviewedInfographicIds() : [];
@@ -5946,21 +6284,24 @@ function renderVault(scope) {
     listEl.innerHTML = filteredVids.map(v => {
       const parsed = parseVideoUrl(v.url);
       const openUrl = parsed ? parsed.openUrl : v.url;
+      const safeTitle = escapeHtml(v.title).replace(/'/g, "\\'");
       return `
         <article class="figure-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:var(--space-sm);">
           <div>
             <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); margin-bottom:var(--space-xs);">
               <span class="tag tag-navy">${escapeHtml(v.level)}</span>
               <span class="tag tag-gold">${escapeHtml(v.topic)}</span>
-              <span class="tag tag-ok">${escapeHtml(v.provider || "Video")}</span>
+              ${isDemo ? `<span class="tag tag-alert">🔒 Locked</span>` : `<span class="tag tag-ok">${escapeHtml(v.provider || "Video")}</span>`}
               ${v.duration ? `<span class="tag">${escapeHtml(v.duration)}</span>` : ``}
             </div>
             <h3 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); font-size:1.05rem; color:var(--primary);">${escapeHtml(v.title)}</h3>
-            <p style="margin:0; font-size:0.86rem; color:var(--on-surface-variant);">${escapeHtml(v.notes ? (v.notes.length > 130 ? v.notes.slice(0, 130) + "…" : v.notes) : "Concept explanation lesson video.")}</p>
+            <p style="margin:0; font-size:0.86rem; color:var(--on-surface-variant);">${isDemo ? "Concept video lesson &amp; formula notes — sign in with your Student ID to watch." : escapeHtml(v.notes ? (v.notes.length > 130 ? v.notes.slice(0, 130) + "…" : v.notes) : "Concept explanation lesson video.")}</p>
           </div>
           <div class="btn-row" style="margin-top:var(--space-xs);">
-            <button class="btn btn-primary btn-sm" onclick="previewConceptVideo('${v.id}','${scope}')">▶ Watch Video</button>
-            <a class="btn btn-secondary btn-sm" href="${escapeHtml(openUrl)}" target="_blank" rel="noopener">Open ↗</a>
+            ${isDemo
+              ? `<button class="btn btn-secondary btn-sm" onclick="openDemoLockModal('${safeTitle}', 'Concept Video Lesson')">🔒 Enrolled Students Only</button>`
+              : `<button class="btn btn-primary btn-sm" onclick="previewConceptVideo('${v.id}','${scope}')">▶ Watch Video</button><a class="btn btn-secondary btn-sm" href="${escapeHtml(openUrl)}" target="_blank" rel="noopener">Open ↗</a>`
+            }
             ${scope === "adm" ? `<button class="btn btn-secondary btn-sm" onclick="editConceptVideo('${v.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteConceptVideo('${v.id}', this)">Remove</button>` : ``}
           </div>
         </article>
@@ -5987,24 +6328,30 @@ function renderVault(scope) {
   }
 
   if (tab === "folders") {
-    listEl.innerHTML = filtered.map(f => `
+    listEl.innerHTML = filtered.map(f => {
+      const safeTitle = escapeHtml(f.title).replace(/'/g, "\\'");
+      return `
       <article class="figure-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:var(--space-sm);">
         <div>
           <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); margin-bottom:var(--space-xs);">
             <span class="tag tag-navy">${escapeHtml(f.level)}</span>
             <span class="tag tag-gold">Drive Folder</span>
             <span class="tag">${escapeHtml(f.code || "Archive")}</span>
+            ${isDemo ? `<span class="tag tag-alert">🔒 Locked</span>` : ``}
           </div>
           <h3 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); font-size:1.05rem; color:var(--primary);">${escapeHtml(f.title)}</h3>
           <p style="margin:0; font-size:0.86rem; color:var(--on-surface-variant);">${escapeHtml(f.summary || "")}</p>
         </div>
         <div class="btn-row" style="margin-top:var(--space-xs);">
-          <button class="btn btn-primary btn-sm" onclick="previewDriveResource('${f.id}','folder','${scope}')">Browse Inside Portal</button>
-          <a class="btn btn-secondary btn-sm" href="https://drive.google.com/drive/folders/${f.driveId}" target="_blank" rel="noopener">Open in Drive ↗</a>
+          ${isDemo
+            ? `<button class="btn btn-secondary btn-sm" onclick="openDemoLockModal('${safeTitle}', 'Google Drive Folder')">🔒 Enrolled Students Only</button>`
+            : `<button class="btn btn-primary btn-sm" onclick="previewDriveResource('${f.id}','folder','${scope}')">Browse Inside Portal</button><a class="btn btn-secondary btn-sm" href="https://drive.google.com/drive/folders/${f.driveId}" target="_blank" rel="noopener">Open in Drive ↗</a>`
+          }
           ${scope === "adm" && String(f.id).startsWith("cdr-") ? `<button class="btn btn-danger btn-sm" onclick="deleteCustomDriveResource('${f.id}', this)">Remove</button>` : ``}
         </div>
       </article>
-    `).join("");
+    `;
+    }).join("");
   } else if (tab === "drivefiles") {
     listEl.innerHTML = filtered.map(f => {
       const openUrl = f.kind === "doc"
@@ -6013,6 +6360,7 @@ function renderVault(scope) {
       const dlUrl = f.kind === "doc"
         ? `https://docs.google.com/document/d/${f.driveId}/export?format=pdf`
         : `https://drive.google.com/uc?export=download&id=${f.driveId}`;
+      const safeTitle = escapeHtml(f.title).replace(/'/g, "\\'");
       return `
         <article class="figure-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:var(--space-sm);">
           <div>
@@ -6020,40 +6368,49 @@ function renderVault(scope) {
               <span class="tag tag-navy">${escapeHtml(f.level)}</span>
               <span class="tag tag-ok">${f.kind === "doc" ? "Google Doc" : "PDF Paper"}</span>
               <span class="tag">${escapeHtml(f.code || "Exam")}</span>
+              ${isDemo ? `<span class="tag tag-alert">🔒 Locked</span>` : ``}
             </div>
             <h3 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); font-size:1.03rem; color:var(--primary);">${escapeHtml(f.title)}</h3>
             <p style="margin:0; font-size:0.86rem; color:var(--on-surface-variant);">${escapeHtml(f.summary || "")}</p>
           </div>
           <div class="btn-row" style="margin-top:var(--space-xs);">
-            <button class="btn btn-primary btn-sm" onclick="previewDriveResource('${f.id}','${f.kind}','${scope}')">Read in Portal</button>
-            <a class="btn btn-gold btn-sm" href="${dlUrl}" target="_blank" rel="noopener">Download</a>
-            <a class="btn btn-secondary btn-sm" href="${openUrl}" target="_blank" rel="noopener">Drive ↗</a>
+            ${isDemo
+              ? `<button class="btn btn-secondary btn-sm" onclick="openDemoLockModal('${safeTitle}', 'Past Paper PDF')">🔒 Enrolled Students Only</button>`
+              : `<button class="btn btn-primary btn-sm" onclick="previewDriveResource('${f.id}','${f.kind}','${scope}')">Read in Portal</button><a class="btn btn-gold btn-sm" href="${dlUrl}" target="_blank" rel="noopener">Download</a><a class="btn btn-secondary btn-sm" href="${openUrl}" target="_blank" rel="noopener">Drive ↗</a>`
+            }
             ${scope === "adm" && String(f.id).startsWith("cdr-") ? `<button class="btn btn-danger btn-sm" onclick="deleteCustomDriveResource('${f.id}', this)">Remove</button>` : ``}
           </div>
         </article>
       `;
     }).join("");
   } else {
-    listEl.innerHTML = filtered.map(item => `
+    listEl.innerHTML = filtered.map(item => {
+      const safeTitle = escapeHtml(item.title).replace(/'/g, "\\'");
+      return `
       <article class="figure-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:var(--space-sm);">
         <div>
           <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); margin-bottom:var(--space-xs);">
             <span class="tag tag-navy">${escapeHtml(item.level)}</span>
             <span class="tag">${escapeHtml(item.code)}</span>
+            ${isDemo ? `<span class="tag tag-alert">🔒 Locked</span>` : ``}
           </div>
           <h3 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); font-size:1.05rem; color:var(--primary);">${escapeHtml(item.title)}</h3>
           <p style="margin:0; font-size:0.86rem; color:var(--on-surface-variant);">${escapeHtml(item.summary)}</p>
         </div>
         <div class="btn-row" style="margin-top:var(--space-xs);">
-          <button class="btn btn-primary btn-sm" onclick="previewTextGuide('${item.id}','${scope}')">Read Guide</button>
-          <button class="btn btn-secondary btn-sm" onclick="downloadTextGuide('${item.id}')">Download .TXT</button>
+          ${isDemo
+            ? `<button class="btn btn-secondary btn-sm" onclick="openDemoLockModal('${safeTitle}', 'Study Guide')">🔒 Enrolled Students Only</button>`
+            : `<button class="btn btn-primary btn-sm" onclick="previewTextGuide('${item.id}','${scope}')">Read Guide</button><button class="btn btn-secondary btn-sm" onclick="downloadTextGuide('${item.id}')">Download .TXT</button>`
+          }
         </div>
       </article>
-    `).join("");
+    `;
+    }).join("");
   }
 }
 
 function previewDriveResource(resId, kind, scope) {
+  if (scope === 'stu' && isDemoMode()) { const pl = kind === 'folder' ? getAllFolders() : getAllDriveFiles(); const it = pl.find(x => x.id === resId); openDemoLockModal(it ? it.title : 'Past Paper Resource', kind === 'folder' ? 'Google Drive Folder' : 'Past Paper PDF'); return; }
   const pool = kind === "folder" ? getAllFolders() : getAllDriveFiles();
   const item = pool.find(x => x.id === resId);
   const viewer = document.getElementById(scope + "-vault-viewer");
@@ -6099,6 +6456,7 @@ function previewDriveResource(resId, kind, scope) {
 }
 
 function previewTextGuide(itemId, scope) {
+  if (scope === 'stu' && isDemoMode()) { const it = [...ELEARNING_CONCEPTS, ...ELEARNING_STUDIO].find(x => x.id === itemId); openDemoLockModal(it ? it.title : 'Study Guide', 'Concept Study Guide'); return; }
   const item = [...ELEARNING_CONCEPTS, ...ELEARNING_STUDIO].find(x => x.id === itemId);
   const viewer = document.getElementById(scope + "-vault-viewer");
   if (!item || !viewer) return;
@@ -6122,6 +6480,7 @@ function previewTextGuide(itemId, scope) {
 }
 
 function downloadTextGuide(itemId) {
+  if (isGuestOrDemo()) { openDemoLockModal('Study Guide Download', 'Study Guide'); return; }
   const item = [...ELEARNING_CONCEPTS, ...ELEARNING_STUDIO].find(x => x.id === itemId);
   if (!item) return;
   triggerDownload(`${item.title}\n${item.code} | ${item.level}\n===================================\n\n${item.body}`, item.id + ".txt");
@@ -7258,6 +7617,7 @@ function buildReportCardHTML(stu, month) {
 }
 
 function downloadReportText(overrideStuId) {
+  if (isDemoMode()) { openDemoLockModal('Monthly Report Card Download', 'Report Card'); return; }
   const stuId = overrideStuId || document.getElementById("rep-student")?.value;
   const stu = getStudentById(stuId);
   if (!stu) { showToast("No student selected."); return; }
@@ -8061,6 +8421,7 @@ function triggerICSDownload(icsText, filename) {
 }
 
 function downloadEventICS(eventId) {
+  if (isDemoMode()) { openDemoLockModal('Phone Calendar Alarm (.ics)', 'Calendar Reminder'); return; }
   const pool = [...(appState.events || []), ...getDemoUpcomingEvents()];
   const ev = pool.find(x => x.id === eventId);
   if (!ev) return;
@@ -8072,6 +8433,7 @@ function downloadEventICS(eventId) {
 }
 
 function downloadAllUpcomingICS(scope) {
+  if (scope === 'stu' && isDemoMode()) { openDemoLockModal('Phone Calendar Schedule (.ics)', 'Calendar Schedule'); return; }
   let list = [];
   if (scope === "stu") {
     const stu = getStudentById(activeStudentId);
@@ -8452,7 +8814,7 @@ function registerServiceWorker() {
 }
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") { closeInstallModal(); closeInfographicLightbox(); closeNotifDrawer(); }
+  if (e.key === "Escape") { closeInstallModal(); closeInfographicLightbox(); closeNotifDrawer(); closeDemoLockModal(); }
 });
 
 window.addEventListener("DOMContentLoaded", () => {
