@@ -2588,6 +2588,133 @@
       .ai-marker-card, .math-keypad-bar { display: none !important; }
     }
 
+  
+    /* =========================================================================
+       INTERACTIVE RED-PEN PHOTO MARKER CANVAS (AI AUTO-TICK + TUTOR OVERLAY)
+       ========================================================================= */
+    .redpen-studio {
+      background: var(--background);
+      border: 1.5px solid var(--outline-variant);
+      border-radius: 14px;
+      padding: 0.95rem 1.05rem;
+      margin-bottom: var(--space-md);
+      display: grid;
+      gap: 0.7rem;
+    }
+    .redpen-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .redpen-tool-btn {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1.5px solid var(--outline-variant);
+      border-radius: 9px;
+      padding: 0.38rem 0.72rem;
+      font-family: var(--font-headline);
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: all 130ms ease;
+    }
+    .redpen-tool-btn:hover {
+      border-color: #dc2626;
+      color: #dc2626;
+    }
+    .redpen-tool-btn.active {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #b91c1c;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.28);
+    }
+    .redpen-label-chip {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: 999px;
+      padding: 0.22rem 0.62rem;
+      font-family: var(--font-headline);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 120ms ease;
+    }
+    .redpen-label-chip.active {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #ef4444;
+    }
+    .redpen-canvas-wrap {
+      position: relative;
+      width: 100%;
+      background: #0d172b;
+      border-radius: 12px;
+      border: 1.5px solid var(--primary);
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 260px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .redpen-canvas-wrap canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 680px;
+      width: auto;
+      height: auto;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .redpen-canvas-wrap canvas.tool-move {
+      cursor: grab;
+    }
+    .redpen-canvas-wrap canvas.tool-move:active {
+      cursor: grabbing;
+    }
+    .redpen-page-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .marked-script-card {
+      position: relative;
+      width: 190px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid #dc2626;
+      background: #0d172b;
+      cursor: zoom-in;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.14);
+      transition: transform 150ms ease;
+    }
+    .marked-script-card:hover {
+      transform: translateY(-2px);
+    }
+    .marked-script-card img {
+      width: 100%;
+      height: 135px;
+      object-fit: cover;
+      display: block;
+    }
+    .marked-script-cap {
+      background: #dc2626;
+      color: #ffffff;
+      font-family: var(--font-headline);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.3rem 0.55rem;
+      text-align: center;
+    }
+
   </style>
 </head>
 <body>
@@ -3889,9 +4016,11 @@
           <div class="field">
             <label for="adm-gemini-model">Gemini Marking Model</label>
             <select id="adm-gemini-model">
-              <option value="gemini-2.5-flash">Gemini 2.5 Flash (Fast, Accurate &amp; Vision)</option>
-              <option value="gemini-2.5-pro">Gemini 2.5 Pro (Deep A-Level / Proof Marking)</option>
-              <option value="gemini-2.0-flash">Gemini 2.0 Flash (Lightweight Fallback)</option>
+              <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Recommended · Fast Vision &amp; Auto-Tick)</option>
+              <option value="gemini-4-neon">Gemini 4 Neon (High-Precision STEM &amp; Handwriting)</option>
+              <option value="gemini-4-carbon">Gemini 4 Carbon (Deepest A-Level Proof Marking)</option>
+              <option value="gemini-3.8-flash">Gemini 3.8 Flash (Fast Multimodal)</option>
+              <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Ultra-Light Free Tier)</option>
             </select>
           </div>
         </div>
@@ -9070,7 +9199,13 @@ function getAdminGeminiKey() {
 }
 
 function getAdminGeminiModel() {
-  try { return localStorage.getItem(ADMIN_GEMINI_MODEL_STORAGE) || "gemini-2.5-flash"; } catch (e) { return "gemini-2.5-flash"; }
+  try {
+    const saved = localStorage.getItem(ADMIN_GEMINI_MODEL_STORAGE) || "";
+    const valid = ["gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon", "gemini-3.8-flash", "gemini-3.5-flash-lite"];
+    if (valid.includes(saved)) return saved;
+    if (saved === "gemini-2.5-pro") return "gemini-4-neon";
+    return "gemini-4-hydrogen";
+  } catch (e) { return "gemini-4-hydrogen"; }
 }
 
 function updateAdminGeminiStatusUI() {
@@ -9125,7 +9260,7 @@ function openGeminiConfigCard() {
 function saveAdminGeminiConfig() {
   if (sessionRole !== "admin") return;
   const key = (document.getElementById("adm-gemini-key")?.value || "").trim();
-  const model = document.getElementById("adm-gemini-model")?.value || "gemini-2.5-flash";
+  const model = document.getElementById("adm-gemini-model")?.value || "gemini-4-hydrogen";
   try {
     if (key) localStorage.setItem(ADMIN_GEMINI_KEY_STORAGE, key);
     else localStorage.removeItem(ADMIN_GEMINI_KEY_STORAGE);
@@ -9220,9 +9355,26 @@ function getLocalPhotosMap() {
   } catch (e) { return {}; }
 }
 
+const SUB_MARKED_LOCAL_STORAGE = "math_clinic_sub_marked_v1";
+let submissionBundleMemoryCache = {};
+
+function getLocalMarkedMap() {
+  try {
+    const raw = localStorage.getItem(SUB_MARKED_LOCAL_STORAGE);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch (e) { return {}; }
+}
+
 async function saveSubmissionPhotos(subId, photosArr) {
   const clean = Array.isArray(photosArr) ? photosArr.slice(0, 2) : [];
   submissionPhotosMemoryCache[subId] = clean;
+  const existingBundle = submissionBundleMemoryCache[subId] || {};
+  submissionBundleMemoryCache[subId] = {
+    photos: clean,
+    markedPhotos: existingBundle.markedPhotos || [],
+    annotations: existingBundle.annotations || []
+  };
   try {
     const map = getLocalPhotosMap();
     if (clean.length) map[subId] = clean;
@@ -9234,7 +9386,7 @@ async function saveSubmissionPhotos(subId, photosArr) {
     try {
       const ref = cloudDocRef.collection("submission_photos").doc(subId);
       if (clean.length) {
-        await ref.set({ photos: clean, updatedAt: new Date().toISOString() });
+        await ref.set({ photos: clean, updatedAt: new Date().toISOString() }, { merge: true });
       } else {
         await ref.delete().catch(() => {});
       }
@@ -9244,27 +9396,72 @@ async function saveSubmissionPhotos(subId, photosArr) {
   }
 }
 
-async function loadSubmissionPhotos(subId) {
-  if (Array.isArray(submissionPhotosMemoryCache[subId])) {
-    return submissionPhotosMemoryCache[subId];
+async function saveMarkedSubmissionBundle(subId, markedPhotos, annotations) {
+  const cleanMarked = Array.isArray(markedPhotos) ? markedPhotos.slice(0, 2) : [];
+  const cleanAnn = Array.isArray(annotations) ? annotations.slice(0, 2) : [];
+  const prev = submissionBundleMemoryCache[subId] || { photos: submissionPhotosMemoryCache[subId] || [] };
+  submissionBundleMemoryCache[subId] = {
+    photos: prev.photos || [],
+    markedPhotos: cleanMarked,
+    annotations: cleanAnn
+  };
+  try {
+    const map = getLocalMarkedMap();
+    if (cleanMarked.length || cleanAnn.some(a => Array.isArray(a) && a.length)) {
+      map[subId] = { markedPhotos: cleanMarked, annotations: cleanAnn };
+    } else {
+      delete map[subId];
+    }
+    localStorage.setItem(SUB_MARKED_LOCAL_STORAGE, JSON.stringify(map));
+  } catch (e) { console.warn("Local marked photo cache full:", e); }
+
+  if (cloudDocRef) {
+    try {
+      const ref = cloudDocRef.collection("submission_photos").doc(subId);
+      await ref.set({
+        markedPhotos: cleanMarked,
+        annotations: cleanAnn,
+        markedUpdatedAt: new Date().toISOString()
+      }, { merge: true });
+    } catch (err) {
+      console.warn("Firestore marked photo save failed:", err);
+    }
   }
-  const localMap = getLocalPhotosMap();
-  if (Array.isArray(localMap[subId]) && localMap[subId].length) {
-    submissionPhotosMemoryCache[subId] = localMap[subId];
-    return localMap[subId];
+}
+
+async function loadSubmissionPhotoBundle(subId) {
+  if (submissionBundleMemoryCache[subId] && Array.isArray(submissionBundleMemoryCache[subId].photos) && submissionBundleMemoryCache[subId].photos.length) {
+    return submissionBundleMemoryCache[subId];
   }
+  const localOrig = getLocalPhotosMap()[subId];
+  const localMarked = getLocalMarkedMap()[subId];
+  let bundle = {
+    photos: Array.isArray(localOrig) ? localOrig : [],
+    markedPhotos: localMarked && Array.isArray(localMarked.markedPhotos) ? localMarked.markedPhotos : [],
+    annotations: localMarked && Array.isArray(localMarked.annotations) ? localMarked.annotations : []
+  };
+
   if (cloudDocRef) {
     try {
       const snap = await cloudDocRef.collection("submission_photos").doc(subId).get();
-      if (snap.exists && snap.data() && Array.isArray(snap.data().photos)) {
-        submissionPhotosMemoryCache[subId] = snap.data().photos;
-        return snap.data().photos;
+      if (snap.exists && snap.data()) {
+        const d = snap.data();
+        if (Array.isArray(d.photos) && d.photos.length) bundle.photos = d.photos;
+        if (Array.isArray(d.markedPhotos)) bundle.markedPhotos = d.markedPhotos;
+        if (Array.isArray(d.annotations)) bundle.annotations = d.annotations;
       }
     } catch (err) {
-      console.warn("Could not load submission photos from cloud:", err);
+      console.warn("Could not load submission photo bundle from cloud:", err);
     }
   }
-  return [];
+  submissionPhotosMemoryCache[subId] = bundle.photos;
+  submissionBundleMemoryCache[subId] = bundle;
+  return bundle;
+}
+
+async function loadSubmissionPhotos(subId) {
+  const b = await loadSubmissionPhotoBundle(subId);
+  return b.photos || [];
 }
 
 function openRawImageLightbox(dataUrl, caption) {
@@ -9720,6 +9917,539 @@ function renderAdminSubmissions() {
   }).join("");
 }
 
+/* --- Interactive Red-Pen Canvas State (Admin Portal Only) --- */
+let redPenState = {
+  subId: null,
+  photos: [],
+  loadedImages: [],
+  annotations: [], // array of arrays (one per page)
+  activePage: 0,
+  tool: "tick",    // 'tick' | 'cross' | 'circle' | 'pen' | 'move'
+  stampLabel: "",  // '', 'M1', 'A1', 'B1', '+1', '+2', '+3', 'Check'
+  isDrawing: false,
+  dragIdx: -1,
+  dragOffsetX: 0,
+  dragOffsetY: 0,
+  draftStroke: null,
+  draftCircle: null
+};
+
+function resetRedPenState() {
+  redPenState = {
+    subId: null,
+    photos: [],
+    loadedImages: [],
+    annotations: [],
+    activePage: 0,
+    tool: "tick",
+    stampLabel: "",
+    isDrawing: false,
+    dragIdx: -1,
+    dragOffsetX: 0,
+    dragOffsetY: 0,
+    draftStroke: null,
+    draftCircle: null
+  };
+}
+
+function setRedPenTool(tool) {
+  redPenState.tool = tool;
+  document.querySelectorAll(".redpen-tool-btn[data-rptool]").forEach(b => {
+    b.classList.toggle("active", b.dataset.rptool === tool);
+  });
+  const cvs = document.getElementById("redpen-canvas");
+  if (cvs) cvs.classList.toggle("tool-move", tool === "move");
+}
+
+function setRedPenStampLabel(lbl) {
+  redPenState.stampLabel = lbl;
+  document.querySelectorAll(".redpen-label-chip[data-rplbl]").forEach(b => {
+    b.classList.toggle("active", b.dataset.rplbl === lbl);
+  });
+}
+
+function switchRedPenPage(pageIdx) {
+  if (pageIdx < 0 || pageIdx >= redPenState.photos.length) return;
+  redPenState.activePage = pageIdx;
+  updateRedPenPageTabsUI();
+  renderRedPenCanvas();
+}
+
+function updateRedPenPageTabsUI() {
+  document.querySelectorAll(".redpen-page-btn").forEach(btn => {
+    const idx = Number(btn.dataset.page);
+    const cnt = (redPenState.annotations[idx] || []).length;
+    btn.classList.toggle("active", idx === redPenState.activePage);
+    btn.textContent = `Page ${idx + 1}${cnt ? ` (${cnt} mark${cnt === 1 ? "" : "s"})` : ""}`;
+  });
+  const cntBadge = document.getElementById("redpen-count-badge");
+  if (cntBadge) {
+    const totalMarks = redPenState.annotations.reduce((s, arr) => s + (Array.isArray(arr) ? arr.length : 0), 0);
+    cntBadge.textContent = `${totalMarks} Red-Pen Mark${totalMarks === 1 ? "" : "s"}`;
+  }
+}
+
+function undoRedPenMark() {
+  const arr = redPenState.annotations[redPenState.activePage];
+  if (!arr || !arr.length) { showToast("Nothing to undo on this page."); return; }
+  arr.pop();
+  updateRedPenPageTabsUI();
+  renderRedPenCanvas();
+}
+
+function clearRedPenPage() {
+  const arr = redPenState.annotations[redPenState.activePage];
+  if (!arr || !arr.length) return;
+  redPenState.annotations[redPenState.activePage] = [];
+  updateRedPenPageTabsUI();
+  renderRedPenCanvas();
+  showToast(`Cleared red-pen marks on Page ${redPenState.activePage + 1}.`);
+}
+
+function stampTotalScoreOnCanvas() {
+  if (!redPenState.photos.length) return;
+  const sub = (appState.assignmentSubmissions || []).find(s => s.id === redPenState.subId);
+  const asgn = sub ? (appState.assignments || []).find(a => a.id === sub.assignmentId) : null;
+  const scoreVal = document.getElementById("grade-score")?.value;
+  const totalVal = asgn ? asgn.totalMarks : (sub ? sub.totalMarks : 25);
+  if (scoreVal === "" || scoreVal === undefined || scoreVal === null) {
+    showToast("Enter a score (or run Gemini AI first) before stamping the total score.");
+    return;
+  }
+  const pageIdx = redPenState.activePage;
+  if (!Array.isArray(redPenState.annotations[pageIdx])) redPenState.annotations[pageIdx] = [];
+  // Replace any prior score stamp on this page so it never duplicates
+  redPenState.annotations[pageIdx] = redPenState.annotations[pageIdx].filter(a => a.type !== "score");
+  redPenState.annotations[pageIdx].push({
+    id: uid("rp"),
+    type: "score",
+    x: 0.84,
+    y: 0.11,
+    label: `${scoreVal} / ${totalVal}`
+  });
+  updateRedPenPageTabsUI();
+  renderRedPenCanvas();
+  showToast(`🏷️ Stamped "${scoreVal} / ${totalVal}" on Page ${pageIdx + 1} (drag with Move tool to reposition).`);
+}
+
+function drawAnnotationsOnContext(ctx, w, h, annList) {
+  const scale = Math.max(0.75, Math.min(2.2, w / 920));
+  const red = "#dc2626";
+  const darkRed = "#991b1b";
+
+  (annList || []).forEach(ann => {
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Optional AI bounding box highlight for errors or reference
+    if (Array.isArray(ann.box_2d) && ann.box_2d.length === 4 && ann.type === "cross") {
+      const [ymin, xmin, ymax, xmax] = ann.box_2d;
+      const bx = (xmin / 1000) * w;
+      const by = (ymin / 1000) * h;
+      const bw = Math.max(20, ((xmax - xmin) / 1000) * w);
+      const bh = Math.max(16, ((ymax - ymin) / 1000) * h);
+      ctx.strokeStyle = "rgba(220, 38, 38, 0.72)";
+      ctx.fillStyle = "rgba(220, 38, 38, 0.08)";
+      ctx.lineWidth = 2.6 * scale;
+      ctx.setLineDash([8 * scale, 5 * scale]);
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 8 * scale);
+      else ctx.rect(bx, by, bw, bh);
+      ctx.fill();
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    if (ann.type === "tick") {
+      const cx = (ann.x || 0.5) * w;
+      const cy = (ann.y || 0.5) * h;
+      const sz = 24 * scale;
+
+      // Subtle white halo so red tick pops on lined/dark notebook paper
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.lineWidth = 9.5 * scale;
+      ctx.beginPath();
+      ctx.moveTo(cx - sz * 0.78, cy - sz * 0.02);
+      ctx.lineTo(cx - sz * 0.18, cy + sz * 0.62);
+      ctx.lineTo(cx + sz * 0.95, cy - sz * 0.85);
+      ctx.stroke();
+
+      // Bold Teacher Red Tick
+      ctx.strokeStyle = red;
+      ctx.lineWidth = 5.4 * scale;
+      ctx.beginPath();
+      ctx.moveTo(cx - sz * 0.78, cy - sz * 0.02);
+      ctx.lineTo(cx - sz * 0.18, cy + sz * 0.62);
+      ctx.lineTo(cx + sz * 0.95, cy - sz * 0.85);
+      ctx.stroke();
+
+      if (ann.label) {
+        drawRedMarkPill(ctx, cx + sz * 0.72, cy + sz * 0.18, ann.label, scale, "#dc2626");
+      }
+    } else if (ann.type === "cross") {
+      const cx = (ann.x || 0.5) * w;
+      const cy = (ann.y || 0.5) * h;
+      const sz = 18 * scale;
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.88)";
+      ctx.lineWidth = 9 * scale;
+      ctx.beginPath();
+      ctx.moveTo(cx - sz, cy - sz);
+      ctx.lineTo(cx + sz, cy + sz);
+      ctx.moveTo(cx + sz, cy - sz);
+      ctx.lineTo(cx - sz, cy + sz);
+      ctx.stroke();
+
+      ctx.strokeStyle = red;
+      ctx.lineWidth = 5.2 * scale;
+      ctx.beginPath();
+      ctx.moveTo(cx - sz, cy - sz);
+      ctx.lineTo(cx + sz, cy + sz);
+      ctx.moveTo(cx + sz, cy - sz);
+      ctx.lineTo(cx - sz, cy + sz);
+      ctx.stroke();
+
+      if (ann.label) {
+        drawRedMarkPill(ctx, cx + sz * 0.9, cy + sz * 0.15, ann.label, scale, darkRed);
+      }
+    } else if (ann.type === "circle") {
+      const cx = (ann.x || 0.5) * w;
+      const cy = (ann.y || 0.5) * h;
+      const rx = Math.max(18 * scale, (ann.rx || 0.055) * w);
+      const ry = Math.max(14 * scale, (ann.ry || 0.04) * h);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+      ctx.lineWidth = 7.5 * scale;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = red;
+      ctx.lineWidth = 4.2 * scale;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (ann.label) {
+        drawRedMarkPill(ctx, cx + rx * 0.7, cy - ry * 0.75, ann.label, scale, red);
+      }
+    } else if (ann.type === "pen" && Array.isArray(ann.points) && ann.points.length > 1) {
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.lineWidth = 6.5 * scale;
+      ctx.beginPath();
+      ctx.moveTo(ann.points[0][0] * w, ann.points[0][1] * h);
+      for (let i = 1; i < ann.points.length; i++) {
+        ctx.lineTo(ann.points[i][0] * w, ann.points[i][1] * h);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = red;
+      ctx.lineWidth = 3.8 * scale;
+      ctx.beginPath();
+      ctx.moveTo(ann.points[0][0] * w, ann.points[0][1] * h);
+      for (let i = 1; i < ann.points.length; i++) {
+        ctx.lineTo(ann.points[i][0] * w, ann.points[i][1] * h);
+      }
+      ctx.stroke();
+    } else if (ann.type === "score") {
+      const cx = (ann.x || 0.84) * w;
+      const cy = (ann.y || 0.11) * h;
+      const text = String(ann.label || "");
+      const rx = Math.max(58 * scale, text.length * 10.5 * scale);
+      const ry = 34 * scale;
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+      ctx.strokeStyle = red;
+      ctx.lineWidth = 4.5 * scale;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, -0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Double-ring classic teacher stamp
+      ctx.lineWidth = 1.6 * scale;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx - 5 * scale, ry - 5 * scale, -0.08, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = red;
+      ctx.font = `800 ${Math.round(24 * scale)}px 'Plus Jakarta Sans', Inter, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, cx, cy);
+    }
+
+    ctx.restore();
+  });
+}
+
+function drawRedMarkPill(ctx, x, y, text, scale, bgHex) {
+  const txt = String(text || "").slice(0, 22);
+  if (!txt) return;
+  ctx.save();
+  ctx.font = `800 ${Math.round(13.5 * scale)}px 'Plus Jakarta Sans', Inter, sans-serif`;
+  const padX = 7 * scale;
+  const tw = ctx.measureText(txt).width;
+  const bw = tw + padX * 2;
+  const bh = 22 * scale;
+  let bx = x;
+  let by = y - bh / 2;
+  // Keep pill inside canvas bounds
+  const maxW = ctx.canvas.width;
+  const maxH = ctx.canvas.height;
+  if (bx + bw > maxW - 6) bx = Math.max(6, maxW - bw - 6);
+  if (by < 6) by = 6;
+  if (by + bh > maxH - 6) by = Math.max(6, maxH - bh - 6);
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+  ctx.strokeStyle = bgHex || "#dc2626";
+  ctx.lineWidth = 2.2 * scale;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 6 * scale);
+  else ctx.rect(bx, by, bw, bh);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = bgHex || "#dc2626";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(txt, bx + padX, by + bh / 2 + 0.5);
+  ctx.restore();
+}
+
+function renderRedPenCanvas() {
+  const cvs = document.getElementById("redpen-canvas");
+  if (!cvs) return;
+  const img = redPenState.loadedImages[redPenState.activePage];
+  if (!img || !img.complete || !img.naturalWidth) return;
+
+  if (cvs.width !== img.naturalWidth || cvs.height !== img.naturalHeight) {
+    cvs.width = img.naturalWidth;
+    cvs.height = img.naturalHeight;
+  }
+  const ctx = cvs.getContext("2d");
+  ctx.clearRect(0, 0, cvs.width, cvs.height);
+  ctx.drawImage(img, 0, 0, cvs.width, cvs.height);
+
+  const pageAnns = redPenState.annotations[redPenState.activePage] || [];
+  drawAnnotationsOnContext(ctx, cvs.width, cvs.height, pageAnns);
+
+  if (redPenState.draftStroke) {
+    drawAnnotationsOnContext(ctx, cvs.width, cvs.height, [redPenState.draftStroke]);
+  }
+  if (redPenState.draftCircle) {
+    drawAnnotationsOnContext(ctx, cvs.width, cvs.height, [redPenState.draftCircle]);
+  }
+}
+
+function getCanvasNormPoint(cvs, ev) {
+  const rect = cvs.getBoundingClientRect();
+  const nx = Math.max(0.01, Math.min(0.99, (ev.clientX - rect.left) / rect.width));
+  const ny = Math.max(0.01, Math.min(0.99, (ev.clientY - rect.top) / rect.height));
+  return { x: nx, y: ny };
+}
+
+function findHitAnnotationIndex(pageAnns, pt) {
+  for (let i = pageAnns.length - 1; i >= 0; i--) {
+    const a = pageAnns[i];
+    if (a.type === "pen") continue;
+    const dx = (a.x || 0) - pt.x;
+    const dy = (a.y || 0) - pt.y;
+    const radius = a.type === "score" ? 0.095 : a.type === "circle" ? Math.max(0.06, a.rx || 0.06) : 0.055;
+    if (Math.hypot(dx, dy) <= radius) return i;
+  }
+  return -1;
+}
+
+function attachRedPenCanvasEvents() {
+  const cvs = document.getElementById("redpen-canvas");
+  if (!cvs) return;
+
+  cvs.onpointerdown = (ev) => {
+    ev.preventDefault();
+    if (cvs.setPointerCapture) {
+      try { cvs.setPointerCapture(ev.pointerId); } catch (e) {}
+    }
+    const pt = getCanvasNormPoint(cvs, ev);
+    const pageIdx = redPenState.activePage;
+    if (!Array.isArray(redPenState.annotations[pageIdx])) redPenState.annotations[pageIdx] = [];
+    const pageAnns = redPenState.annotations[pageIdx];
+
+    if (redPenState.tool === "tick" || redPenState.tool === "cross") {
+      pageAnns.push({
+        id: uid("rp"),
+        type: redPenState.tool,
+        x: pt.x,
+        y: pt.y,
+        label: redPenState.stampLabel || ""
+      });
+      updateRedPenPageTabsUI();
+      renderRedPenCanvas();
+      return;
+    }
+
+    if (redPenState.tool === "move") {
+      const hit = findHitAnnotationIndex(pageAnns, pt);
+      if (hit !== -1) {
+        redPenState.dragIdx = hit;
+        redPenState.dragOffsetX = (pageAnns[hit].x || 0) - pt.x;
+        redPenState.dragOffsetY = (pageAnns[hit].y || 0) - pt.y;
+      }
+      return;
+    }
+
+    if (redPenState.tool === "pen") {
+      redPenState.isDrawing = true;
+      redPenState.draftStroke = { id: uid("rp"), type: "pen", points: [[pt.x, pt.y]] };
+      renderRedPenCanvas();
+      return;
+    }
+
+    if (redPenState.tool === "circle") {
+      redPenState.isDrawing = true;
+      redPenState.draftCircle = {
+        id: uid("rp"),
+        type: "circle",
+        startX: pt.x,
+        startY: pt.y,
+        x: pt.x,
+        y: pt.y,
+        rx: 0.045,
+        ry: 0.032,
+        label: redPenState.stampLabel || ""
+      };
+      renderRedPenCanvas();
+    }
+  };
+
+  cvs.onpointermove = (ev) => {
+    if (!redPenState.isDrawing && redPenState.dragIdx === -1) return;
+    ev.preventDefault();
+    const pt = getCanvasNormPoint(cvs, ev);
+    const pageAnns = redPenState.annotations[redPenState.activePage] || [];
+
+    if (redPenState.dragIdx !== -1 && pageAnns[redPenState.dragIdx]) {
+      const target = pageAnns[redPenState.dragIdx];
+      target.x = Math.max(0.03, Math.min(0.97, pt.x + redPenState.dragOffsetX));
+      target.y = Math.max(0.03, Math.min(0.97, pt.y + redPenState.dragOffsetY));
+      // Clear stale box_2d when tutor manually repositions an AI cross
+      if (target.box_2d) delete target.box_2d;
+      renderRedPenCanvas();
+      return;
+    }
+
+    if (redPenState.isDrawing && redPenState.draftStroke) {
+      const pts = redPenState.draftStroke.points;
+      const last = pts[pts.length - 1];
+      if (Math.hypot(pt.x - last[0], pt.y - last[1]) > 0.004) {
+        pts.push([pt.x, pt.y]);
+        renderRedPenCanvas();
+      }
+      return;
+    }
+
+    if (redPenState.isDrawing && redPenState.draftCircle) {
+      const dc = redPenState.draftCircle;
+      dc.x = (dc.startX + pt.x) / 2;
+      dc.y = (dc.startY + pt.y) / 2;
+      dc.rx = Math.max(0.025, Math.abs(pt.x - dc.startX) / 2);
+      dc.ry = Math.max(0.02, Math.abs(pt.y - dc.startY) / 2);
+      renderRedPenCanvas();
+    }
+  };
+
+  const finishPointer = (ev) => {
+    const pageIdx = redPenState.activePage;
+    if (!Array.isArray(redPenState.annotations[pageIdx])) redPenState.annotations[pageIdx] = [];
+
+    if (redPenState.dragIdx !== -1) {
+      redPenState.dragIdx = -1;
+      renderRedPenCanvas();
+      return;
+    }
+    if (redPenState.isDrawing && redPenState.draftStroke) {
+      if (redPenState.draftStroke.points.length > 1) {
+        redPenState.annotations[pageIdx].push(redPenState.draftStroke);
+      }
+      redPenState.draftStroke = null;
+      redPenState.isDrawing = false;
+      updateRedPenPageTabsUI();
+      renderRedPenCanvas();
+      return;
+    }
+    if (redPenState.isDrawing && redPenState.draftCircle) {
+      const dc = redPenState.draftCircle;
+      redPenState.annotations[pageIdx].push({
+        id: dc.id,
+        type: "circle",
+        x: dc.x,
+        y: dc.y,
+        rx: dc.rx,
+        ry: dc.ry,
+        label: dc.label
+      });
+      redPenState.draftCircle = null;
+      redPenState.isDrawing = false;
+      updateRedPenPageTabsUI();
+      renderRedPenCanvas();
+    }
+  };
+
+  cvs.onpointerup = finishPointer;
+  cvs.onpointercancel = finishPointer;
+}
+
+function initRedPenStudio(subId, photos, existingAnnotations) {
+  resetRedPenState();
+  redPenState.subId = subId;
+  redPenState.photos = Array.isArray(photos) ? [...photos] : [];
+  redPenState.annotations = redPenState.photos.map((_, idx) =>
+    Array.isArray(existingAnnotations && existingAnnotations[idx])
+      ? JSON.parse(JSON.stringify(existingAnnotations[idx]))
+      : []
+  );
+  redPenState.loadedImages = redPenState.photos.map((srcUrl, idx) => {
+    const im = new Image();
+    im.onload = () => {
+      if (idx === redPenState.activePage) renderRedPenCanvas();
+    };
+    im.src = srcUrl;
+    return im;
+  });
+  attachRedPenCanvasEvents();
+  updateRedPenPageTabsUI();
+  setRedPenTool("tick");
+}
+
+function flattenAllMarkedPagesToDataUrls() {
+  const results = [];
+  for (let i = 0; i < redPenState.photos.length; i++) {
+    const im = redPenState.loadedImages[i];
+    const anns = redPenState.annotations[i] || [];
+    if (!im || !im.complete || !im.naturalWidth) {
+      results.push(redPenState.photos[i]);
+      continue;
+    }
+    const off = document.createElement("canvas");
+    off.width = im.naturalWidth;
+    off.height = im.naturalHeight;
+    const octx = off.getContext("2d");
+    octx.drawImage(im, 0, 0, off.width, off.height);
+    if (anns.length) {
+      drawAnnotationsOnContext(octx, off.width, off.height, anns);
+    }
+    results.push(off.toDataURL("image/jpeg", 0.72));
+  }
+  return results;
+}
+
+function zoomCurrentMarkedPage() {
+  if (!redPenState.photos.length) return;
+  const flattened = flattenAllMarkedPagesToDataUrls();
+  const pageData = flattened[redPenState.activePage] || redPenState.photos[redPenState.activePage];
+  openRawImageLightbox(pageData, `Marked Script Preview — Page ${redPenState.activePage + 1}`);
+}
+
 async function openAdminMarkingDesk(subId) {
   if (sessionRole !== "admin") return;
   const sub = (appState.assignmentSubmissions || []).find(s => s.id === subId);
@@ -9731,8 +10461,10 @@ async function openAdminMarkingDesk(subId) {
 
   activeMarkingSubId = sub.id;
   activeAiBreakdownDraft = Array.isArray(sub.aiBreakdown) ? sub.aiBreakdown : null;
-  const photos = await loadSubmissionPhotos(sub.id);
+  const photoBundle = await loadSubmissionPhotoBundle(sub.id);
+  const photos = photoBundle.photos || [];
   const hasGeminiKey = Boolean(getAdminGeminiKey());
+  const quickLabels = ["", "M1", "A1", "B1", "+1", "+2", "+3", "Check sign", "Good!"];
 
   panel.classList.remove("hidden");
   panel.innerHTML = `
@@ -9760,37 +10492,66 @@ async function openAdminMarkingDesk(subId) {
         </div>
 
         <div>
-          <div class="figure-label">Student's Submitted Working (${escapeHtml(sub.submittedAt || todayISO())})</div>
-          <div class="asgn-prompt-box" style="max-height:260px; overflow-y:auto; background:var(--surface-container-low); border:1.5px solid var(--primary);">${sub.answerText ? escapeHtml(sub.answerText) : "<em style='color:var(--on-surface-variant);'>No typed text — see handwritten working photo(s) below.</em>"}</div>
-          ${photos.length ? `
-            <div class="figure-label" style="margin-top:0.75rem;">Handwritten Working Photos (Click to Zoom · Readable by Gemini Vision)</div>
-            <div class="asgn-photo-grid">
-              ${photos.map((pUrl, i) => `
-                <div class="asgn-photo-thumb" onclick="openRawImageLightbox('${pUrl}', '${escapeHtml((stu ? stu.name : "Student") + " — Working Page " + (i + 1)).replace(/'/g, "\\'")}')">
-                  <img src="${pUrl}" alt="Working page ${i + 1}">
-                </div>
-              `).join("")}
-            </div>
-          ` : ``}
+          <div class="figure-label">Student's Typed Working (${escapeHtml(sub.submittedAt || todayISO())})</div>
+          <div class="asgn-prompt-box" style="max-height:240px; overflow-y:auto; background:var(--surface-container-low); border:1.5px solid var(--primary);">${sub.answerText ? escapeHtml(sub.answerText) : "<em style='color:var(--on-surface-variant);'>No typed text — see handwritten script in the Red-Pen Photo Marker below.</em>"}</div>
         </div>
       </div>
 
-      <!-- Admin-Only Gemini AI Auto-Marking Bar -->
+      <!-- Admin-Only Gemini AI Auto-Marking & Auto-Tick Bar -->
       <div style="background:linear-gradient(90deg, #0f1d38 0%, #1d3560 100%); color:#ffffff; border:1.5px solid #e8b849; border-radius:12px; padding:0.9rem 1.1rem; margin-bottom:var(--space-md); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
         <div>
-          <div style="font-family:var(--font-headline); font-weight:800; font-size:0.94rem; color:#f6d57f;">✨ Gemini AI Marking Assistant (Admin-Only)</div>
+          <div style="font-family:var(--font-headline); font-weight:800; font-size:0.94rem; color:#f6d57f;">✨ Gemini AI Auto-Tick &amp; Marking Assistant (Admin-Only)</div>
           <div style="font-size:0.8rem; color:rgba(241,245,249,0.85);">
             ${hasGeminiKey
-              ? `Ready with <strong>${escapeHtml(getAdminGeminiModel())}</strong> — checks algebraic steps, M1/A1 method marks &amp; handwritten photos, then fills the grade below for your review.`
-              : `Add your free Gemini API key once to auto-mark in 1 click, or copy the formatted prompt to paste into Gemini Chat.`}
+              ? `Ready with <strong>${escapeHtml(getAdminGeminiModel())}</strong> — reads handwriting, automatically stamps red ✓ ticks &amp; ✗ crosses onto the photo, and prepares the full grade for your approval.`
+              : `Add your free Gemini API key once to auto-mark &amp; auto-tick handwritten photos in 1 click, or mark manually with the Red-Pen Studio below.`}
           </div>
         </div>
         <div class="btn-row">
-          <button type="button" class="btn btn-gemini btn-sm" id="btn-run-gemini-mark" onclick="markSubmissionWithGemini('${sub.id}')">✨ Mark with Gemini AI</button>
+          <button type="button" class="btn btn-gemini btn-sm" id="btn-run-gemini-mark" onclick="markSubmissionWithGemini('${sub.id}')">✨ Mark &amp; Auto-Tick with Gemini AI</button>
           <button type="button" class="btn btn-gold btn-sm" onclick="copySubmissionForGeminiChat('${sub.id}')">📋 Copy for Gemini Chat</button>
           ${!hasGeminiKey ? `<button type="button" class="btn btn-secondary btn-sm" style="color:#ffffff; border-color:#e8b849;" onclick="openGeminiConfigCard()">Set API Key</button>` : ``}
         </div>
       </div>
+
+      ${photos.length ? `
+        <!-- INTERACTIVE RED-PEN PHOTO MARKER STUDIO -->
+        <div class="redpen-studio">
+          <div class="redpen-page-tabs">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.45rem;">
+              <strong style="font-family:var(--font-headline); font-size:0.95rem; color:var(--on-surface);">🖊️ Handwritten Script — Red-Pen Marker</strong>
+              <span class="tag tag-alert" id="redpen-count-badge">0 Red-Pen Marks</span>
+              ${photos.length > 1 ? photos.map((_, idx) => `<button type="button" class="subtab redpen-page-btn ${idx === 0 ? "active" : ""}" data-page="${idx}" onclick="switchRedPenPage(${idx})" style="min-height:32px !important; padding:0.25rem 0.75rem !important;">Page ${idx + 1}</button>`).join("") : ``}
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="zoomCurrentMarkedPage()">🔍 Preview Full Screen</button>
+            </div>
+          </div>
+
+          <div class="redpen-toolbar">
+            <button type="button" class="redpen-tool-btn active" data-rptool="tick" onclick="setRedPenTool('tick')">✓ Red Tick</button>
+            <button type="button" class="redpen-tool-btn" data-rptool="cross" onclick="setRedPenTool('cross')">✗ Red Cross</button>
+            <button type="button" class="redpen-tool-btn" data-rptool="circle" onclick="setRedPenTool('circle')">⭕ Circle Error</button>
+            <button type="button" class="redpen-tool-btn" data-rptool="pen" onclick="setRedPenTool('pen')">🖊️ Red Pen</button>
+            <button type="button" class="redpen-tool-btn" data-rptool="move" onclick="setRedPenTool('move')">✋ Move Mark</button>
+            <button type="button" class="redpen-tool-btn" onclick="stampTotalScoreOnCanvas()">🏷️ Stamp Score</button>
+            <button type="button" class="redpen-tool-btn" onclick="undoRedPenMark()">↩️ Undo</button>
+            <button type="button" class="redpen-tool-btn" onclick="clearRedPenPage()">🗑️ Clear Page</button>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.35rem;">
+            <span style="font-size:0.74rem; font-weight:700; color:var(--on-surface-variant); margin-right:0.2rem;">Label on Tick/Cross:</span>
+            ${quickLabels.map(lbl => `<button type="button" class="redpen-label-chip ${lbl === "" ? "active" : ""}" data-rplbl="${escapeHtml(lbl)}" onclick="setRedPenStampLabel('${escapeHtml(lbl)}')">${lbl === "" ? "No Label" : escapeHtml(lbl)}</button>`).join("")}
+          </div>
+
+          <div class="redpen-canvas-wrap">
+            <canvas id="redpen-canvas"></canvas>
+          </div>
+          <div style="font-size:0.76rem; color:var(--on-surface-variant);">
+            <strong>Tip:</strong> Tap anywhere on the student's script to stamp red ticks (✓) or crosses (✗). Select <strong>✋ Move Mark</strong> to drag any AI-placed tick into exact alignment. When you click <strong>Approve &amp; Publish</strong> below, the marked red-pen script is saved straight to the student's portal.
+          </div>
+        </div>
+      ` : ``}
 
       <div id="ai-marking-breakdown-preview">${renderBreakdownHTML(activeAiBreakdownDraft)}</div>
 
@@ -9817,18 +10578,25 @@ async function openAdminMarkingDesk(subId) {
           <span>Also record / update this score in <strong>2. Academics &amp; Student Report Card</strong></span>
         </label>
         <div class="btn-row">
-          <button type="submit" class="btn btn-ok">✅ Approve &amp; Publish Grade to Student</button>
+          <button type="submit" class="btn btn-ok" id="btn-publish-grade">✅ Approve &amp; Publish Grade${photos.length ? " + Marked Script" : ""} to Student</button>
           <button type="button" class="btn btn-secondary" onclick="closeAdminMarkingDesk()">Cancel</button>
         </div>
       </form>
     </div>
   `;
+
+  if (photos.length) {
+    initRedPenStudio(sub.id, photos, photoBundle.annotations);
+  } else {
+    resetRedPenState();
+  }
   panel.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function closeAdminMarkingDesk() {
   activeMarkingSubId = null;
   activeAiBreakdownDraft = null;
+  resetRedPenState();
   const panel = document.getElementById("admin-marking-desk-panel");
   if (panel) {
     panel.innerHTML = "";
@@ -9872,11 +10640,15 @@ async function markSubmissionWithGemini(subId) {
   if (!asgn) return;
 
   const btn = document.getElementById("btn-run-gemini-mark");
-  if (btn) { btn.disabled = true; btn.textContent = "✨ Gemini is marking…"; }
+  if (btn) { btn.disabled = true; btn.textContent = "✨ Gemini is marking & placing red ticks…"; }
 
   try {
-    const photos = await loadSubmissionPhotos(sub.id);
+    const photos = redPenState.subId === sub.id && redPenState.photos.length
+      ? redPenState.photos
+      : await loadSubmissionPhotos(sub.id);
     const model = getAdminGeminiModel();
+    const hasPhotos = photos.length > 0;
+
     const promptText = [
       `You are an expert ZIMSEC and Cambridge O-Level & A-Level Mathematics examiner marking a student's homework assignment for Mathematics Clinic.`,
       `Student: ${stu ? stu.name : "Student"} (${stu ? stu.syllabus : "Mathematics"}, ${stu ? stu.formLevel : ""})`,
@@ -9891,20 +10663,26 @@ async function markSubmissionWithGemini(subId) {
       `STUDENT'S TYPED WORKING:`,
       sub.answerText || "(No typed text — inspect the attached handwritten working photo(s) carefully.)",
       ``,
+      hasPhotos
+        ? `VISUAL AUTO-TICK INSTRUCTIONS: Because handwritten photo page(s) are attached (indexed page=0 for Page 1, page=1 for Page 2), ALSO return an "annotations" array locating EVERY key correct step/answer ("type": "tick") and EVERY mistake ("type": "cross") on the photo using "box_2d": [ymin, xmin, ymax, xmax] normalized to 0-1000. Keep "label" very short (e.g. "M1", "A1", "+2", "Sign error", "Check").`
+        : ``,
+      ``,
       `Return ONLY valid JSON matching this exact schema:`,
       `{`,
       `  "score": <number between 0 and ${asgn.totalMarks}>,`,
       `  "breakdown": [ { "item": "Q1", "awarded": <number>, "max": <number>, "comment": "concise marking comment noting M1/A1" } ],`,
+      hasPhotos ? `  "annotations": [ { "page": 0, "type": "tick" | "cross", "label": "M1", "box_2d": [ymin, xmin, ymax, xmax] } ],` : `  "annotations": [],`,
       `  "strengths": "1-2 sentences highlighting what the student did well",`,
       `  "corrections": "Clear step-by-step corrections for any mistakes or missing steps",`,
       `  "summary": "Encouraging 1-2 sentence overall tutor remark"`,
       `}`
-    ].join("\n");
+    ].filter(Boolean).join("\n");
 
     const parts = [{ text: promptText }];
-    photos.forEach(dataUrl => {
+    photos.forEach((dataUrl, idx) => {
       const m = String(dataUrl || "").match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
       if (m) {
+        parts.push({ text: `HANDWRITTEN WORKING — PAGE ${idx + 1} (page index ${idx}):` });
         parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
       }
     });
@@ -9938,6 +10716,43 @@ async function markSubmissionWithGemini(subId) {
     const clampedScore = isNaN(rawScore) ? 0 : Math.max(0, Math.min(asgn.totalMarks, Math.round(rawScore * 2) / 2));
     activeAiBreakdownDraft = Array.isArray(parsed.breakdown) ? parsed.breakdown : [];
 
+    // Convert Gemini box_2d [ymin, xmin, ymax, xmax] (0-1000) into Red-Pen ticks & crosses!
+    let autoTickCount = 0;
+    if (hasPhotos && redPenState.subId === sub.id) {
+      const freshPages = redPenState.photos.map(() => []);
+      const rawAnns = Array.isArray(parsed.annotations) ? parsed.annotations : [];
+      rawAnns.forEach(a => {
+        if (!a || !Array.isArray(a.box_2d) || a.box_2d.length !== 4) return;
+        const pIdx = Math.max(0, Math.min(redPenState.photos.length - 1, parseInt(a.page, 10) || 0));
+        const [ymin, xmin, ymax, xmax] = a.box_2d.map(n => Math.max(0, Math.min(1000, Number(n) || 0)));
+        const cy = Math.max(0.05, Math.min(0.95, ((ymin + ymax) / 2) / 1000));
+        const cx = Math.max(0.06, Math.min(0.92, (xmax / 1000) + 0.025));
+        const aType = String(a.type || "").toLowerCase().includes("cross") ? "cross" : "tick";
+        freshPages[pIdx].push({
+          id: uid("ai"),
+          type: aType,
+          x: cx,
+          y: cy,
+          label: String(a.label || "").slice(0, 20),
+          box_2d: [ymin, xmin, ymax, xmax]
+        });
+        autoTickCount++;
+      });
+
+      // Automatically stamp the circled total score on Page 1 top-right!
+      freshPages[0].push({
+        id: uid("ai-score"),
+        type: "score",
+        x: 0.85,
+        y: 0.1,
+        label: `${clampedScore} / ${asgn.totalMarks}`
+      });
+
+      redPenState.annotations = freshPages;
+      updateRedPenPageTabsUI();
+      renderRedPenCanvas();
+    }
+
     const feedbackLines = [];
     if (parsed.summary) feedbackLines.push(parsed.summary);
     if (parsed.strengths) feedbackLines.push(`\nSTRENGTHS:\n${parsed.strengths}`);
@@ -9953,13 +10768,16 @@ async function markSubmissionWithGemini(subId) {
     if (byEl) byEl.value = "Gemini AI · Approved by Tutor";
     if (bdWrap) bdWrap.innerHTML = renderBreakdownHTML(activeAiBreakdownDraft);
 
-    showToast(`✨ Gemini AI suggested ${clampedScore}/${asgn.totalMarks} — review below and click Approve & Publish!`);
+    const tickMsg = autoTickCount
+      ? ` & placed ${autoTickCount} red tick/cross mark${autoTickCount === 1 ? "" : "s"} on the script!`
+      : ` — review below and click Approve & Publish!`;
+    showToast(`✨ Gemini AI scored ${clampedScore}/${asgn.totalMarks}${tickMsg}`);
     launchMathSparkles();
   } catch (err) {
     console.error("Gemini AI marking failed:", err);
     showToast("Gemini marking failed: " + (err.message || "Check your API key or internet."));
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = "✨ Mark with Gemini AI"; }
+    if (btn) { btn.disabled = false; btn.textContent = "✨ Mark & Auto-Tick with Gemini AI"; }
   }
 }
 
@@ -9989,7 +10807,7 @@ function copySubmissionForGeminiChat(subId) {
   }
 }
 
-function publishMarkedGrade(e, subId) {
+async function publishMarkedGrade(e, subId) {
   e.preventDefault();
   if (sessionRole !== "admin") return;
   const sub = (appState.assignmentSubmissions || []).find(s => s.id === subId);
@@ -9997,47 +10815,70 @@ function publishMarkedGrade(e, subId) {
   const asgn = (appState.assignments || []).find(a => a.id === sub.assignmentId);
   if (!asgn) return;
 
-  const score = parseFloat(document.getElementById("grade-score").value);
-  const totalMarks = asgn.totalMarks || 25;
-  const pct = totalMarks > 0 ? Math.round((score / totalMarks) * 100) : 0;
-  const feedback = document.getElementById("grade-feedback").value.trim();
-  const markedBy = document.getElementById("grade-marked-by").value;
-  const syncAc = document.getElementById("grade-sync-academics").checked;
+  const btn = document.getElementById("btn-publish-grade");
+  if (btn) { btn.disabled = true; btn.textContent = "Saving marked script…"; }
 
-  sub.status = "marked";
-  sub.score = score;
-  sub.totalMarks = totalMarks;
-  sub.pct = pct;
-  sub.feedback = feedback;
-  sub.aiBreakdown = activeAiBreakdownDraft || sub.aiBreakdown || [];
-  sub.markedBy = markedBy;
-  sub.markedAt = todayISO();
+  try {
+    const score = parseFloat(document.getElementById("grade-score").value);
+    const totalMarks = asgn.totalMarks || 25;
+    const pct = totalMarks > 0 ? Math.round((score / totalMarks) * 100) : 0;
+    const feedback = document.getElementById("grade-feedback").value.trim();
+    const markedBy = document.getElementById("grade-marked-by").value;
+    const syncAc = document.getElementById("grade-sync-academics").checked;
 
-  if (syncAc) {
-    const existingIdx = sub.syncedAssessmentId
-      ? appState.assessments.findIndex(a => a.id === sub.syncedAssessmentId)
-      : -1;
-    const rec = {
-      id: existingIdx !== -1 ? appState.assessments[existingIdx].id : uid("asmt"),
-      studentId: sub.studentId,
-      examType: "Assignment",
-      topic: asgn.topic || asgn.title,
-      score,
-      total: totalMarks,
-      pct,
-      date: todayISO(),
-      month: appState.settings.activeMonth
-    };
-    if (existingIdx !== -1) appState.assessments[existingIdx] = rec;
-    else appState.assessments.unshift(rec);
-    sub.syncedAssessmentId = rec.id;
+    // Flatten red-pen canvas annotations onto marked JPEGs if photos exist
+    let hasMarkedScript = false;
+    if (redPenState.subId === sub.id && redPenState.photos.length > 0) {
+      const totalAnns = redPenState.annotations.reduce((s, arr) => s + (Array.isArray(arr) ? arr.length : 0), 0);
+      if (totalAnns > 0) {
+        const markedDataUrls = flattenAllMarkedPagesToDataUrls();
+        await saveMarkedSubmissionBundle(sub.id, markedDataUrls, redPenState.annotations);
+        hasMarkedScript = true;
+      } else {
+        await saveMarkedSubmissionBundle(sub.id, [], redPenState.annotations);
+      }
+    }
+
+    sub.status = "marked";
+    sub.score = score;
+    sub.totalMarks = totalMarks;
+    sub.pct = pct;
+    sub.feedback = feedback;
+    sub.aiBreakdown = activeAiBreakdownDraft || sub.aiBreakdown || [];
+    sub.markedBy = markedBy;
+    sub.markedAt = todayISO();
+    sub.hasMarkedPhotos = hasMarkedScript;
+
+    if (syncAc) {
+      const existingIdx = sub.syncedAssessmentId
+        ? appState.assessments.findIndex(a => a.id === sub.syncedAssessmentId)
+        : -1;
+      const rec = {
+        id: existingIdx !== -1 ? appState.assessments[existingIdx].id : uid("asmt"),
+        studentId: sub.studentId,
+        examType: "Assignment",
+        topic: asgn.topic || asgn.title,
+        score,
+        total: totalMarks,
+        pct,
+        date: todayISO(),
+        month: appState.settings.activeMonth
+      };
+      if (existingIdx !== -1) appState.assessments[existingIdx] = rec;
+      else appState.assessments.unshift(rec);
+      sub.syncedAssessmentId = rec.id;
+    }
+
+    closeAdminMarkingDesk();
+    persistState();
+    renderAll();
+    showToast(`✅ Published grade (${score}/${totalMarks} · ${pct}%)${hasMarkedScript ? " + Red-Pen Marked Script" : ""} to the student's portal!`);
+    launchMathSparkles();
+  } catch (err) {
+    console.error("Publish grade error:", err);
+    showToast("Could not publish grade. Please try again.");
+    if (btn) { btn.disabled = false; btn.textContent = "✅ Approve & Publish Grade to Student"; }
   }
-
-  closeAdminMarkingDesk();
-  persistState();
-  renderAll();
-  showToast(`✅ Published grade (${score}/${totalMarks} · ${pct}%) to the student's portal!`);
-  launchMathSparkles();
 }
 
 /* ==================== STUDENT: VIEW, WRITE & SUBMIT ASSIGNMENTS ==================== */
@@ -10155,7 +10996,7 @@ function renderStudentAssignments() {
           <div class="asgn-feedback-box">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">
               <strong style="font-family:var(--font-headline); font-size:0.96rem; color:var(--secondary);">🏆 Marked Score: ${sub.score} / ${a.totalMarks} (${sub.pct}%)</strong>
-              <span class="tag tag-ok">Marked ${formatHumanDate(sub.markedAt || todayISO())}</span>
+              <span class="tag tag-ok">Marked ${formatHumanDate(sub.markedAt || todayISO())}</span>${sub.hasMarkedPhotos ? ` <span class="tag tag-alert">🖊️ Red-Pen Script Ready</span>` : ``}
             </div>
             <div style="font-size:0.86rem; white-space:pre-wrap;">${escapeHtml(sub.feedback || "")}</div>
             ${renderBreakdownHTML(sub.aiBreakdown)}
@@ -10178,7 +11019,9 @@ async function openStudentAssignmentWorkspace(asgnId) {
   activeStudentAsgnId = asgn.id;
   const sub = getStudentSubmissionForAssignment(asgn.id, activeStudentId);
   const isMarked = sub && sub.status === "marked";
-  pendingSubmissionPhotos = sub ? await loadSubmissionPhotos(sub.id) : [];
+  const photoBundle = sub ? await loadSubmissionPhotoBundle(sub.id) : { photos: [], markedPhotos: [] };
+  pendingSubmissionPhotos = photoBundle.photos || [];
+  const markedPhotos = photoBundle.markedPhotos || [];
 
   const mathKeys = ["²", "³", "√(", "π", "±", "≤", "≥", "≠", "÷", "×", "∫", "θ", "°", "⇒", "∴"];
 
@@ -10210,9 +11053,24 @@ async function openStudentAssignmentWorkspace(asgnId) {
           <div style="font-size:0.88rem; white-space:pre-wrap; line-height:1.6;">${escapeHtml(sub.feedback || "")}</div>
           ${renderBreakdownHTML(sub.aiBreakdown)}
         </div>
+
+        ${markedPhotos.length ? `
+          <div style="margin-bottom:var(--space-md);">
+            <div class="figure-label" style="color:#c53030;">🖊️ Your Marked Script (With Red-Pen Ticks &amp; Corrections — Tap to Zoom or Download)</div>
+            <div class="asgn-photo-grid">
+              ${markedPhotos.map((mUrl, idx) => `
+                <div class="marked-script-card" onclick="openRawImageLightbox('${mUrl}', 'Marked Script — Page ${idx + 1} (${sub.score}/${asgn.totalMarks})')">
+                  <img src="${mUrl}" alt="Marked script page ${idx + 1}">
+                  <div class="marked-script-cap">🔍 Page ${idx + 1} · Marked Script</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : ``}
+
         <div class="figure-label">Your Submitted Working (Locked After Marking)</div>
-        <div class="asgn-prompt-box">${sub.answerText ? escapeHtml(sub.answerText) : "<em>Submitted via handwritten working photos below.</em>"}</div>
-        <div id="stu-ws-photo-preview" class="asgn-photo-grid"></div>
+        <div class="asgn-prompt-box">${sub.answerText ? escapeHtml(sub.answerText) : "<em>Submitted via handwritten working photos.</em>"}</div>
+        ${!markedPhotos.length && pendingSubmissionPhotos.length ? `<div id="stu-ws-photo-preview" class="asgn-photo-grid"></div>` : `<div id="stu-ws-photo-preview" class="hidden"></div>`}
       ` : `
         <form class="form-grid" onsubmit="submitStudentAssignment(event, '${asgn.id}')">
           <div class="field">
@@ -10244,7 +11102,9 @@ async function openStudentAssignmentWorkspace(asgnId) {
     </div>
   `;
 
-  renderStudentWorkspacePhotos(isMarked);
+  if (!isMarked || !markedPhotos.length) {
+    renderStudentWorkspacePhotos(isMarked);
+  }
   ws.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
