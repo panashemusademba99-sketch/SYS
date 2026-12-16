@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
@@ -1412,47 +1412,883 @@
       }
     }
 
+  
+    /* =========================================================================
+       MODERN FLAGSHIP DESIGN SYSTEM — "THE MATHS CLINIC" ED-TECH STUDIO
+       ========================================================================= */
+    :root {
+      --background: #f3f6fa;
+      --surface-container-low: #ffffff;
+      --surface-container: #edf2f7;
+      --surface-container-high: #e2e8f0;
+      --on-surface: #0f172a;
+      --on-surface-variant: #64748b;
+      --outline: #cbd5e1;
+      --outline-variant: #e2e8f0;
+      --primary: #112240;
+      --primary-hover: #1b3460;
+      --on-primary: #ffffff;
+      --primary-container: #e8eef8;
+      --on-primary-container: #112240;
+      --secondary: #15805d;
+      --secondary-container: #e6f6ef;
+      --tertiary: #9a6b16;
+      --gold-bright: #e8b849;
+      --gold-soft: #fdf6e3;
+      --error: #c53030;
+      --error-container: #fef2f2;
+      --positive: #15805d;
+      --focus: #2563eb;
+
+      --font-headline: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-label: 'Plus Jakarta Sans', 'Inter', sans-serif;
+
+      --rounded: 10px;
+      --rounded-lg: 16px;
+      --rounded-pill: 9999px;
+      --brass-rule: 1px solid #e2e8f0;
+      --gold-band-rule: 3px solid #e8b849;
+      --hairline: 1px solid #e2e8f0;
+      --leaf-underline: 0 4px 20px rgba(15, 29, 56, 0.055);
+      --shadow-card: 0 4px 20px rgba(15, 29, 56, 0.055);
+      --shadow-card-hover: 0 12px 28px rgba(15, 29, 56, 0.11);
+    }
+
+    [data-theme="chalkboard"] {
+      --background: #0b1322;
+      --surface-container-low: #131f34;
+      --surface-container: #1a2942;
+      --surface-container-high: #223454;
+      --on-surface: #f1f5f9;
+      --on-surface-variant: #94a3b8;
+      --outline: #334866;
+      --outline-variant: #253856;
+      --primary: #e8b849;
+      --primary-hover: #f3ca68;
+      --on-primary: #0f1d38;
+      --primary-container: #1d3050;
+      --on-primary-container: #f8fafc;
+      --secondary: #34d399;
+      --secondary-container: #0f2f26;
+      --gold-bright: #eab849;
+      --gold-soft: #1f2b3f;
+      --error: #f87171;
+      --error-container: #381820;
+    }
+
+    body {
+      background-color: var(--background) !important;
+      background-image: radial-gradient(rgba(17, 34, 64, 0.045) 1px, transparent 1px) !important;
+      background-size: 26px 26px !important;
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+    [data-theme="chalkboard"] body,
+    body[data-theme="chalkboard"] {
+      background-image: radial-gradient(rgba(232, 184, 73, 0.06) 1px, transparent 1px) !important;
+    }
+
+    /* ==================== UNIFIED TOP APP BAR (MOCKUP STYLE) ==================== */
+    .title-band {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: linear-gradient(90deg, #0b172e 0%, #112240 50%, #162b50 100%) !important;
+      border-bottom: 2px solid rgba(232, 184, 73, 0.45) !important;
+      padding: 0 1.25rem !important;
+      box-shadow: 0 4px 20px rgba(8, 17, 36, 0.28) !important;
+    }
+    .title-band::before, .math-float-layer { display: none !important; }
+
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      flex-shrink: 0;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .brand-crest {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(232, 184, 73, 0.22), rgba(232, 184, 73, 0.06));
+      border: 1.5px solid #e8b849;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    .brand-wordmark {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+    .brand-wordmark .wm-top {
+      font-family: var(--font-headline);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #e8b849;
+      text-transform: uppercase;
+    }
+    .brand-wordmark .wm-main {
+      font-family: var(--font-headline);
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+    .brand-wordmark .wm-sub {
+      font-size: 0.66rem;
+      color: rgba(255, 255, 255, 0.68);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    .topbar-nav-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 6px 2px;
+    }
+    .topbar-nav-wrap::-webkit-scrollbar { display: none; }
+
+    .top-nav-item {
+      position: relative;
+      background: transparent;
+      border: 1px solid transparent;
+      color: rgba(241, 245, 249, 0.82);
+      border-radius: 12px;
+      padding: 0.42rem 0.72rem;
+      min-height: 54px;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: var(--font-headline);
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 160ms ease;
+    }
+    .top-nav-item svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .top-nav-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+    .top-nav-item.active {
+      background: linear-gradient(135deg, #f1c65b 0%, #dda534 100%);
+      color: #0f1d38;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(232, 184, 73, 0.38);
+    }
+    .top-nav-item .nav-new-badge {
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 0.54rem;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 99px;
+      letter-spacing: 0.04em;
+      line-height: 1.25;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+    .topbar-pill-btn {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 0.42rem 0.72rem;
+      font-family: var(--font-headline);
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+      transition: all 150ms ease;
+    }
+    .topbar-pill-btn:hover {
+      background: rgba(255, 255, 255, 0.17);
+      border-color: rgba(232, 184, 73, 0.65);
+    }
+    .topbar-pill-btn.gold-cta {
+      background: linear-gradient(135deg, #f3ce6f 0%, #daa331 100%);
+      color: #0f1d38;
+      border-color: #f8dfa0;
+      font-weight: 700;
+    }
+    .topbar-pill-btn.gold-cta:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .topbar-profile-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(232, 184, 73, 0.35);
+      border-radius: 999px;
+      padding: 4px 12px 4px 5px;
+      color: #ffffff;
+    }
+    .profile-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #e8b849 0%, #b88424 100%);
+      color: #0f1d38;
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .profile-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.18;
+    }
+    .profile-name {
+      font-family: var(--font-headline);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .profile-streak {
+      font-size: 0.67rem;
+      font-weight: 600;
+      color: #f6d57f;
+    }
+
+    .nav-strip { display: none !important; }
+
+    @media (max-width: 1080px) {
+      .topbar-inner {
+        flex-wrap: wrap;
+        padding: 0.55rem 0;
+        row-gap: 0.45rem;
+      }
+      .topbar-nav-wrap {
+        order: 3;
+        width: 100%;
+        justify-content: flex-start;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 0.45rem;
+      }
+    }
+    @media (max-width: 640px) {
+      .brand-wordmark .wm-sub { display: none; }
+      .profile-meta { display: none; }
+      .topbar-profile-chip { padding: 3px; }
+      .hide-xs { display: none !important; }
+    }
+
+    /* ==================== MODERN PAGE SHELL, CARDS & BUTTONS ==================== */
+    .page-grid {
+      max-width: 1360px !important;
+      padding: 1.5rem 1.5rem 2.5rem !important;
+      gap: 1.25rem !important;
+    }
+    .section-head {
+      border-top: none !important;
+      border-bottom: 1px solid var(--outline-variant) !important;
+      padding: 0 0 1rem !important;
+      align-items: center !important;
+    }
+    .section-head h2 {
+      font-family: var(--font-headline) !important;
+      font-weight: 800 !important;
+      font-size: clamp(1.4rem, 1.15rem + 0.8vw, 1.85rem) !important;
+      letter-spacing: -0.02em !important;
+      color: var(--on-surface) !important;
+    }
+    [data-theme="chalkboard"] .section-head h2 { color: #f8fafc !important; }
+
+    .figure-card, .panel, .auth-card {
+      background: var(--surface-container-low) !important;
+      border: 1px solid var(--outline-variant) !important;
+      border-top: 1px solid var(--outline-variant) !important;
+      border-radius: var(--rounded-lg) !important;
+      box-shadow: var(--shadow-card) !important;
+    }
+    .figure-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card-hover) !important;
+      border-color: #cbd5e1 !important;
+    }
+    .figure-card::after { display: none !important; }
+    .figure-value {
+      font-family: var(--font-headline) !important;
+      font-weight: 800 !important;
+      letter-spacing: -0.02em;
+    }
+    .panel h3 {
+      font-family: var(--font-headline) !important;
+      font-weight: 700 !important;
+      letter-spacing: -0.01em;
+    }
+
+    .btn {
+      border-radius: 10px !important;
+      font-family: var(--font-headline) !important;
+      font-weight: 700 !important;
+      min-height: 42px;
+    }
+    .btn-sm { min-height: 35px; border-radius: 8px !important; }
+    .btn-primary {
+      background: #112240 !important;
+      color: #ffffff !important;
+      border-color: #112240 !important;
+    }
+    .btn-primary:hover { background: #1c3663 !important; }
+    [data-theme="chalkboard"] .btn-primary {
+      background: #e8b849 !important;
+      color: #0f1d38 !important;
+      border-color: #e8b849 !important;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #f1c65b 0%, #dca431 100%) !important;
+      color: #0f1d38 !important;
+      border-color: #e5b343 !important;
+    }
+    .btn-ok {
+      background: #15805d !important;
+      color: #ffffff !important;
+    }
+    input, select, textarea {
+      border-radius: 10px !important;
+      border: 1.5px solid var(--outline-variant) !important;
+      background: var(--surface-container-low) !important;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #112240 !important;
+      box-shadow: 0 0 0 3px rgba(17, 34, 64, 0.12) !important;
+      outline: none !important;
+    }
+
+    .subnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      background: transparent;
+    }
+    .subtab {
+      background: var(--surface-container-low) !important;
+      border: 1.5px solid var(--outline-variant) !important;
+      color: var(--on-surface) !important;
+      border-radius: 9999px !important;
+      padding: 0.45rem 1rem !important;
+      min-height: 38px !important;
+      font-family: var(--font-headline) !important;
+      font-size: 0.78rem !important;
+      font-weight: 700 !important;
+      text-transform: none !important;
+      letter-spacing: 0 !important;
+      transition: all 150ms ease;
+    }
+    .subtab:hover {
+      border-color: var(--primary) !important;
+      background: var(--primary-container) !important;
+    }
+    .subtab.active {
+      background: var(--primary) !important;
+      color: var(--on-primary) !important;
+      border-color: var(--primary) !important;
+      box-shadow: 0 3px 10px rgba(17, 34, 64, 0.18);
+    }
+
+    .tag {
+      border-radius: 9999px !important;
+      padding: 0.18rem 0.6rem !important;
+      font-weight: 700 !important;
+    }
+
+    .table-wrap {
+      border-radius: 14px !important;
+      border: 1px solid var(--outline-variant) !important;
+    }
+    thead th {
+      background: var(--surface-container) !important;
+      border-bottom: 1.5px solid var(--outline-variant) !important;
+      font-family: var(--font-headline) !important;
+      font-weight: 700 !important;
+      color: var(--on-surface-variant) !important;
+    }
+
+    /* ==================== INFOGRAPHICS STUDIO — 2-COLUMN MASTER-DETAIL SHOWCASE ==================== */
+    .studio-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .studio-sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: var(--surface-container-low);
+      border: 1.5px solid var(--outline-variant);
+      border-radius: 14px;
+      padding: 0.55rem 0.95rem;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: all 160ms ease;
+    }
+    .studio-sync-pill:hover {
+      border-color: #15805d;
+      transform: translateY(-1px);
+    }
+    .studio-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+      margin-bottom: 1.15rem;
+    }
+    .studio-search-pill {
+      position: relative;
+      flex: 1 1 240px;
+      max-width: 340px;
+    }
+    .studio-search-pill input {
+      border-radius: 9999px !important;
+      padding-left: 2.3rem !important;
+      min-height: 40px !important;
+      font-size: 0.86rem !important;
+    }
+    .studio-search-pill .search-ico {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--on-surface-variant);
+      pointer-events: none;
+      font-size: 0.9rem;
+    }
+    .topic-chip {
+      background: var(--surface-container-low);
+      border: 1.5px solid var(--outline-variant);
+      color: var(--on-surface);
+      border-radius: 9999px;
+      padding: 0.42rem 0.9rem;
+      font-family: var(--font-headline);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 140ms ease;
+    }
+    .topic-chip:hover {
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+    .topic-chip.active {
+      background: #112240;
+      color: #ffffff;
+      border-color: #112240;
+      font-weight: 700;
+    }
+    [data-theme="chalkboard"] .topic-chip.active {
+      background: #e8b849;
+      color: #0f1d38;
+      border-color: #e8b849;
+    }
+
+    .info-master-detail {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .info-master-detail { grid-template-columns: 1fr; }
+    }
+
+    .active-session-card {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 8px 28px rgba(15, 29, 56, 0.08);
+    }
+    .active-session-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.8rem 1.15rem;
+      border-bottom: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      font-size: 0.8rem;
+    }
+    .session-live-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .session-action-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .session-icon-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--on-surface-variant);
+      padding: 0.3rem 0.58rem;
+      border-radius: 8px;
+      font-family: var(--font-headline);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      text-decoration: none;
+      transition: all 140ms ease;
+    }
+    .session-icon-btn:hover {
+      background: var(--primary-container);
+      color: var(--primary);
+    }
+    .session-icon-btn.bookmarked {
+      color: #b7791f;
+      background: var(--gold-soft);
+      border-color: rgba(232, 184, 73, 0.6);
+    }
+    .active-session-media {
+      position: relative;
+      background: #0d172b;
+      cursor: zoom-in;
+      overflow: hidden;
+    }
+    .active-session-media img {
+      width: 100%;
+      height: auto;
+      max-height: 460px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .active-session-body {
+      padding: 1rem 1.2rem 1.2rem;
+    }
+    .qc-studio-box {
+      background: #fdf9ed;
+      border: 1.5px solid #e9d8a6;
+      border-radius: 14px;
+      padding: 1rem 1.15rem;
+      margin-top: 0.85rem;
+    }
+    [data-theme="chalkboard"] .qc-studio-box {
+      background: #1b283f;
+      border-color: #3a4f73;
+    }
+    .qc-studio-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .qc-spark-title {
+      font-family: var(--font-headline);
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #9a6b16;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    [data-theme="chalkboard"] .qc-spark-title { color: #f1c65b; }
+
+    .active-session-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.9rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    .starter-pack-panel {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: 18px;
+      padding: 1.1rem 1.15rem;
+      box-shadow: var(--shadow-card);
+    }
+    .starter-pack-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.85rem;
+    }
+    @media (max-width: 560px) {
+      .starter-pack-grid { grid-template-columns: 1fr; }
+    }
+    .starter-mini-card {
+      background: var(--surface-container-low);
+      border: 1.5px solid var(--outline-variant);
+      border-radius: 13px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: all 170ms ease;
+    }
+    .starter-mini-card:hover {
+      transform: translateY(-2px);
+      border-color: #112240;
+      box-shadow: 0 8px 18px rgba(15, 29, 56, 0.1);
+    }
+    .starter-mini-card.selected {
+      border-color: #e8b849;
+      box-shadow: 0 0 0 3px rgba(232, 184, 73, 0.35), 0 8px 18px rgba(15, 29, 56, 0.1);
+    }
+    .starter-mini-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #112240;
+      overflow: hidden;
+    }
+    .starter-mini-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .starter-mini-meta {
+      padding: 0.65rem 0.72rem;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+    }
+    .starter-mini-title {
+      font-family: var(--font-headline);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      line-height: 1.28;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .starter-mini-sub {
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    .auth-shell {
+      max-width: 1120px !important;
+      margin: 2rem auto !important;
+      gap: 1.75rem !important;
+    }
+    .auth-card {
+      border-top: 4px solid #e8b849 !important;
+      padding: 1.85rem !important;
+    }
+    .auth-tabs {
+      border-radius: 12px !important;
+      padding: 5px !important;
+    }
+    .auth-tab {
+      border-radius: 9px !important;
+      font-family: var(--font-headline) !important;
+    }
+    .spark-card {
+      background: linear-gradient(135deg, #ffffff 0%, #fdf8e7 100%) !important;
+      border: 1.5px solid #e9d8a6 !important;
+      border-radius: 16px !important;
+      box-shadow: var(--shadow-card) !important;
+    }
+    [data-theme="chalkboard"] .spark-card {
+      background: linear-gradient(135deg, #131f34 0%, #1d2b44 100%) !important;
+      border-color: #364b6e !important;
+    }
+    .portal-footer-inner {
+      border-radius: 14px !important;
+      border: 1px solid var(--outline-variant) !important;
+      border-top: 1px solid var(--outline-variant) !important;
+      box-shadow: var(--shadow-card) !important;
+    }
+
   </style>
 </head>
 <body>
 
 <header class="title-band no-print">
-  <div class="math-float-layer" aria-hidden="true">
-    <span class="math-glyph" style="left:4%; top:14%; font-size:1.25rem; --dur:15s; --delay:0s; --rot:-6deg;">a² + b² = c²</span>
-    <span class="math-glyph" style="left:19%; top:68%; font-size:1.5rem; --dur:18s; --delay:-3s; --rot:5deg;">∫ f(x) dx</span>
-    <span class="math-glyph" style="left:33%; top:18%; font-size:1.1rem; --dur:14s; --delay:-6s; --rot:-4deg;">sin²θ + cos²θ = 1</span>
-    <span class="math-glyph" style="left:48%; top:72%; font-size:1.35rem; --dur:17s; --delay:-2s; --rot:3deg;">e^(iπ) + 1 = 0</span>
-    <span class="math-glyph" style="left:60%; top:16%; font-size:1.7rem; --dur:19s; --delay:-5s; --rot:-8deg;">∑ π √</span>
-    <span class="math-glyph" style="left:74%; top:65%; font-size:1.15rem; --dur:16s; --delay:-8s; --rot:6deg;">x = (-b ± √Δ) / 2a</span>
-    <span class="math-glyph" style="left:87%; top:18%; font-size:1.45rem; --dur:13s; --delay:-1s; --rot:-5deg;">dy/dx · ∞</span>
-    <span class="math-glyph" style="left:93%; top:62%; font-size:1.2rem; --dur:20s; --delay:-4s; --rot:7deg;">det(A)</span>
-  </div>
-  <div class="title-band-inner">
-    <div class="brand-lockup">
-      <div class="brand-crest" title="Mathematics Clinic Emblem" onclick="launchMathSparkles(event.clientX, event.clientY)" style="cursor:pointer;">
-        <svg width="38" height="38" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <!-- Open Book -->
-          <path d="M6 14C12 11.5 19 12 24 15.5C29 12 36 11.5 42 14V36C36 33.5 29 34 24 37.5C19 34 12 33.5 6 36V14Z" fill="#1c2f54" stroke="#d4a243" stroke-width="2.2" stroke-linejoin="round"/>
-          <path d="M24 15.5V37.5" stroke="#d4a243" stroke-width="2"/>
-          <!-- Golden Pi & Geometric Triangle -->
-          <path d="M11 21H19M13.5 21V28M17 21V27.5C17 28.2 17.5 28.5 18.2 28.5" stroke="#f7e4b4" stroke-width="1.9" stroke-linecap="round"/>
-          <path d="M29 28L33.5 19.5L38 28H29Z" stroke="#d4a243" stroke-width="1.9" stroke-linejoin="round"/>
-          <circle cx="33.5" cy="12" r="2.2" fill="#d4a243"/>
+  <div class="topbar-inner">
+    <div class="topbar-brand" onclick="launchMathSparkles(event.clientX, event.clientY)" title="The Maths Clinic Portal">
+      <div class="brand-crest">
+        <svg width="28" height="28" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M24 5L40 11V24C40 34 33 40.5 24 44C15 40.5 8 34 8 24V11L24 5Z" fill="#172c52" stroke="#e8b849" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M16 19H32M20 19V30M27.5 19V29.5C27.5 30.5 28.5 31 29.5 30.5" stroke="#fdf3d0" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="24" cy="12" r="2" fill="#e8b849"/>
         </svg>
       </div>
-      <div>
-        <div class="brand-kicker">✦ Academic &amp; E-Learning Institution Portal</div>
-        <h1>Mathematics Clinic</h1>
-        <p class="lede">O-Level (4004 / 4075) &amp; A-Level (6042 / 9709) Tuition Management, Student Portal &amp; Google Drive Past-Paper Vault</p>
+      <div class="brand-wordmark">
+        <span class="wm-top">THE</span>
+        <span class="wm-main">MATHS CLINIC</span>
+        <span class="wm-sub">O-Level 4004/4075 · A-Level 6042</span>
       </div>
     </div>
-    <div class="header-meta">
+
+    <div class="topbar-nav-wrap" id="topbar-gateway-nav">
       <span class="header-pill" id="hdr-month-pill">Month of December 2026</span>
       <span class="header-pill" id="hdr-sync-pill"><span class="sync-dot" id="hdr-sync-dot"></span><span id="hdr-sync-text">Local Mode</span></span>
-      <span class="header-pill" id="hdr-user-pill">Portal Gateway</span>
-      <button class="install-app-btn" id="hdr-install-btn" onclick="handleInstallAppClick()" title="Install Mathematics Clinic as an app on your phone or computer">📲 Install App</button>
-      <button class="theme-toggle-btn" id="hdr-theme-btn" onclick="toggleTheme()" title="Switch between Parchment & Chalkboard study mode">🌙 Chalkboard</button>
-      <button class="header-btn hidden" id="hdr-signout-btn" onclick="signOut()">Sign Out</button>
+    </div>
+
+    <nav class="topbar-nav-wrap hidden" id="topbar-student-nav" aria-label="Student Top Navigation">
+      <button class="top-nav-item active" data-tsmod="sdash" onclick="switchStudentModule('sdash')">
+        <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="top-nav-item" data-tsmod="svideos" onclick="openStudentVaultSection('videos')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+        <span>Video Lessons</span>
+      </button>
+      <button class="top-nav-item" data-tsmod="spapers" onclick="openStudentVaultSection('folders')">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        <span>Past Papers</span>
+      </button>
+      <button class="top-nav-item" data-tsmod="sinfographics" onclick="openStudentVaultSection('infographics')">
+        <span class="nav-new-badge">NEW</span>
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 15v-3M12 15V8M17 15v-5"/></svg>
+        <span>Visual Infographics</span>
+      </button>
+      <button class="top-nav-item" data-tsmod="smarks" onclick="switchStudentModule('smarks')">
+        <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        <span>Marks &amp; Progress</span>
+      </button>
+      <button class="top-nav-item" data-tsmod="satt" onclick="switchStudentModule('satt')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Attendance</span>
+      </button>
+      <button class="top-nav-item" data-tsmod="sfees" onclick="switchStudentModule('sfees')">
+        <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span>Fees &amp; PDF</span>
+      </button>
+      <button class="top-nav-item" data-tsmod="sreport" onclick="switchStudentModule('sreport')">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+        <span>Report Card</span>
+      </button>
+      <button class="top-nav-item" data-tsmod="ssec" onclick="switchStudentModule('ssec')">
+        <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span>PIN</span>
+      </button>
+    </nav>
+
+    <nav class="topbar-nav-wrap hidden" id="topbar-admin-nav" aria-label="Admin Top Navigation">
+      <button class="top-nav-item active" data-tmod="overview" onclick="switchModule('overview')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span>Overview</span>
+      </button>
+      <button class="top-nav-item" data-tmod="students" onclick="switchModule('students')">
+        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Students</span>
+      </button>
+      <button class="top-nav-item" data-tmod="academics" onclick="switchModule('academics')">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>Academics</span>
+      </button>
+      <button class="top-nav-item" data-tmod="fees" onclick="switchModule('fees')">
+        <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span>Fees &amp; PDF</span>
+      </button>
+      <button class="top-nav-item" data-tmod="attendance" onclick="switchModule('attendance')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Attendance</span>
+      </button>
+      <button class="top-nav-item" data-tmod="elearning" onclick="switchModule('elearning')">
+        <span class="nav-new-badge">NEW</span>
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 15v-3M12 15V8M17 15v-5"/></svg>
+        <span>Drive &amp; Visuals</span>
+      </button>
+      <button class="top-nav-item" data-tmod="reports" onclick="switchModule('reports')">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Reports</span>
+      </button>
+      <button class="top-nav-item" data-tmod="portal" onclick="switchModule('portal')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <span>Family</span>
+      </button>
+      <button class="top-nav-item" data-tmod="topics" onclick="switchModule('topics')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        <span>Topics</span>
+      </button>
+      <button class="top-nav-item" data-tmod="settings" onclick="switchModule('settings')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <div class="topbar-right">
+      <button class="topbar-pill-btn hidden hide-xs" id="hdr-admin-pub-btn" onclick="switchModule('elearning'); switchVaultTab('infographics', 'adm'); toggleInfographicPublisher();" title="Publish new Infographic or Google Drive resource">
+        <span>+ Admin Publisher</span>
+      </button>
+      <button class="topbar-pill-btn gold-cta" id="hdr-install-btn" onclick="handleInstallAppClick()" title="Install Mathematics Clinic App">📲 Install</button>
+      <button class="topbar-pill-btn" id="hdr-theme-btn" onclick="toggleTheme()" title="Switch Light / Chalkboard Mode">🌙 Dark</button>
+      <div class="topbar-profile-chip hidden" id="hdr-profile-chip">
+        <div class="profile-avatar" id="hdr-avatar-initials">MC</div>
+        <div class="profile-meta">
+          <span class="profile-name" id="hdr-user-pill">Portal Gateway</span>
+          <span class="profile-streak" id="hdr-streak-pill">🔥 1-Day Streak · 50 Spark Points</span>
+        </div>
+      </div>
+      <button class="topbar-pill-btn hidden" id="hdr-signout-btn" onclick="signOut()" title="Sign Out">Sign Out</button>
     </div>
   </div>
 </header>
@@ -1663,10 +2499,17 @@
 
     <!-- Student: Google Drive Vault & E-Learning -->
     <section id="smod-svault" class="smodule-view hidden">
-      <div class="section-head">
+      <div class="studio-top-bar">
         <div>
-          <h2>Google Drive Mathematics Past Papers &amp; E-Learning Vault</h2>
-          <p class="section-sub">Browse complete O-Level (4004 / 4075) and A-Level (6042 / 9709) Google Drive folders, preview PDFs right inside the portal, or open and download directly.</p>
+          <h2 id="svault-main-title" style="margin:0; font-family:var(--font-headline); font-weight:800; font-size:clamp(1.45rem, 1.2rem + 0.8vw, 1.95rem); letter-spacing:-0.02em; color:var(--on-surface);">O-Level &amp; A-Level Infographics &amp; Past Papers Hub</h2>
+          <p id="svault-main-sub" class="section-sub" style="margin:4px 0 0;">Visual Concept Hub · Bite-Sized Visual Flowcharts, Concept Videos &amp; Complete Google Drive Past-Paper Vault</p>
+        </div>
+        <div class="studio-sync-pill" onclick="switchVaultTab('infographics', 'stu')" title="Your live study streak & Spark Points">
+          <span style="font-size:1.35rem;">🔥</span>
+          <div style="line-height:1.25;">
+            <div style="font-family:var(--font-headline); font-size:0.82rem; font-weight:800; color:var(--on-surface);" id="stu-studio-points-badge">50 Spark Points</div>
+            <div style="font-size:0.72rem; color:var(--on-surface-variant);" id="stu-studio-streak-badge">1-Day Streak · Cloud Synced</div>
+          </div>
         </div>
       </div>
 
@@ -1679,22 +2522,19 @@
         <button class="subtab" data-vtab="studio" onclick="switchVaultTab('studio', 'stu')">Studio Mastery &amp; HP Analyzer</button>
       </div>
 
-      <div class="form-row" style="margin-bottom:var(--space-md);">
-        <div class="field">
-          <label for="svault-search">Search Past Papers, Videos, Years, or Topics</label>
-          <input type="text" id="svault-search" oninput="renderVault('stu')" placeholder="e.g. 2025, Hire Purchase, Circle Theorems, 4004, 6042…">
+      <div class="studio-filter-bar">
+        <div class="studio-search-pill">
+          <span class="search-ico">🔍</span>
+          <input type="text" id="svault-search" oninput="renderVault('stu')" placeholder="Search topics (e.g. Circle Theorems, 2025)...">
         </div>
-        <div class="field">
-          <label for="svault-level">Filter Level</label>
-          <select id="svault-level" onchange="renderVault('stu')">
-            <option value="ALL">All Levels (O-Level &amp; A-Level)</option>
-            <option value="O-Level">O-Level (4004 / 4075 / 4008)</option>
-            <option value="A-Level">A-Level (6042 Pure Maths / 9709)</option>
-          </select>
-        </div>
-        <div class="field hidden" id="svault-topic-wrap">
-          <label for="svault-topic" id="svault-topic-label">Filter Topic</label>
-          <select id="svault-topic" onchange="renderVault('stu')">
+        <div id="svault-chips" style="display:flex; flex-wrap:wrap; gap:0.4rem;"></div>
+        <select id="svault-level" onchange="syncChipsFromSelect('stu'); renderVault('stu')" style="width:auto; min-width:130px; min-height:40px; font-size:0.82rem;">
+          <option value="ALL">All Levels</option>
+          <option value="O-Level">O-Level</option>
+          <option value="A-Level">A-Level</option>
+        </select>
+        <div class="hidden" id="svault-topic-wrap">
+          <select id="svault-topic" onchange="renderVault('stu')" style="width:auto; min-width:160px; min-height:40px; font-size:0.82rem;">
             <option value="ALL">All Topics</option>
           </select>
         </div>
@@ -2272,19 +3112,19 @@
         <button class="subtab" data-vtab="studio" onclick="switchVaultTab('studio', 'adm')">Studio Mastery &amp; HP Analyzer</button>
       </div>
 
-      <div class="form-row" style="margin-bottom: var(--space-md);">
-        <div class="field"><label for="avault-search">Search Vault</label><input type="text" id="avault-search" oninput="renderVault('adm')" placeholder="Search by year, video title, paper code, or topic…"></div>
-        <div class="field">
-          <label for="avault-level">Filter Level</label>
-          <select id="avault-level" onchange="renderVault('adm')">
-            <option value="ALL">All Levels (O-Level &amp; A-Level)</option>
-            <option value="O-Level">O-Level (4004 / 4075 / 4008)</option>
-            <option value="A-Level">A-Level (6042 Pure Maths / 9709)</option>
-          </select>
+      <div class="studio-filter-bar">
+        <div class="studio-search-pill">
+          <span class="search-ico">🔍</span>
+          <input type="text" id="avault-search" oninput="renderVault('adm')" placeholder="Search topics, papers, or videos...">
         </div>
-        <div class="field hidden" id="avault-topic-wrap">
-          <label for="avault-topic" id="avault-topic-label">Filter Topic</label>
-          <select id="avault-topic" onchange="renderVault('adm')">
+        <div id="avault-chips" style="display:flex; flex-wrap:wrap; gap:0.4rem;"></div>
+        <select id="avault-level" onchange="syncChipsFromSelect('adm'); renderVault('adm')" style="width:auto; min-width:130px; min-height:40px; font-size:0.82rem;">
+          <option value="ALL">All Levels</option>
+          <option value="O-Level">O-Level</option>
+          <option value="A-Level">A-Level</option>
+        </select>
+        <div class="hidden" id="avault-topic-wrap">
+          <select id="avault-topic" onchange="renderVault('adm')" style="width:auto; min-width:160px; min-height:40px; font-size:0.82rem;">
             <option value="ALL">All Topics</option>
           </select>
         </div>
@@ -2579,7 +3419,8 @@ function mergeIncomingState(incoming) {
     customDriveResources: Array.isArray(incoming.customDriveResources) ? incoming.customDriveResources : [],
     conceptVideos: Array.isArray(incoming.conceptVideos) ? incoming.conceptVideos : [],
     customInfographics: Array.isArray(incoming.customInfographics) ? incoming.customInfographics : [],
-    infographicReviews: incoming.infographicReviews && typeof incoming.infographicReviews === "object" ? incoming.infographicReviews : {}
+    infographicReviews: incoming.infographicReviews && typeof incoming.infographicReviews === "object" ? incoming.infographicReviews : {},
+    studentGamification: incoming.studentGamification && typeof incoming.studentGamification === "object" ? incoming.studentGamification : {}
   };
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
 }
@@ -2999,7 +3840,8 @@ function createDefaultState() {
     customDriveResources: [],
     conceptVideos: [],
     customInfographics: [],
-    infographicReviews: {}
+    infographicReviews: {},
+    studentGamification: {}
   };
 }
 
@@ -3133,6 +3975,9 @@ function toggleSparkAns(ev) {
     const x = ev && ev.clientX ? ev.clientX : window.innerWidth / 2;
     const y = ev && ev.clientY ? ev.clientY : window.innerHeight / 2;
     launchMathSparkles(x, y);
+    if (sessionRole === "student" && awardSparkPoints(15, "spark-" + sparkIdx)) {
+      showToast("✨ +15 Spark Points for completing Daily Math Spark!");
+    }
   }
 }
 
@@ -3154,7 +3999,7 @@ function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", isChalk ? "chalkboard" : "parchment");
   document.body.setAttribute("data-theme", isChalk ? "chalkboard" : "parchment");
   const btn = document.getElementById("hdr-theme-btn");
-  if (btn) btn.textContent = isChalk ? "☀️ Parchment" : "🌙 Chalkboard";
+  if (btn) btn.textContent = isChalk ? "☀️ Light" : "🌙 Dark";
   try { localStorage.setItem(THEME_KEY, isChalk ? "chalkboard" : "parchment"); } catch (e) {}
 }
 
@@ -3273,6 +4118,196 @@ function getConceptVideos() {
 }
 
 const DEMO_REVIEWS_KEY = "math_clinic_demo_info_reviews_v1";
+const DEMO_GAMIFY_KEY = "math_clinic_demo_gamify_v1";
+let selectedInfographicId = { stu: "info-hire-purchase", adm: "info-hire-purchase" };
+let selectedQcChoice = {};
+let activeCategoryChip = { stu: "ALL", adm: "ALL" };
+
+function getStudentGamification(stuId) {
+  const id = stuId || activeStudentId;
+  const base = { points: 50, streak: 1, lastDate: todayISO(), answeredQc: [], bookmarks: [] };
+  if (!id) return base;
+  if (id === DEMO_STUDENT_ID) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(DEMO_GAMIFY_KEY) || "null");
+      if (saved && typeof saved === "object") return { ...base, ...saved };
+    } catch (e) {}
+    return { ...base, points: 240, streak: 4 };
+  }
+  const map = appState.studentGamification || {};
+  return map[id] ? { ...base, ...map[id] } : base;
+}
+
+function saveStudentGamification(data, stuId) {
+  const id = stuId || activeStudentId;
+  if (!id) return;
+  if (id === DEMO_STUDENT_ID) {
+    try { localStorage.setItem(DEMO_GAMIFY_KEY, JSON.stringify(data)); } catch (e) {}
+  } else {
+    if (!appState.studentGamification || typeof appState.studentGamification !== "object") {
+      appState.studentGamification = {};
+    }
+    appState.studentGamification[id] = data;
+    persistState();
+  }
+  updateTopbarGamificationUI();
+}
+
+function recordDailyStudyVisit(stuId) {
+  const id = stuId || activeStudentId;
+  if (!id) return;
+  const g = getStudentGamification(id);
+  const td = todayISO();
+  if (g.lastDate !== td) {
+    const gap = diffDaysISO(g.lastDate, td);
+    if (gap === 1) g.streak = (g.streak || 1) + 1;
+    else if (gap !== 0) g.streak = 1;
+    g.lastDate = td;
+    saveStudentGamification(g, id);
+  }
+}
+
+function awardSparkPoints(amount, reasonKey) {
+  if (!activeStudentId) return false;
+  const g = getStudentGamification(activeStudentId);
+  if (!Array.isArray(g.answeredQc)) g.answeredQc = [];
+  if (reasonKey && g.answeredQc.includes(reasonKey)) return false;
+  if (reasonKey) g.answeredQc.push(reasonKey);
+  g.points = (g.points || 0) + amount;
+  g.lastDate = todayISO();
+  saveStudentGamification(g, activeStudentId);
+  return true;
+}
+
+function toggleInfographicBookmark(infoId, scope) {
+  const g = getStudentGamification(activeStudentId || DEMO_STUDENT_ID);
+  if (!Array.isArray(g.bookmarks)) g.bookmarks = [];
+  const exists = g.bookmarks.includes(infoId);
+  if (exists) g.bookmarks = g.bookmarks.filter(x => x !== infoId);
+  else g.bookmarks.push(infoId);
+  saveStudentGamification(g, activeStudentId || DEMO_STUDENT_ID);
+  showToast(exists ? "Removed from Bookmarks." : "★ Saved to your Bookmarks!");
+  renderVault(scope);
+}
+
+function shareInfographicLink(infoId) {
+  const item = getAllInfographics().find(x => x.id === infoId);
+  if (!item) return;
+  const shareText = `Check out "${item.title}" on The Maths Clinic Portal: ${window.location.href}`;
+  if (navigator.share) {
+    navigator.share({ title: item.title, text: shareText, url: window.location.href }).catch(() => {});
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(shareText).then(() => showToast("↗ Study guide link copied to clipboard!"));
+  } else {
+    showToast("Copy this browser URL to share with classmates.");
+  }
+}
+
+function updateTopbarGamificationUI() {
+  const streakEl = document.getElementById("hdr-streak-pill");
+  const ptsBadge = document.getElementById("stu-studio-points-badge");
+  const strBadge = document.getElementById("stu-studio-streak-badge");
+  if (sessionRole === "student" && activeStudentId) {
+    const g = getStudentGamification(activeStudentId);
+    const label = `🔥 ${g.streak || 1}-Day Streak · ${g.points || 50} Spark Points`;
+    if (streakEl) streakEl.textContent = label;
+    if (ptsBadge) ptsBadge.textContent = `${g.points || 50} Spark Points`;
+    if (strBadge) strBadge.textContent = `${g.streak || 1}-Day Streak · Cloud Synced`;
+  } else if (sessionRole === "admin") {
+    if (streakEl) streakEl.textContent = `${appState.students.length} Students · ${appState.settings.activeMonth}`;
+  }
+}
+
+function openStudentVaultSection(tabName) {
+  switchStudentModule("svault");
+  switchVaultTab(tabName, "stu");
+}
+
+function syncTopNavActiveState() {
+  if (sessionRole === "student") {
+    document.querySelectorAll("#topbar-student-nav .top-nav-item").forEach(btn => {
+      const key = btn.dataset.tsmod;
+      let isAct = false;
+      if (currentStudentModule === "svault") {
+        if (vaultTab.stu === "infographics" && key === "sinfographics") isAct = true;
+        else if (vaultTab.stu === "videos" && key === "svideos") isAct = true;
+        else if (vaultTab.stu !== "infographics" && vaultTab.stu !== "videos" && key === "spapers") isAct = true;
+      } else {
+        isAct = key === currentStudentModule;
+      }
+      btn.classList.toggle("active", isAct);
+    });
+  } else if (sessionRole === "admin") {
+    document.querySelectorAll("#topbar-admin-nav .top-nav-item").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.tmod === currentModule);
+    });
+  }
+}
+
+function renderTopicFilterChips(scope) {
+  const wrap = document.getElementById((scope === "stu" ? "svault-chips" : "avault-chips"));
+  if (!wrap) return;
+  const chips = [
+    { key: "ALL", label: "All Topics" },
+    { key: "O-Level", label: "O-Level" },
+    { key: "A-Level", label: "A-Level" },
+    { key: "Financial", label: "Financial Maths" },
+    { key: "Geometry", label: "Geometry" },
+    { key: "Algebra", label: "Algebra" },
+    { key: "Number", label: "Number & Bounds" },
+    { key: "Calculus", label: "Calculus" }
+  ];
+  const curr = activeCategoryChip[scope] || "ALL";
+  wrap.innerHTML = chips.map(c =>
+    `<button type="button" class="topic-chip ${curr === c.key ? "active" : ""}" onclick="selectCategoryChip('${c.key}', '${scope}')">${c.label}</button>`
+  ).join("");
+}
+
+function selectCategoryChip(key, scope) {
+  activeCategoryChip[scope] = key;
+  const lvlSel = document.getElementById((scope === "stu" ? "svault-level" : "avault-level"));
+  if (lvlSel) {
+    if (key === "O-Level" || key === "A-Level") lvlSel.value = key;
+    else lvlSel.value = "ALL";
+  }
+  renderTopicFilterChips(scope);
+  renderVault(scope);
+}
+
+function syncChipsFromSelect(scope) {
+  const lvl = document.getElementById((scope === "stu" ? "svault-level" : "avault-level"))?.value || "ALL";
+  activeCategoryChip[scope] = lvl;
+  renderTopicFilterChips(scope);
+}
+
+function selectInfographicForStage(infoId, scope) {
+  selectedInfographicId[scope] = infoId;
+  renderVault(scope);
+  const stage = document.getElementById(scope + "-active-session-anchor");
+  if (stage && window.innerWidth < 980) {
+    stage.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+function chooseQuickCheckOption(infoId, idx, scope) {
+  selectedQcChoice[infoId] = idx;
+  const optsWrap = document.getElementById("info-qc-opts-" + infoId);
+  if (!optsWrap) return;
+  optsWrap.querySelectorAll(".info-qc-opt").forEach(btn => {
+    const bIdx = Number(btn.dataset.idx);
+    btn.classList.toggle("selected", bIdx === idx);
+    btn.classList.remove("correct", "wrong");
+  });
+}
+
+function submitQuickCheckChoice(infoId, scope, ev) {
+  const chosen = selectedQcChoice[infoId];
+  if (chosen === undefined || chosen === null) {
+    showToast("Select option A, B, or C first!");
+    return;
+  }
+  answerInfographicQuickCheck(infoId, chosen, scope, ev);
+}
 let spotlightIdx = 0;
 let lightboxZoom = 100;
 
@@ -3376,7 +4411,7 @@ function renderInfographicSpotlights() {
           <p style="margin:0 0 var(--space-sm); font-size:0.86rem; color:var(--on-surface-variant);">${escapeHtml(item.summary)}</p>
           <div class="btn-row">
             <button type="button" class="btn btn-primary btn-sm" onclick="openInfographicLightbox('${item.id}')">🔍 Zoom Guide</button>
-            <button type="button" class="btn btn-gold btn-sm" onclick="launchDemoStudent(); setTimeout(() => { switchStudentModule('svault'); switchVaultTab('infographics', 'stu'); previewInfographic('${item.id}', 'stu'); }, 40);">Try Quick Check →</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="launchDemoStudent(); setTimeout(() => { selectedInfographicId.stu = '${item.id}'; switchStudentModule('svault'); switchVaultTab('infographics', 'stu'); }, 40);">Try Quick Check →</button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="cycleSpotlight(-1)" aria-label="Previous visual">←</button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="cycleSpotlight(1)" aria-label="Next visual">→</button>
           </div>
@@ -3414,7 +4449,7 @@ function renderInfographicSpotlights() {
           <h3 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); color:var(--primary);">${escapeHtml(item.title)}</h3>
           <p style="margin:0 0 var(--space-md); font-size:0.9rem; color:var(--on-surface-variant);">${escapeHtml(item.summary)}</p>
           <div class="btn-row">
-            <button type="button" class="btn btn-primary btn-sm" onclick="switchStudentModule('svault'); switchVaultTab('infographics', 'stu'); previewInfographic('${item.id}', 'stu');">📖 Study &amp; Quick Check</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="selectedInfographicId.stu = '${item.id}'; switchStudentModule('svault'); switchVaultTab('infographics', 'stu');">📖 Study &amp; Quick Check</button>
             <button type="button" class="btn btn-gold btn-sm" onclick="openInfographicLightbox('${item.id}')">🔍 Zoom</button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="cycleSpotlight(-1)">← Prev</button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="cycleSpotlight(1)">Next →</button>
@@ -3568,9 +4603,12 @@ function answerInfographicQuickCheck(infoId, chosenIdx, scope, ev) {
     fb.innerHTML = `<strong>✓ Correct!</strong> ${escapeHtml(qc.explanation || "Great job mastering this visual guide!")}`;
     if (ev && typeof ev.clientX === "number") launchMathSparkles(ev.clientX, ev.clientY);
     else launchMathSparkles();
-    if (scope === "stu" && !isInfographicReviewed(infoId)) {
-      setInfographicReviewed(infoId, true, true);
-      showToast("✓ Correct! Guide marked as Read & Reviewed.");
+    if (scope === "stu") {
+      const earned = awardSparkPoints(10, "qc-" + infoId);
+      if (!isInfographicReviewed(infoId)) setInfographicReviewed(infoId, true, true);
+      const g = getStudentGamification(activeStudentId);
+      fb.innerHTML = `<strong>✓ Correct!${earned ? " +10 Spark Points awarded!" : " Revision mastered!"}</strong> 🔥 Streak maintained: ${g.streak || 1} day${(g.streak || 1) === 1 ? "" : "s"} · ${escapeHtml(qc.explanation || "")}`;
+      showToast(earned ? "✓ Correct! +10 Spark Points awarded!" : "✓ Correct! Guide marked as Reviewed.");
     }
   } else {
     fb.className = "status-banner alert";
@@ -4107,6 +5145,7 @@ function enterStudentSession(stuId, isAdminPreview) {
   sessionRole = "student";
   activeStudentId = stuId;
   adminPreviewingStudent = !!isAdminPreview;
+  recordDailyStudyVisit(stuId);
   updateShellVisibility();
   switchStudentModule("sdash");
 }
@@ -4135,20 +5174,44 @@ function updateShellVisibility() {
   document.getElementById("admin-shell").classList.toggle("hidden", sessionRole !== "admin");
   document.getElementById("hdr-signout-btn").classList.toggle("hidden", sessionRole === null);
 
+  const gwNav = document.getElementById("topbar-gateway-nav");
+  const stuNav = document.getElementById("topbar-student-nav");
+  const admNav = document.getElementById("topbar-admin-nav");
+  const profChip = document.getElementById("hdr-profile-chip");
+  const admPubBtn = document.getElementById("hdr-admin-pub-btn");
+  const avatarEl = document.getElementById("hdr-avatar-initials");
+
+  if (gwNav) gwNav.classList.toggle("hidden", sessionRole !== null);
+  if (stuNav) stuNav.classList.toggle("hidden", sessionRole !== "student");
+  if (admNav) admNav.classList.toggle("hidden", sessionRole !== "admin");
+  if (profChip) profChip.classList.toggle("hidden", sessionRole === null);
+  if (admPubBtn) admPubBtn.classList.toggle("hidden", sessionRole !== "admin");
+
   const userPill = document.getElementById("hdr-user-pill");
-  document.getElementById("hdr-month-pill").textContent = appState.settings.activeMonth;
+  const monthPill = document.getElementById("hdr-month-pill");
+  if (monthPill) monthPill.textContent = appState.settings.activeMonth;
 
   if (sessionRole === "admin") {
-    userPill.textContent = `Admin · ${appState.students.length} Students`;
+    if (userPill) userPill.textContent = appState.settings.tutorName || "Lead Tutor";
+    if (avatarEl) avatarEl.textContent = "AD";
   } else if (sessionRole === "student") {
     const stu = getStudentById(activeStudentId);
-    userPill.textContent = stu ? `${stu.name} (${stu.code})` : "Student Portal";
-    const bar = document.getElementById("admin-impersonate-bar");
-    bar.classList.toggle("hidden", !adminPreviewingStudent);
-    if (stu) document.getElementById("impersonate-label").textContent = `Admin Preview Mode: Viewing portal as ${stu.name} (${stu.code})`;
+    if (stu) {
+      const shortTrack = stu.syllabus.includes("A-Level") ? "A-Level" : "O-Level";
+      const initials = stu.name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "ST";
+      if (userPill) userPill.textContent = `${stu.name.replace(" (Demo)", "")} · ${shortTrack}`;
+      if (avatarEl) avatarEl.textContent = initials;
+      const bar = document.getElementById("admin-impersonate-bar");
+      if (bar) bar.classList.toggle("hidden", !adminPreviewingStudent);
+      const impLbl = document.getElementById("impersonate-label");
+      if (impLbl) impLbl.textContent = `Admin Preview Mode: Viewing portal as ${stu.name} (${stu.code})`;
+    }
   } else {
-    userPill.textContent = "Portal Gateway";
+    if (userPill) userPill.textContent = "Portal Gateway";
   }
+
+  updateTopbarGamificationUI();
+  syncTopNavActiveState();
 }
 
 /* ==================== STUDENT PORTAL RENDERING ==================== */
@@ -4160,6 +5223,7 @@ function switchStudentModule(smod) {
   document.querySelectorAll("#student-nav .nav-btn").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.smod === smod);
   });
+  syncTopNavActiveState();
   renderStudentPortalAll();
 }
 
@@ -4385,11 +5449,30 @@ function switchVaultTab(tab, scope) {
     hpPanel.classList.toggle("hidden", tab !== "studio");
     if (tab === "studio") calcHP(scope === "stu" ? "s" : "a");
   }
+  if (scope === "stu") {
+    const tEl = document.getElementById("svault-main-title");
+    const sEl = document.getElementById("svault-main-sub");
+    if (tEl && sEl) {
+      if (tab === "infographics") {
+        tEl.textContent = "O-Level & A-Level Infographics & Cheat Sheets";
+        sEl.textContent = "Visual Concept Hub · Bite-Sized Visual Flowcharts & High-Yield Revision Guides";
+      } else if (tab === "videos") {
+        tEl.textContent = "Concept Video Lessons Studio";
+        sEl.textContent = "Watch topic-sorted explanation lessons with key formulas and worked notes";
+      } else {
+        tEl.textContent = "O-Level & A-Level Past Papers & Google Drive Vault";
+        sEl.textContent = "Browse complete ZIMSEC 4004 / 4075 & 6042 Google Drive folders, read PDFs in-portal, or download directly";
+      }
+    }
+  }
+  syncTopNavActiveState();
+  renderTopicFilterChips(scope);
   renderVault(scope);
 }
 
 function renderVault(scope) {
   updateVideoTabLabelsAndTopicFilters();
+  renderTopicFilterChips(scope);
   const tab = vaultTab[scope];
   const listEl = document.getElementById(scope + "-vault-list");
   if (!listEl) return;
@@ -4399,70 +5482,159 @@ function renderVault(scope) {
 
   if (tab === "infographics") {
     const infos = getAllInfographics();
+    const chip = activeCategoryChip[scope] || "ALL";
     const filteredInfos = infos.filter(item => {
-      const matchQ = !q || (item.title || "").toLowerCase().includes(q) || (item.topic || "").toLowerCase().includes(q) || (item.summary || "").toLowerCase().includes(q) || (item.code || "").toLowerCase().includes(q);
+      const blob = `${item.title || ""} ${item.topic || ""} ${item.summary || ""} ${item.code || ""}`.toLowerCase();
+      const matchQ = !q || blob.includes(q);
       const matchL = lvl === "ALL" || item.level === lvl || item.level === "All Levels";
       const matchT = topicFilter === "ALL" || item.topic === topicFilter;
-      return matchQ && matchL && matchT;
+      const matchChip = chip === "ALL" || chip === "O-Level" || chip === "A-Level" || blob.includes(chip.toLowerCase());
+      return matchQ && matchL && matchT && matchChip;
     });
 
     if (scope === "stu") {
       const progEl = document.getElementById("stu-info-progress");
-      if (progEl) {
-        const revIds = getReviewedInfographicIds();
-        const revCount = infos.filter(x => revIds.includes(x.id)).length;
-        const pct = infos.length ? Math.round((revCount / infos.length) * 100) : 0;
-        progEl.classList.remove("hidden");
-        progEl.innerHTML = `
-          <div class="info-progress-wrap">
-            <div>
-              <strong>🎨 Visual Mastery Progress:</strong> ${revCount} of ${infos.length} Infographics Reviewed (${pct}%)
-            </div>
-            <div class="info-progress-track" aria-label="Infographics reviewed progress">
-              <div class="info-progress-fill" style="width:${pct}%;"></div>
-            </div>
-            <span class="tag ${pct === 100 ? "tag-ok" : "tag-gold"}">${pct === 100 ? "All Mastered!" : "Tap any guide to study & quiz"}</span>
-          </div>
-        `;
-      }
+      if (progEl) progEl.classList.add("hidden");
     }
+    closeVaultViewer(scope);
+    listEl.classList.remove("card-grid");
 
     if (filteredInfos.length === 0) {
-      listEl.innerHTML = `<div class="empty-state"><h3>No Matching Infographics</h3><p>Clear your search box or reset the Level and Topic filters to view all visual guides.</p></div>`;
+      listEl.innerHTML = `<div class="empty-state"><h3>No Matching Infographics</h3><p>Clear your search box or click <strong>All Topics</strong> to view all visual guides.</p></div>`;
       return;
     }
 
-    listEl.innerHTML = filteredInfos.map(item => {
-      const img = resolveInfographicImage(item.url);
-      const isRev = scope === "stu" && isInfographicReviewed(item.id);
-      const isCustom = String(item.id).startsWith("cinfo-");
-      return `
-        <article class="figure-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:var(--space-sm);">
-          <div>
-            <div class="info-thumb-wrap" style="margin-bottom:var(--space-sm);" onclick="previewInfographic('${item.id}', '${scope}')" title="Open infographic &amp; quick check">
-              ${isRev ? `<span class="info-reviewed-ribbon">✓ Reviewed</span>` : ``}
-              <img src="${escapeHtml(img.imgUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="if(this.dataset.fb){return;}this.dataset.fb='1';this.src='${escapeHtml(img.fallbackUrl)}';">
-              <span class="info-zoom-badge">🔍 Tap to Study</span>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); margin-bottom:var(--space-xs);">
-              <span class="tag tag-navy">${escapeHtml(item.level)}</span>
-              <span class="tag tag-gold">${escapeHtml(item.topic)}</span>
-              ${item.quickCheck ? `<span class="tag tag-ok">⚡ Quick Check</span>` : ``}
-            </div>
-            <h3 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); font-size:1.04rem; color:var(--primary);">${escapeHtml(item.title)}</h3>
-            <p style="margin:0; font-size:0.85rem; color:var(--on-surface-variant);">${escapeHtml(item.summary)}</p>
+    let activeItem = filteredInfos.find(x => x.id === selectedInfographicId[scope]) || filteredInfos[0];
+    selectedInfographicId[scope] = activeItem.id;
+
+    const img = resolveInfographicImage(activeItem.url);
+    const isStudent = scope === "stu";
+    const reviewedIds = isStudent ? getReviewedInfographicIds() : [];
+    const revCount = infos.filter(x => reviewedIds.includes(x.id)).length;
+    const revPct = infos.length ? Math.round((revCount / infos.length) * 100) : 0;
+    const isRev = isStudent && reviewedIds.includes(activeItem.id);
+    const gamify = getStudentGamification(activeStudentId || DEMO_STUDENT_ID);
+    const isBookmarked = Array.isArray(gamify.bookmarks) && gamify.bookmarks.includes(activeItem.id);
+    const qc = activeItem.quickCheck;
+    const alreadyEarned = isStudent && Array.isArray(gamify.answeredQc) && gamify.answeredQc.includes("qc-" + activeItem.id);
+
+    let qcBoxHtml = "";
+    if (qc && qc.question && Array.isArray(qc.options) && qc.options.length > 0) {
+      const preSel = selectedQcChoice[activeItem.id];
+      qcBoxHtml = `
+        <div class="qc-studio-box" id="info-qc-panel-${activeItem.id}">
+          <div class="qc-studio-head">
+            <span class="qc-spark-title">💡 1-Question Quick Check · Earn +10 Spark Points!</span>
+            ${alreadyEarned ? `<span class="tag tag-ok">✓ +10 Points Earned</span>` : `<span class="tag tag-gold">+10 Spark Points</span>`}
           </div>
-          <div class="btn-row" style="margin-top:var(--space-xs);">
-            <button class="btn btn-primary btn-sm" onclick="previewInfographic('${item.id}','${scope}')">${item.quickCheck ? "📖 Study & Quiz" : "📖 View Guide"}</button>
-            <button class="btn btn-gold btn-sm" onclick="openInfographicLightbox('${item.id}')">🔍 Zoom</button>
-            <a class="btn btn-secondary btn-sm" href="${escapeHtml(img.downloadUrl)}" download="${escapeHtml(item.id)}.jpg" target="_blank" rel="noopener">Save</a>
-            ${scope === "adm" && isCustom ? `<button class="btn btn-secondary btn-sm" onclick="editCustomInfographic('${item.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteCustomInfographic('${item.id}', this)">Remove</button>` : ``}
+          <div style="font-family:var(--font-headline); font-size:0.96rem; font-weight:700; color:var(--on-surface); margin-bottom:0.55rem;">${escapeHtml(qc.question)}</div>
+          <div class="info-qc-options" id="info-qc-opts-${activeItem.id}">
+            ${qc.options.map((opt, idx) => `
+              <button type="button" class="info-qc-opt ${preSel === idx ? "selected" : ""}" data-idx="${idx}" onclick="chooseQuickCheckOption('${activeItem.id}', ${idx}, '${scope}')">
+                <span class="tag tag-navy">${String.fromCharCode(65 + idx)}</span>
+                <span>${escapeHtml(opt)}</span>
+              </button>
+            `).join("")}
           </div>
-        </article>
+          <div class="btn-row" style="margin-top:0.65rem;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="submitQuickCheckChoice('${activeItem.id}', '${scope}', event)">Submit Answer &amp; Unlock Revision Badge</button>
+          </div>
+          <div id="info-qc-feedback-${activeItem.id}" class="${alreadyEarned ? "spark-answer" : "hidden"}">${alreadyEarned ? `<strong>✓ Correct! +10 Spark Points awarded!</strong> 🔥 Streak maintained: ${gamify.streak || 1} day${(gamify.streak || 1) === 1 ? "" : "s"} · ${escapeHtml(qc.explanation || "")}` : ``}</div>
+        </div>
       `;
-    }).join("");
+    }
+
+    const activeCustom = String(activeItem.id).startsWith("cinfo-");
+
+    listEl.innerHTML = `
+      <div class="info-master-detail" id="${scope}-active-session-anchor">
+        <div class="active-session-card">
+          <div class="active-session-toolbar">
+            <span class="session-live-label">
+              <span class="sync-dot live"></span>
+              <span>Active Study Session · ${escapeHtml(activeItem.level)}</span>
+            </span>
+            <div class="session-action-links">
+              <button type="button" class="session-icon-btn" onclick="openInfographicLightbox('${activeItem.id}')">🔍 Zoom</button>
+              <a class="session-icon-btn" href="${escapeHtml(img.downloadUrl)}" download="${escapeHtml(activeItem.id)}.jpg" target="_blank" rel="noopener">⬇ Download</a>
+              <button type="button" class="session-icon-btn ${isBookmarked ? "bookmarked" : ""}" onclick="toggleInfographicBookmark('${activeItem.id}', '${scope}')">${isBookmarked ? "★ Bookmarked" : "☆ Bookmark"}</button>
+              <button type="button" class="session-icon-btn" onclick="shareInfographicLink('${activeItem.id}')">↗ Share</button>
+            </div>
+          </div>
+
+          <div class="active-session-media" onclick="openInfographicLightbox('${activeItem.id}')" title="Tap to open full-screen zoom">
+            <img src="${escapeHtml(img.imgUrl)}" alt="${escapeHtml(activeItem.title)}" onerror="if(this.dataset.fb){return;}this.dataset.fb='1';this.src='${escapeHtml(img.fallbackUrl)}';">
+            <span class="info-zoom-badge">🔍 Tap to Zoom</span>
+          </div>
+
+          <div class="active-session-body">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
+              <div>
+                <div style="display:flex; flex-wrap:wrap; gap:0.35rem; margin-bottom:0.35rem;">
+                  <span class="tag tag-navy">${escapeHtml(activeItem.level)}</span>
+                  <span class="tag tag-gold">${escapeHtml(activeItem.topic)}</span>
+                  <span class="tag tag-ok">${escapeHtml(img.sourceLabel)}</span>
+                </div>
+                <h3 style="margin:0; font-family:var(--font-headline); font-size:1.18rem; font-weight:800; color:var(--on-surface);">${escapeHtml(activeItem.title)}</h3>
+                <p style="margin:4px 0 0; font-size:0.86rem; color:var(--on-surface-variant);">${escapeHtml(activeItem.summary)}</p>
+              </div>
+              ${scope === "adm" && activeCustom ? `
+                <div class="btn-row">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="editCustomInfographic('${activeItem.id}')">Edit</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteCustomInfographic('${activeItem.id}', this)">Remove</button>
+                </div>
+              ` : ``}
+            </div>
+
+            ${qcBoxHtml}
+
+            <div class="active-session-footer">
+              ${isStudent ? `
+                <button type="button" class="btn ${isRev ? "btn-ok" : "btn-secondary"} btn-sm" onclick="setInfographicReviewed('${activeItem.id}', ${!isRev})">${isRev ? "✓ Read &amp; Reviewed" : "✓ Mark as Read &amp; Reviewed"}</button>
+                <span style="font-size:0.8rem; font-weight:600; color:var(--on-surface-variant);">${revCount} of ${infos.length} guides reviewed (${revPct}%)</span>
+              ` : `
+                <button type="button" class="btn btn-ok btn-sm" onclick="toggleInfographicPublisher()">+ Add Another from Google Drive</button>
+                <span style="font-size:0.8rem; color:var(--on-surface-variant);">Firebase Cloud Auto-Sync Active</span>
+              `}
+            </div>
+          </div>
+        </div>
+
+        <div class="starter-pack-panel">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
+            <div>
+              <h3 style="margin:0; font-family:var(--font-headline); font-size:1.1rem; font-weight:800; color:var(--on-surface);">The O-Level &amp; A-Level Starter Pack</h3>
+              <div style="font-size:0.8rem; color:var(--on-surface-variant); margin-top:2px;">Visual Infographic Starter Pack (${filteredInfos.length} Key Topic${filteredInfos.length === 1 ? "" : "s"})</div>
+            </div>
+            ${isStudent ? `<span class="tag tag-gold">${revPct}% Done</span>` : `<span class="tag tag-ok">Live Vault</span>`}
+          </div>
+
+          <div class="starter-pack-grid">
+            ${filteredInfos.map(item => {
+              const tImg = resolveInfographicImage(item.url);
+              const isSel = item.id === activeItem.id;
+              const tRev = isStudent && reviewedIds.includes(item.id);
+              return `
+                <article class="starter-mini-card ${isSel ? "selected" : ""}" onclick="selectInfographicForStage('${item.id}', '${scope}')">
+                  <div class="starter-mini-thumb">
+                    ${tRev ? `<span class="info-reviewed-ribbon" style="font-size:0.62rem; padding:2px 6px;">✓ Read</span>` : ``}
+                    <img src="${escapeHtml(tImg.imgUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="if(this.dataset.fb){return;}this.dataset.fb='1';this.src='${escapeHtml(tImg.fallbackUrl)}';">
+                  </div>
+                  <div class="starter-mini-meta">
+                    <div class="starter-mini-title">${escapeHtml(item.title)}</div>
+                    <div class="starter-mini-sub">${escapeHtml(item.level)} · ${escapeHtml((item.code || item.topic || "").split("·")[0].trim())}</div>
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      </div>
+    `;
     return;
   }
+
+  listEl.classList.add("card-grid");
 
   if (tab === "videos") {
     const vids = getConceptVideos();
@@ -4726,6 +5898,7 @@ function switchModule(mod) {
   document.querySelectorAll("#main-nav .nav-btn").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.mod === mod);
   });
+  syncTopNavActiveState();
   renderAll();
 }
 
