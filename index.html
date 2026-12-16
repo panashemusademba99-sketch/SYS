@@ -4016,11 +4016,11 @@
           <div class="field">
             <label for="adm-gemini-model">Gemini Marking Model</label>
             <select id="adm-gemini-model">
-              <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Recommended · Fast Vision &amp; Auto-Tick)</option>
-              <option value="gemini-4-neon">Gemini 4 Neon (High-Precision STEM &amp; Handwriting)</option>
-              <option value="gemini-4-carbon">Gemini 4 Carbon (Deepest A-Level Proof Marking)</option>
-              <option value="gemini-3.8-flash">Gemini 3.8 Flash (Fast Multimodal)</option>
-              <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Ultra-Light Free Tier)</option>
+              <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Free Tier · Best Vision &amp; Auto-Tick)</option>
+              <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier · Fastest &amp; High Quota)</option>
+              <option value="gemini-3.8-flash">Gemini 3.8 Flash (Free Tier · Previous Flash)</option>
+              <option value="gemini-4-neon">Gemini 4 Neon (Paid API Tier · Deep STEM)</option>
+              <option value="gemini-4-carbon">Gemini 4 Carbon (Paid API Tier · Deepest Proofs)</option>
             </select>
           </div>
         </div>
@@ -9279,11 +9279,22 @@ function clearAdminGeminiConfig() {
   showToast("Gemini API key removed from this browser.");
 }
 
+async function callGeminiGenerateContent(apiKey, model, payloadBody) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const resp = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payloadBody)
+  });
+  const data = await resp.json().catch(() => ({}));
+  return { ok: resp.ok, status: resp.status, data };
+}
+
 async function testAdminGeminiConnection() {
   if (sessionRole !== "admin") return;
   saveAdminGeminiConfig();
   const key = getAdminGeminiKey();
-  const model = getAdminGeminiModel();
+  let model = getAdminGeminiModel();
   if (!key) {
     showToast("Paste your Google AI Studio Gemini API key first.");
     return;
@@ -9291,20 +9302,27 @@ async function testAdminGeminiConnection() {
   const btn = document.getElementById("btn-test-gemini");
   if (btn) { btn.disabled = true; btn.textContent = "Testing…"; }
   try {
-    const resp = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: "Reply with exactly: READY" }] }],
-          generationConfig: { maxOutputTokens: 16, temperature: 0 }
-        })
+    const body = {
+      contents: [{ parts: [{ text: "Reply with exactly: READY" }] }],
+      generationConfig: { temperature: 0 }
+    };
+    let res = await callGeminiGenerateContent(key, model, body);
+    if (!res.ok && model !== "gemini-3.5-flash-lite") {
+      const msg = String(res.data?.error?.message || "");
+      if (/no longer available|not found|not available on the free|deprecated|quota/i.test(msg) || res.status === 404 || res.status === 403) {
+        const fbRes = await callGeminiGenerateContent(key, "gemini-3.5-flash-lite", body);
+        if (fbRes.ok) {
+          model = "gemini-3.5-flash-lite";
+          try { localStorage.setItem(ADMIN_GEMINI_MODEL_STORAGE, model); } catch (e) {}
+          updateAdminGeminiStatusUI();
+          showToast("✅ Switched automatically to Gemini 3.5 Flash-Lite (Free Tier) — connected & ready!");
+          launchMathSparkles();
+          return;
+        }
       }
-    );
-    const data = await resp.json();
-    if (!resp.ok) {
-      throw new Error((data && data.error && data.error.message) || `HTTP ${resp.status}`);
+    }
+    if (!res.ok) {
+      throw new Error((res.data && res.data.error && res.data.error.message) || `HTTP ${res.status}`);
     }
     showToast(`✅ Gemini AI (${model}) connected and ready to mark assignments!`);
     launchMathSparkles();
@@ -9366,6 +9384,51 @@ function getLocalMarkedMap() {
   } catch (e) { return {}; }
 }
 
+function recompressDataUrl(dataUrl, maxDim, quality) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onerror = () => resolve(dataUrl);
+    img.onload = () => {
+      let w = img.width;
+      let h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+      }
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      resolve(c.toDataURL("image/jpeg", quality));
+    };
+    img.src = dataUrl;
+  });
+}
+
+async function writePhotoDocToCloud(subId, payload) {
+  if (!firestoreDb) return false;
+  // 1. Try top-level doc inside same collection (`math_clinic_portal/photo_<subId>`)
+  try {
+    await firestoreDb.collection("math_clinic_portal").doc("photo_" + subId).set(payload, { merge: true });
+    return true;
+  } catch (err1) {
+    console.warn("Top-level photo doc write blocked, trying subcollection:", err1);
+  }
+  // 2. Fallback: subcollection under `main_state`
+  if (cloudDocRef) {
+    try {
+      await cloudDocRef.collection("submission_photos").doc(subId).set(payload, { merge: true });
+      return true;
+    } catch (err2) {
+      console.warn("Subcollection photo write blocked, will use inline main_state sync:", err2);
+    }
+  }
+  return false;
+}
+
 async function saveSubmissionPhotos(subId, photosArr) {
   const clean = Array.isArray(photosArr) ? photosArr.slice(0, 2) : [];
   submissionPhotosMemoryCache[subId] = clean;
@@ -9382,18 +9445,23 @@ async function saveSubmissionPhotos(subId, photosArr) {
     localStorage.setItem(SUB_PHOTOS_LOCAL_STORAGE, JSON.stringify(map));
   } catch (e) { console.warn("Local photo cache full:", e); }
 
-  if (cloudDocRef) {
-    try {
-      const ref = cloudDocRef.collection("submission_photos").doc(subId);
-      if (clean.length) {
-        await ref.set({ photos: clean, updatedAt: new Date().toISOString() }, { merge: true });
-      } else {
-        await ref.delete().catch(() => {});
-      }
-    } catch (err) {
-      console.warn("Firestore photo subcollection save failed:", err);
-    }
+  if (!clean.length) return { cloudOk: true, inlinePhotos: [] };
+
+  const cloudOk = await writePhotoDocToCloud(subId, {
+    photos: clean,
+    updatedAt: new Date().toISOString()
+  });
+
+  if (cloudOk) {
+    return { cloudOk: true, inlinePhotos: [] };
   }
+
+  // Fallback: Firestore rules only allow `main_state` — embed compact JPEG directly so it STILL syncs across phones!
+  const compactList = [];
+  for (const pUrl of clean) {
+    compactList.push(await recompressDataUrl(pUrl, 820, 0.56));
+  }
+  return { cloudOk: false, inlinePhotos: compactList };
 }
 
 async function saveMarkedSubmissionBundle(subId, markedPhotos, annotations) {
@@ -9415,45 +9483,66 @@ async function saveMarkedSubmissionBundle(subId, markedPhotos, annotations) {
     localStorage.setItem(SUB_MARKED_LOCAL_STORAGE, JSON.stringify(map));
   } catch (e) { console.warn("Local marked photo cache full:", e); }
 
-  if (cloudDocRef) {
-    try {
-      const ref = cloudDocRef.collection("submission_photos").doc(subId);
-      await ref.set({
-        markedPhotos: cleanMarked,
-        annotations: cleanAnn,
-        markedUpdatedAt: new Date().toISOString()
-      }, { merge: true });
-    } catch (err) {
-      console.warn("Firestore marked photo save failed:", err);
-    }
+  const cloudOk = await writePhotoDocToCloud(subId, {
+    markedPhotos: cleanMarked,
+    annotations: cleanAnn,
+    markedUpdatedAt: new Date().toISOString()
+  });
+
+  if (cloudOk) {
+    return { cloudOk: true, inlineMarkedPhotos: [], inlineAnnotations: cleanAnn };
   }
+
+  const compactMarked = [];
+  for (const mUrl of cleanMarked) {
+    compactMarked.push(await recompressDataUrl(mUrl, 820, 0.56));
+  }
+  return { cloudOk: false, inlineMarkedPhotos: compactMarked, inlineAnnotations: cleanAnn };
 }
 
 async function loadSubmissionPhotoBundle(subId) {
+  const sub = (appState.assignmentSubmissions || []).find(s => s.id === subId);
+  const inlinePhotos = sub && Array.isArray(sub.inlinePhotos) ? sub.inlinePhotos : [];
+  const inlineMarked = sub && Array.isArray(sub.inlineMarkedPhotos) ? sub.inlineMarkedPhotos : [];
+  const inlineAnn = sub && Array.isArray(sub.inlineAnnotations) ? sub.inlineAnnotations : [];
+
   if (submissionBundleMemoryCache[subId] && Array.isArray(submissionBundleMemoryCache[subId].photos) && submissionBundleMemoryCache[subId].photos.length) {
     return submissionBundleMemoryCache[subId];
   }
   const localOrig = getLocalPhotosMap()[subId];
   const localMarked = getLocalMarkedMap()[subId];
   let bundle = {
-    photos: Array.isArray(localOrig) ? localOrig : [],
-    markedPhotos: localMarked && Array.isArray(localMarked.markedPhotos) ? localMarked.markedPhotos : [],
-    annotations: localMarked && Array.isArray(localMarked.annotations) ? localMarked.annotations : []
+    photos: Array.isArray(localOrig) && localOrig.length ? localOrig : inlinePhotos,
+    markedPhotos: localMarked && Array.isArray(localMarked.markedPhotos) && localMarked.markedPhotos.length ? localMarked.markedPhotos : inlineMarked,
+    annotations: localMarked && Array.isArray(localMarked.annotations) && localMarked.annotations.length ? localMarked.annotations : inlineAnn
   };
 
-  if (cloudDocRef) {
+  // 1. Check top-level `math_clinic_portal/photo_<subId>`
+  if (firestoreDb) {
     try {
-      const snap = await cloudDocRef.collection("submission_photos").doc(subId).get();
-      if (snap.exists && snap.data()) {
-        const d = snap.data();
+      const snapTop = await firestoreDb.collection("math_clinic_portal").doc("photo_" + subId).get();
+      if (snapTop.exists && snapTop.data()) {
+        const d = snapTop.data();
         if (Array.isArray(d.photos) && d.photos.length) bundle.photos = d.photos;
-        if (Array.isArray(d.markedPhotos)) bundle.markedPhotos = d.markedPhotos;
-        if (Array.isArray(d.annotations)) bundle.annotations = d.annotations;
+        if (Array.isArray(d.markedPhotos) && d.markedPhotos.length) bundle.markedPhotos = d.markedPhotos;
+        if (Array.isArray(d.annotations) && d.annotations.length) bundle.annotations = d.annotations;
       }
-    } catch (err) {
-      console.warn("Could not load submission photo bundle from cloud:", err);
-    }
+    } catch (e) {}
   }
+
+  // 2. Fallback: check legacy subcollection `math_clinic_portal/main_state/submission_photos/<subId>`
+  if (cloudDocRef && (!bundle.photos.length || !bundle.markedPhotos.length)) {
+    try {
+      const snapSub = await cloudDocRef.collection("submission_photos").doc(subId).get();
+      if (snapSub.exists && snapSub.data()) {
+        const d = snapSub.data();
+        if (!bundle.photos.length && Array.isArray(d.photos) && d.photos.length) bundle.photos = d.photos;
+        if (!bundle.markedPhotos.length && Array.isArray(d.markedPhotos) && d.markedPhotos.length) bundle.markedPhotos = d.markedPhotos;
+        if (!bundle.annotations.length && Array.isArray(d.annotations) && d.annotations.length) bundle.annotations = d.annotations;
+      }
+    } catch (e) {}
+  }
+
   submissionPhotosMemoryCache[subId] = bundle.photos;
   submissionBundleMemoryCache[subId] = bundle;
   return bundle;
@@ -10493,7 +10582,7 @@ async function openAdminMarkingDesk(subId) {
 
         <div>
           <div class="figure-label">Student's Typed Working (${escapeHtml(sub.submittedAt || todayISO())})</div>
-          <div class="asgn-prompt-box" style="max-height:240px; overflow-y:auto; background:var(--surface-container-low); border:1.5px solid var(--primary);">${sub.answerText ? escapeHtml(sub.answerText) : "<em style='color:var(--on-surface-variant);'>No typed text — see handwritten script in the Red-Pen Photo Marker below.</em>"}</div>
+          <div class="asgn-prompt-box" style="max-height:240px; overflow-y:auto; background:var(--surface-container-low); border:1.5px solid var(--primary);">${sub.answerText ? escapeHtml(sub.answerText) : "<em style='color:var(--on-surface-variant);'>${photos.length ? 'No typed text — see handwritten script in the Red-Pen Photo Marker below.' : (sub.photoCount > 0 ? 'Handwritten photo was attached on an older portal version before cloud photo sync — ask student to tap View / Edit Submission and re-upload once.' : 'No typed text submitted.')}</em>"}</div>
         </div>
       </div>
 
@@ -10687,24 +10776,30 @@ async function markSubmissionWithGemini(subId) {
       }
     });
 
-    const resp = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: {
-            temperature: 0.2,
-            responseMimeType: "application/json"
-          }
-        })
+    const reqBody = {
+      contents: [{ parts }],
+      generationConfig: {
+        temperature: 0.2,
+        responseMimeType: "application/json"
       }
-    );
-
-    const data = await resp.json();
-    if (!resp.ok) {
-      throw new Error((data && data.error && data.error.message) || `API Error ${resp.status}`);
+    };
+    let activeModel = model;
+    let apiRes = await callGeminiGenerateContent(apiKey, activeModel, reqBody);
+    if (!apiRes.ok && activeModel !== "gemini-3.5-flash-lite") {
+      const errMsg = String(apiRes.data?.error?.message || "");
+      if (/no longer available|not found|not available on the free|deprecated|quota/i.test(errMsg) || apiRes.status === 404 || apiRes.status === 403) {
+        const fbRes = await callGeminiGenerateContent(apiKey, "gemini-3.5-flash-lite", reqBody);
+        if (fbRes.ok) {
+          apiRes = fbRes;
+          activeModel = "gemini-3.5-flash-lite";
+          try { localStorage.setItem(ADMIN_GEMINI_MODEL_STORAGE, activeModel); } catch (e) {}
+          updateAdminGeminiStatusUI();
+        }
+      }
+    }
+    const data = apiRes.data;
+    if (!apiRes.ok) {
+      throw new Error((data && data.error && data.error.message) || `API Error ${apiRes.status}`);
     }
 
     const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
@@ -10832,10 +10927,18 @@ async function publishMarkedGrade(e, subId) {
       const totalAnns = redPenState.annotations.reduce((s, arr) => s + (Array.isArray(arr) ? arr.length : 0), 0);
       if (totalAnns > 0) {
         const markedDataUrls = flattenAllMarkedPagesToDataUrls();
-        await saveMarkedSubmissionBundle(sub.id, markedDataUrls, redPenState.annotations);
+        const mkRes = await saveMarkedSubmissionBundle(sub.id, markedDataUrls, redPenState.annotations);
+        if (mkRes && !mkRes.cloudOk) {
+          sub.inlineMarkedPhotos = mkRes.inlineMarkedPhotos;
+          sub.inlineAnnotations = mkRes.inlineAnnotations;
+        } else {
+          sub.inlineMarkedPhotos = [];
+          sub.inlineAnnotations = [];
+        }
         hasMarkedScript = true;
       } else {
         await saveMarkedSubmissionBundle(sub.id, [], redPenState.annotations);
+        sub.inlineMarkedPhotos = [];
       }
     }
 
@@ -11203,7 +11306,7 @@ async function submitStudentAssignment(e, asgnId) {
     const isLate = now.getTime() > dueDt.getTime();
     const stamp = `${formatHumanDate(todayISO())} · ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 
-    await saveSubmissionPhotos(subId, pendingSubmissionPhotos);
+    const photoSaveRes = await saveSubmissionPhotos(subId, pendingSubmissionPhotos);
 
     const record = {
       id: subId,
@@ -11212,6 +11315,7 @@ async function submitStudentAssignment(e, asgnId) {
       answerText,
       hasPhotos: pendingSubmissionPhotos.length > 0,
       photoCount: pendingSubmissionPhotos.length,
+      inlinePhotos: photoSaveRes && !photoSaveRes.cloudOk ? photoSaveRes.inlinePhotos : [],
       submittedAt: stamp,
       isLate,
       status: "submitted",
