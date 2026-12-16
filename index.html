@@ -2165,6 +2165,167 @@
       box-shadow: var(--shadow-card) !important;
     }
 
+  
+    /* =========================================================================
+       EVENTS HUB, NOTIFICATION BELL & PHONE CALENDAR ALARMS (.ICS)
+       ========================================================================= */
+    .notif-bell-btn {
+      position: relative;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+      border-radius: 10px;
+      width: 38px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .notif-bell-btn:hover {
+      background: rgba(232, 184, 73, 0.22);
+      border-color: #e8b849;
+      color: #f6d57f;
+    }
+    .notif-bell-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .notif-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      font-family: var(--font-headline);
+      font-size: 0.65rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.55);
+      border: 1.5px solid #0f1d38;
+    }
+
+    .events-countdown-panel {
+      background: var(--surface-container-low);
+      border: 1.5px solid var(--outline-variant);
+      border-left: 5px solid #e8b849;
+      border-radius: 16px;
+      padding: 1.15rem 1.3rem;
+      box-shadow: var(--shadow-card);
+    }
+    .event-item-card {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      transition: border-color 150ms ease, transform 150ms ease;
+    }
+    .event-item-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .event-item-card.unread {
+      border-left: 4px solid #ef4444;
+      background: var(--surface-container-low);
+    }
+    .event-countdown-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-family: var(--font-headline);
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .event-countdown-pill.urgent {
+      background: #fef2f2;
+      color: #c53030;
+      border: 1px solid #fca5a5;
+    }
+    .event-countdown-pill.soon {
+      background: #fdf6e3;
+      color: #9a6b16;
+      border: 1px solid #e8b849;
+    }
+    .event-countdown-pill.upcoming {
+      background: #e8eef8;
+      color: #112240;
+      border: 1px solid #93b4e0;
+    }
+    .event-countdown-pill.past {
+      background: #edf2f7;
+      color: #64748b;
+      border: 1px solid #cbd5e1;
+    }
+    [data-theme="chalkboard"] .event-countdown-pill.upcoming {
+      background: #1d3050;
+      color: #f1f5f9;
+      border-color: #3b5888;
+    }
+
+    .notif-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 23, 46, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 2600;
+      display: flex;
+      justify-content: flex-end;
+      align-items: stretch;
+    }
+    .notif-drawer-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-left: 2px solid var(--outline-variant);
+      box-shadow: -12px 0 36px rgba(11, 23, 46, 0.35);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      animation: viewEnter 180ms ease;
+    }
+    .notif-drawer-head {
+      padding: 1.15rem 1.25rem;
+      border-bottom: 1px solid var(--outline-variant);
+      background: linear-gradient(90deg, #0b172e 0%, #112240 100%);
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .notif-drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem 1.25rem 1.5rem;
+      display: grid;
+      gap: 0.75rem;
+      align-content: start;
+    }
+    @media print {
+      .notif-bell-btn, .notif-modal-backdrop, .events-countdown-panel { display: none !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -2252,6 +2413,10 @@
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         <span>Attendance</span>
       </button>
+      <button class="top-nav-item" data-tmod="events" onclick="switchModule('events')">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Events</span>
+      </button>
       <button class="top-nav-item" data-tmod="elearning" onclick="switchModule('elearning')">
         <span class="nav-new-badge">NEW</span>
         <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 15v-3M12 15V8M17 15v-5"/></svg>
@@ -2278,6 +2443,10 @@
     <div class="topbar-right">
       <button class="topbar-pill-btn hidden hide-xs" id="hdr-admin-pub-btn" onclick="switchModule('elearning'); switchVaultTab('infographics', 'adm'); toggleInfographicPublisher();" title="Publish new Infographic or Google Drive resource">
         <span>+ Admin Publisher</span>
+      </button>
+      <button class="notif-bell-btn hidden" id="hdr-notif-btn" onclick="handleNotifBellClick()" title="Upcoming Tests, Lessons &amp; Phone Alarms" aria-label="Notifications and Reminders">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-badge hidden" id="hdr-notif-badge">0</span>
       </button>
       <button class="topbar-pill-btn gold-cta" id="hdr-install-btn" onclick="handleInstallAppClick()" title="Install Mathematics Clinic App">📲 Install</button>
       <button class="topbar-pill-btn" id="hdr-theme-btn" onclick="toggleTheme()" title="Switch Light / Chalkboard Mode">🌙 Dark</button>
@@ -2481,6 +2650,8 @@
 
       <div class="kpi-grid" style="margin-top:var(--space-lg);" id="stu-dash-kpis"></div>
 
+      <div id="stu-upcoming-events" style="margin-top:var(--space-lg);"></div>
+
       <div class="info-spotlight-card" id="stu-info-spotlight" style="margin-top:var(--space-lg);"></div>
 
       <div class="spark-card" id="stu-spark-card" style="margin-top:var(--space-lg);"></div>
@@ -2671,6 +2842,7 @@
       <button class="nav-btn" data-mod="portal" onclick="switchModule('portal')"><span class="nav-icon">👨‍👩‍👧</span> 7. Family View</button>
       <button class="nav-btn" data-mod="settings" onclick="switchModule('settings')"><span class="nav-icon">⚙️</span> 8. Settings</button>
       <button class="nav-btn" data-mod="topics" onclick="switchModule('topics')"><span class="nav-icon">🧭</span> 9. Topics Covered</button>
+      <button class="nav-btn" data-mod="events" onclick="switchModule('events')"><span class="nav-icon">🔔</span> 10. Events &amp; Reminders</button>
     </div>
   </nav>
 
@@ -3275,6 +3447,98 @@
         </div>
       </div>
     </section>
+
+    <!-- MODULE 10: EVENTS & PHONE REMINDERS -->
+    <section id="mod-events" class="module-view hidden">
+      <div class="section-head">
+        <div>
+          <h2>10. Events, Tests &amp; Phone Reminders Hub</h2>
+          <p class="section-sub">Schedule upcoming tests, lessons, revision sessions, or deadlines. Students see live countdowns and save offline phone calendar alarms (.ics), and you can broadcast straight to WhatsApp in one tap.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-gold btn-sm" onclick="downloadAllUpcomingICS('adm')">📅 Export All Upcoming (.ics)</button>
+        </div>
+      </div>
+
+      <div class="split-layout" style="margin-top: var(--space-lg);">
+        <form class="panel form-grid" id="event-form" onsubmit="saveEventReminder(event)">
+          <h3 id="event-form-title">Schedule Test, Lesson or Event</h3>
+          <input type="hidden" id="ev-edit-id">
+          <div class="field">
+            <label for="ev-title">Event Title</label>
+            <input type="text" id="ev-title" required placeholder="e.g. O-Level Paper 2 Mock Test — Circle Theorems">
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="ev-type">Event Type</label>
+              <select id="ev-type">
+                <option value="Test / Exam">📝 Test / Exam</option>
+                <option value="Lesson / Class">📘 Lesson / Class</option>
+                <option value="Past-Paper Revision">📚 Past-Paper Revision</option>
+                <option value="Assignment Due">📌 Assignment Due</option>
+                <option value="Fee Reminder">💳 Fee Reminder</option>
+                <option value="Announcement">📢 Announcement</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ev-target">Target Students</label>
+              <select id="ev-target">
+                <option value="ALL">All Enrolled Students</option>
+                <option value="O-Level">All O-Level Students</option>
+                <option value="O-Level Syllabus A">O-Level Syllabus A (4075)</option>
+                <option value="O-Level Syllabus B">O-Level Syllabus B (4004)</option>
+                <option value="A-Level">A-Level (6042 / 9709)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="ev-date">Event Date</label>
+              <input type="date" id="ev-date" required>
+            </div>
+            <div class="field">
+              <label for="ev-time">Start Time</label>
+              <input type="time" id="ev-time" value="14:00" required>
+            </div>
+            <div class="field">
+              <label for="ev-duration">Duration</label>
+              <select id="ev-duration">
+                <option value="30">30 mins</option>
+                <option value="45">45 mins</option>
+                <option value="60" selected>1 hour</option>
+                <option value="90">1 hr 30 mins</option>
+                <option value="120">2 hours</option>
+                <option value="180">3 hours (Full Exam)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="ev-location">Venue or Online Link (Optional)</label>
+            <input type="text" id="ev-location" placeholder="e.g. Mathematics Clinic Room 1 or WhatsApp / Google Meet">
+          </div>
+          <div class="field">
+            <label for="ev-notes">Topics to Prepare / Instructions</label>
+            <textarea id="ev-notes" placeholder="e.g. Bring scientific calculator, geometry set, and revise 2024 Nov Paper 2 Q3–Q7."></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" id="ev-submit-btn">🔔 Publish Event &amp; Notify Students</button>
+            <button type="button" class="btn btn-secondary hidden" id="ev-cancel-btn" onclick="resetEventForm()">Cancel Edit</button>
+          </div>
+        </form>
+
+        <div class="panel">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:var(--space-md);">
+            <h3 style="margin:0;">Scheduled Events &amp; Reminders</h3>
+            <select id="ev-filter-mode" onchange="renderAdminEvents()" style="width:auto; min-width:155px; min-height:38px; font-size:0.82rem;">
+              <option value="UPCOMING">Upcoming Only</option>
+              <option value="ALL">All Events</option>
+              <option value="PAST">Past Events</option>
+            </select>
+          </div>
+          <div id="admin-events-wrap"></div>
+        </div>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -3313,6 +3577,19 @@
   </div>
   <div class="info-lightbox-stage" id="info-lightbox-stage">
     <img id="info-lightbox-img" src="" alt="Infographic Zoom View">
+  </div>
+</div>
+
+<div class="notif-modal-backdrop hidden no-print" id="notif-drawer-modal" role="dialog" aria-modal="true" aria-labelledby="notif-drawer-title" onclick="if (event.target === this) closeNotifDrawer()">
+  <div class="notif-drawer-card">
+    <div class="notif-drawer-head">
+      <div>
+        <div style="font-size:0.68rem; text-transform:uppercase; letter-spacing:0.1em; color:#f3d27c; font-weight:700;">The Maths Clinic · Alerts</div>
+        <h3 id="notif-drawer-title" style="margin:2px 0 0; font-family:var(--font-headline); font-size:1.15rem; color:#ffffff;">🔔 Tests, Lessons &amp; Reminders</h3>
+      </div>
+      <button type="button" class="topbar-pill-btn" onclick="closeNotifDrawer()">Close ✕</button>
+    </div>
+    <div class="notif-drawer-body" id="notif-drawer-body"></div>
   </div>
 </div>
 
@@ -3420,7 +3697,9 @@ function mergeIncomingState(incoming) {
     conceptVideos: Array.isArray(incoming.conceptVideos) ? incoming.conceptVideos : [],
     customInfographics: Array.isArray(incoming.customInfographics) ? incoming.customInfographics : [],
     infographicReviews: incoming.infographicReviews && typeof incoming.infographicReviews === "object" ? incoming.infographicReviews : {},
-    studentGamification: incoming.studentGamification && typeof incoming.studentGamification === "object" ? incoming.studentGamification : {}
+    studentGamification: incoming.studentGamification && typeof incoming.studentGamification === "object" ? incoming.studentGamification : {},
+    events: Array.isArray(incoming.events) ? incoming.events : [],
+    readNotifications: incoming.readNotifications && typeof incoming.readNotifications === "object" ? incoming.readNotifications : {}
   };
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
 }
@@ -3448,10 +3727,14 @@ function initFirebaseCloud() {
         if (doc.exists) {
           const data = doc.data();
           if (data && data.payload) {
+            const prevEventIds = new Set((appState.events || []).map(ev => ev.id));
+            const hadLoadedBefore = cloudReady && prevEventIds.size > 0;
             mergeIncomingState(data.payload);
             if (sessionRole === "admin") renderAll();
-            else if (sessionRole === "student") renderStudentPortalAll();
-            else { updateShellVisibility(); renderInfographicSpotlights(); }
+            else if (sessionRole === "student") {
+              renderStudentPortalAll();
+              if (hadLoadedBefore) notifyStudentOfNewCloudEvents(prevEventIds);
+            } else { updateShellVisibility(); renderInfographicSpotlights(); }
           }
         } else if (appState.students.length > 0) {
           // Seed empty cloud database with existing local data once
@@ -3841,7 +4124,9 @@ function createDefaultState() {
     conceptVideos: [],
     customInfographics: [],
     infographicReviews: {},
-    studentGamification: {}
+    studentGamification: {},
+    events: [],
+    readNotifications: {}
   };
 }
 
@@ -5211,6 +5496,7 @@ function updateShellVisibility() {
   }
 
   updateTopbarGamificationUI();
+  updateNotifBellUI();
   syncTopNavActiveState();
 }
 
@@ -5242,7 +5528,7 @@ function renderStudentPortalAll() {
   const avgMark = exams.length ? Math.round(exams.reduce((s, e) => s + e.pct, 0) / exams.length) + "%" : "—";
 
   // Welcome & KPIs
-  document.getElementById("stu-welcome-title").textContent = `Welcome back, ${stu.name} ✨`; renderMathSparks(); renderInfographicSpotlights();
+  document.getElementById("stu-welcome-title").textContent = `Welcome back, ${stu.name} ✨`; renderMathSparks(); renderInfographicSpotlights(); renderStudentUpcomingEvents(); updateNotifBellUI();
   document.getElementById("stu-welcome-sub").textContent = `Student ID: ${stu.code} · ${stu.syllabus} (${stu.formLevel}) · Guardian: ${stu.parentName}`;
   document.getElementById("stu-dash-kpis").innerHTML = `
     <div class="figure-card"><div class="figure-label">Assessment Average</div><div class="figure-value">${avgMark}</div><div class="figure-delta">${exams.length} topical &amp; exam scores</div></div>
@@ -6053,6 +6339,7 @@ function populateStudentSelects() {
   populateTopicsForSelectedStudent("ac-student", "ac-topic");
   populateTopicsForSelectedStudent("tc-student", "tc-topic");
   showStudentFeeContext();
+  populateEventTargetSelect();
 }
 
 function populateTopicsForSelectedStudent(studentSelectId, topicSelectId) {
@@ -7100,9 +7387,14 @@ function renderOverview() {
 
   const overdue = appState.students.filter(s => getStudentFeeSummary(s).balance > 0);
   const lapsedCount = overdue.filter(s => getStudentFeeSummary(s).isLapsed).length;
-  document.getElementById("overview-alerts").innerHTML = overdue.length
+  const upcomingEvs = (appState.events || []).filter(ev => !getEventTimingMeta(ev).isPast).sort((a, b) => getEventDateTimeObj(a).start.getTime() - getEventDateTimeObj(b).start.getTime());
+  const nextEvBanner = upcomingEvs.length
+    ? `<div class="status-banner" style="border-left-color:var(--gold-bright);"><span><strong>🔔 Next Scheduled ${escapeHtml(upcomingEvs[0].type)}:</strong> ${escapeHtml(upcomingEvs[0].title)} — <strong>${formatHumanDate(upcomingEvs[0].date)} at ${escapeHtml(upcomingEvs[0].time || "")}</strong> (${upcomingEvs.length} upcoming)</span><div class="btn-row"><button class="btn btn-ok btn-sm" onclick="shareEventWhatsApp('${upcomingEvs[0].id}')">📲 WhatsApp</button><button class="btn btn-primary btn-sm" onclick="switchModule('events')">Manage Events</button></div></div>`
+    : ``;
+  const feeAlertBanner = overdue.length
     ? `<div class="status-banner alert"><span><strong>Fee Balance Alert:</strong> ${overdue.length} student(s) have unpaid balances${lapsedCount ? ` (${lapsedCount} lapsed renewal${lapsedCount === 1 ? "" : "s"})` : ""}.</span><button class="btn btn-secondary btn-sm" onclick="switchModule('fees')">Manage Fees</button></div>`
     : ``;
+  document.getElementById("overview-alerts").innerHTML = nextEvBanner + feeAlertBanner;
 
   if (appState.students.length > 0 && typeof Chart !== "undefined" && currentModule === "overview") {
     const tracks = ["O-Level Syllabus A", "O-Level Syllabus B", "A-Level"];
@@ -7370,6 +7662,671 @@ function renderTopicsCovered() {
   ` : `<div class="empty-state"><h3>No Topics Logged Yet</h3><p>Assign syllabus topics with start and end dates on the left.</p></div>`;
 }
 
+
+/* ==================== EVENTS HUB, NOTIFICATION BELL, .ICS ALARMS & WHATSAPP ==================== */
+const DEMO_READ_NOTIFS_KEY = "math_clinic_demo_read_notifs_v1";
+
+function getDemoUpcomingEvents() {
+  const tomorrow = addDaysISO(todayISO(), 1);
+  const in3Days = addDaysISO(todayISO(), 3);
+  return [
+    {
+      id: "demo-ev-1",
+      title: "O-Level Paper 2 Mock Test — Circle Theorems & Hire Purchase",
+      type: "Test / Exam",
+      target: "O-Level",
+      date: tomorrow,
+      time: "14:00",
+      duration: 90,
+      location: "Mathematics Clinic Main Classroom",
+      notes: "Bring scientific calculator, ruler & compass. Review Visual Infographics #1 and #4 before arriving."
+    },
+    {
+      id: "demo-ev-2",
+      title: "ZIMSEC 4004 Past-Paper Revision Workshop (Nov 2025 P2)",
+      type: "Past-Paper Revision",
+      target: "ALL",
+      date: in3Days,
+      time: "15:30",
+      duration: 60,
+      location: "Mathematics Clinic / WhatsApp Live",
+      notes: "Download Nov 2025 Paper 2 from the Google Drive Past Papers Vault and attempt Section A."
+    }
+  ];
+}
+
+function getAllEventsPool(includeDemoFallback) {
+  const real = Array.isArray(appState.events) ? appState.events : [];
+  if (includeDemoFallback && activeStudentId === DEMO_STUDENT_ID && real.length === 0) {
+    return getDemoUpcomingEvents();
+  }
+  return real;
+}
+
+function getEventDateTimeObj(ev) {
+  const dStr = ev.date || todayISO();
+  const tStr = ev.time || "14:00";
+  const [y, m, d] = dStr.split("-").map(Number);
+  const [hh, mm] = tStr.split(":").map(Number);
+  const start = new Date(y, (m || 1) - 1, d || 1, hh || 0, mm || 0, 0);
+  const dur = parseInt(ev.duration, 10) || 60;
+  const end = new Date(start.getTime() + dur * 60000);
+  return { start, end, dur };
+}
+
+function getEventTimingMeta(ev) {
+  const { start, end } = getEventDateTimeObj(ev);
+  const now = new Date();
+  const diffMs = start.getTime() - now.getTime();
+  const isPast = end.getTime() < now.getTime();
+  const isLive = start.getTime() <= now.getTime() && end.getTime() >= now.getTime();
+  const daysGap = diffDaysISO(todayISO(), ev.date);
+
+  if (isLive) {
+    return { isPast: false, label: "🔴 HAPPENING NOW", cls: "urgent", sortKey: start.getTime() };
+  }
+  if (isPast) {
+    return { isPast: true, label: "Completed / Past", cls: "past", sortKey: start.getTime() };
+  }
+  if (daysGap === 0) {
+    const hrs = Math.max(1, Math.round(diffMs / 3600000));
+    return { isPast: false, label: `🔴 TODAY · ${ev.time || ""} (in ${hrs}h)`, cls: "urgent", sortKey: start.getTime() };
+  }
+  if (daysGap === 1) {
+    return { isPast: false, label: `⚡ TOMORROW · ${ev.time || ""}`, cls: "soon", sortKey: start.getTime() };
+  }
+  if (daysGap !== null && daysGap <= 7) {
+    return { isPast: false, label: `⏳ In ${daysGap} days · ${ev.time || ""}`, cls: "soon", sortKey: start.getTime() };
+  }
+  return { isPast: false, label: `📅 ${formatHumanDate(ev.date)} · ${ev.time || ""}`, cls: "upcoming", sortKey: start.getTime() };
+}
+
+function doesEventMatchStudent(ev, stu) {
+  if (!ev || !stu) return false;
+  const t = ev.target || "ALL";
+  if (t === "ALL") return true;
+  if (t === stu.id) return true;
+  if (t === stu.syllabus) return true;
+  if (t === "O-Level" && String(stu.syllabus || "").startsWith("O-Level")) return true;
+  if (t === "A-Level" && String(stu.syllabus || "").startsWith("A-Level")) return true;
+  return false;
+}
+
+function getEventsForStudent(stu) {
+  if (!stu) return [];
+  const pool = getAllEventsPool(true);
+  return pool
+    .filter(ev => doesEventMatchStudent(ev, stu))
+    .sort((a, b) => getEventDateTimeObj(a).start.getTime() - getEventDateTimeObj(b).start.getTime());
+}
+
+function getReadNotifIds(stuId) {
+  const id = stuId || activeStudentId;
+  if (!id) return [];
+  if (id === DEMO_STUDENT_ID) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(DEMO_READ_NOTIFS_KEY) || "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch (e) { return []; }
+  }
+  const map = appState.readNotifications || {};
+  return Array.isArray(map[id]) ? map[id] : [];
+}
+
+function markStudentNotificationsRead(eventIds) {
+  const id = activeStudentId;
+  if (!id || !Array.isArray(eventIds) || !eventIds.length) return;
+  const merged = Array.from(new Set([...getReadNotifIds(id), ...eventIds]));
+  if (id === DEMO_STUDENT_ID) {
+    try { localStorage.setItem(DEMO_READ_NOTIFS_KEY, JSON.stringify(merged)); } catch (e) {}
+  } else {
+    if (!appState.readNotifications || typeof appState.readNotifications !== "object") {
+      appState.readNotifications = {};
+    }
+    appState.readNotifications[id] = merged;
+    persistState();
+  }
+  updateNotifBellUI();
+  if (sessionRole === "student") renderStudentUpcomingEvents();
+}
+
+function getEventTypeTagClass(type) {
+  if (type === "Test / Exam") return "tag-alert";
+  if (type === "Past-Paper Revision" || type === "Assignment Due") return "tag-gold";
+  if (type === "Fee Reminder") return "tag-ok";
+  return "tag-navy";
+}
+
+function getTargetAudienceLabel(target) {
+  if (!target || target === "ALL") return "All Students";
+  if (["O-Level", "O-Level Syllabus A", "O-Level Syllabus B", "A-Level"].includes(target)) return target;
+  const stu = appState.students.find(s => s.id === target);
+  return stu ? `${stu.name} (${stu.code})` : "Specific Student";
+}
+
+function updateNotifBellUI() {
+  const bellBtn = document.getElementById("hdr-notif-btn");
+  const badge = document.getElementById("hdr-notif-badge");
+  if (!bellBtn || !badge) return;
+
+  if (sessionRole === null) {
+    bellBtn.classList.add("hidden");
+    return;
+  }
+  bellBtn.classList.remove("hidden");
+
+  let count = 0;
+  if (sessionRole === "student") {
+    const stu = getStudentById(activeStudentId);
+    const upcoming = getEventsForStudent(stu).filter(ev => !getEventTimingMeta(ev).isPast);
+    const readSet = new Set(getReadNotifIds(activeStudentId));
+    count = upcoming.filter(ev => !readSet.has(ev.id)).length;
+  } else if (sessionRole === "admin") {
+    count = (appState.events || []).filter(ev => !getEventTimingMeta(ev).isPast).length;
+  }
+
+  badge.textContent = count > 9 ? "9+" : String(count);
+  badge.classList.toggle("hidden", count === 0);
+}
+
+function handleNotifBellClick() {
+  if (sessionRole === "admin") {
+    switchModule("events");
+    return;
+  }
+  if (sessionRole === "student") {
+    openNotifDrawer();
+  }
+}
+
+function openNotifDrawer() {
+  const modal = document.getElementById("notif-drawer-modal");
+  if (!modal) return;
+  renderNotifDrawerBody();
+  modal.classList.remove("hidden");
+}
+
+function closeNotifDrawer() {
+  const modal = document.getElementById("notif-drawer-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function renderNotifDrawerBody() {
+  const body = document.getElementById("notif-drawer-body");
+  if (!body) return;
+  const stu = getStudentById(activeStudentId);
+  const allEvs = getEventsForStudent(stu);
+  const upcoming = allEvs.filter(ev => !getEventTimingMeta(ev).isPast);
+  const past = allEvs.filter(ev => getEventTimingMeta(ev).isPast).reverse().slice(0, 5);
+  const readSet = new Set(getReadNotifIds(activeStudentId));
+  const unreadIds = upcoming.filter(ev => !readSet.has(ev.id)).map(ev => ev.id);
+
+  const canBrowserNotif = typeof Notification !== "undefined";
+  const notifPerm = canBrowserNotif ? Notification.permission : "unsupported";
+  const browserAlertBanner = notifPerm === "granted"
+    ? `<div class="status-banner ok" style="font-size:0.8rem;"><span>🔔 In-app browser alerts are <strong>Active</strong>. Use <strong>Set Phone Alarm (.ics)</strong> below for offline lock-screen alarms.</span></div>`
+    : canBrowserNotif
+      ? `<div class="status-banner" style="font-size:0.8rem;"><span>Tap <strong>Set Phone Alarm (.ics)</strong> on any event so your phone rings offline—even when this app is closed.</span><button type="button" class="btn btn-secondary btn-sm" onclick="enableBrowserReminders()">Enable Live Popups</button></div>`
+      : `<div class="status-banner" style="font-size:0.8rem;"><span>Tap <strong>Set Phone Alarm (.ics)</strong> on any event to add automatic 24-hour, 1-hour &amp; 15-min phone calendar alarms.</span></div>`;
+
+  body.innerHTML = `
+    ${browserAlertBanner}
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">
+      <strong style="font-family:var(--font-headline); font-size:0.92rem;">Upcoming (${upcoming.length})</strong>
+      <div class="btn-row">
+        ${upcoming.length ? `<button type="button" class="btn btn-gold btn-sm" onclick="downloadAllUpcomingICS('stu')">📅 Add All to Calendar (.ics)</button>` : ``}
+        ${unreadIds.length ? `<button type="button" class="btn btn-secondary btn-sm" onclick="markStudentNotificationsRead(${JSON.stringify(unreadIds).replace(/"/g, '&quot;')}); renderNotifDrawerBody();">Mark All Read</button>` : ``}
+      </div>
+    </div>
+    ${upcoming.length ? upcoming.map(ev => {
+      const meta = getEventTimingMeta(ev);
+      const isUnread = !readSet.has(ev.id);
+      return `
+        <div class="event-item-card ${isUnread ? "unread" : ""}" style="flex-direction:column; align-items:stretch;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.4rem;">
+            <div style="display:flex; flex-wrap:wrap; gap:0.35rem; align-items:center;">
+              <span class="tag ${getEventTypeTagClass(ev.type)}">${escapeHtml(ev.type)}</span>
+              <span class="event-countdown-pill ${meta.cls}">${escapeHtml(meta.label)}</span>
+              ${isUnread ? `<span class="tag tag-alert">NEW</span>` : ``}
+            </div>
+          </div>
+          <div>
+            <div style="font-family:var(--font-headline); font-weight:800; font-size:0.96rem; color:var(--on-surface);">${escapeHtml(ev.title)}</div>
+            <div style="font-size:0.8rem; color:var(--on-surface-variant); margin-top:2px;">
+              ${formatHumanDate(ev.date)} · ${escapeHtml(ev.time || "")} (${ev.duration || 60} min)${ev.location ? " · 📍 " + escapeHtml(ev.location) : ""}
+            </div>
+            ${ev.notes ? `<div style="font-size:0.82rem; color:var(--on-surface); margin-top:6px; padding:0.45rem 0.65rem; background:var(--surface-container); border-radius:8px;">${escapeHtml(ev.notes)}</div>` : ``}
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="downloadEventICS('${ev.id}'); markStudentNotificationsRead(['${ev.id}']); renderNotifDrawerBody();">📅 Set Phone Alarm (.ics)</button>
+            ${isUnread ? `<button type="button" class="btn btn-secondary btn-sm" onclick="markStudentNotificationsRead(['${ev.id}']); renderNotifDrawerBody();">Mark Read</button>` : ``}
+          </div>
+        </div>
+      `;
+    }).join("") : `<div class="empty-state" style="padding:1.25rem;"><h3 style="font-size:1rem;">All Caught Up!</h3><p style="margin:0; font-size:0.86rem;">No upcoming tests or lessons are scheduled right now. When your tutor schedules an event, it will appear here immediately.</p></div>`}
+
+    ${past.length ? `
+      <div style="margin-top:0.5rem; padding-top:0.75rem; border-top:1px solid var(--outline-variant);">
+        <div class="figure-label" style="margin-bottom:0.5rem;">Recent Past Events</div>
+        <div style="display:grid; gap:0.5rem;">
+          ${past.map(ev => `
+            <div style="padding:0.55rem 0.75rem; background:var(--background); border:1px solid var(--outline-variant); border-radius:10px; opacity:0.78;">
+              <div style="font-weight:700; font-size:0.85rem;">${escapeHtml(ev.title)}</div>
+              <div style="font-size:0.76rem; color:var(--on-surface-variant);">${escapeHtml(ev.type)} · ${formatHumanDate(ev.date)} at ${escapeHtml(ev.time || "")}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    ` : ``}
+  `;
+}
+
+function renderStudentUpcomingEvents() {
+  const wrap = document.getElementById("stu-upcoming-events");
+  if (!wrap || sessionRole !== "student") return;
+  const stu = getStudentById(activeStudentId);
+  const upcoming = getEventsForStudent(stu).filter(ev => !getEventTimingMeta(ev).isPast);
+  const readSet = new Set(getReadNotifIds(activeStudentId));
+
+  if (upcoming.length === 0) {
+    wrap.innerHTML = "";
+    return;
+  }
+
+  wrap.innerHTML = `
+    <div class="events-countdown-panel">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.6rem; margin-bottom:0.85rem;">
+        <div>
+          <span class="tag tag-gold">⏰ Upcoming Tests, Lessons &amp; Reminders</span>
+          <span style="font-size:0.8rem; color:var(--on-surface-variant); margin-left:0.4rem;">Tap <strong>Set Phone Alarm (.ics)</strong> so your phone reminds you 24h, 1h &amp; 15m before</span>
+        </div>
+        <div class="btn-row">
+          ${upcoming.length > 1 ? `<button type="button" class="btn btn-gold btn-sm" onclick="downloadAllUpcomingICS('stu')">📅 Add All (${upcoming.length}) to Phone</button>` : ``}
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openNotifDrawer()">🔔 All Reminders</button>
+        </div>
+      </div>
+      <div style="display:grid; gap:0.65rem;">
+        ${upcoming.slice(0, 3).map(ev => {
+          const meta = getEventTimingMeta(ev);
+          const isUnread = !readSet.has(ev.id);
+          return `
+            <div class="event-item-card ${isUnread ? "unread" : ""}">
+              <div style="flex:1; min-width:220px;">
+                <div style="display:flex; flex-wrap:wrap; gap:0.35rem; align-items:center; margin-bottom:4px;">
+                  <span class="tag ${getEventTypeTagClass(ev.type)}">${escapeHtml(ev.type)}</span>
+                  <span class="event-countdown-pill ${meta.cls}">${escapeHtml(meta.label)}</span>
+                  ${isUnread ? `<span class="tag tag-alert">NEW</span>` : ``}
+                </div>
+                <div style="font-family:var(--font-headline); font-weight:800; font-size:0.98rem; color:var(--on-surface);">${escapeHtml(ev.title)}</div>
+                <div style="font-size:0.81rem; color:var(--on-surface-variant); margin-top:2px;">
+                  ${formatHumanDate(ev.date)} · ${escapeHtml(ev.time || "")} (${ev.duration || 60} min)${ev.location ? " · 📍 " + escapeHtml(ev.location) : ""}
+                </div>
+                ${ev.notes ? `<div style="font-size:0.81rem; color:var(--on-surface); margin-top:4px;">📌 ${escapeHtml(ev.notes)}</div>` : ``}
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary btn-sm" onclick="downloadEventICS('${ev.id}'); markStudentNotificationsRead(['${ev.id}']);">📅 Set Phone Alarm (.ics)</button>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function escapeICS(str) {
+  return String(str || "")
+    .replace(/\\/g, "\\\\")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,")
+    .replace(/\r?\n/g, "\\n");
+}
+
+function formatICSLocalDate(dt) {
+  const pad = n => String(n).padStart(2, "0");
+  return (
+    dt.getFullYear() +
+    pad(dt.getMonth() + 1) +
+    pad(dt.getDate()) +
+    "T" +
+    pad(dt.getHours()) +
+    pad(dt.getMinutes()) +
+    "00"
+  );
+}
+
+function buildICSContent(eventsList) {
+  const nowStamp = formatICSLocalDate(new Date());
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//The Maths Clinic//Student Reminders//EN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "X-WR-CALNAME:The Maths Clinic Reminders"
+  ];
+
+  eventsList.forEach(ev => {
+    const { start, end } = getEventDateTimeObj(ev);
+    const descParts = [
+      `Event Type: ${ev.type || "Reminder"}`,
+      `Audience: ${getTargetAudienceLabel(ev.target)}`,
+      ev.notes ? `Notes: ${ev.notes}` : "",
+      "Portal: The Maths Clinic — O-Level & A-Level Portal"
+    ].filter(Boolean).join("\n");
+
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:${ev.id}@themathsclinic.portal`,
+      `DTSTAMP:${nowStamp}`,
+      `DTSTART:${formatICSLocalDate(start)}`,
+      `DTEND:${formatICSLocalDate(end)}`,
+      `SUMMARY:${escapeICS("Maths Clinic: " + ev.title)}`,
+      `DESCRIPTION:${escapeICS(descParts)}`,
+      ev.location ? `LOCATION:${escapeICS(ev.location)}` : "",
+      "STATUS:CONFIRMED",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      `DESCRIPTION:${escapeICS("Tomorrow: " + ev.title)}`,
+      "TRIGGER:-P1D",
+      "END:VALARM",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      `DESCRIPTION:${escapeICS("In 1 hour: " + ev.title)}`,
+      "TRIGGER:-PT1H",
+      "END:VALARM",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      `DESCRIPTION:${escapeICS("Starting in 15 mins: " + ev.title)}`,
+      "TRIGGER:-PT15M",
+      "END:VALARM",
+      "END:VEVENT"
+    );
+  });
+
+  lines.push("END:VCALENDAR");
+  return lines.filter(Boolean).join("\r\n");
+}
+
+function triggerICSDownload(icsText, filename) {
+  const blob = new Blob([icsText], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function downloadEventICS(eventId) {
+  const pool = [...(appState.events || []), ...getDemoUpcomingEvents()];
+  const ev = pool.find(x => x.id === eventId);
+  if (!ev) return;
+  const ics = buildICSContent([ev]);
+  const safeName = String(ev.title || "MathsClinic_Event").replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 42);
+  triggerICSDownload(ics, `${safeName}_${ev.date || todayISO()}.ics`);
+  showToast("📅 Calendar alarm saved! Open the downloaded .ics file to add 24h, 1h & 15m phone alarms.");
+  launchMathSparkles();
+}
+
+function downloadAllUpcomingICS(scope) {
+  let list = [];
+  if (scope === "stu") {
+    const stu = getStudentById(activeStudentId);
+    list = getEventsForStudent(stu).filter(ev => !getEventTimingMeta(ev).isPast);
+  } else {
+    list = (appState.events || []).filter(ev => !getEventTimingMeta(ev).isPast);
+  }
+  if (!list.length) {
+    showToast("No upcoming events to export yet.");
+    return;
+  }
+  const ics = buildICSContent(list);
+  triggerICSDownload(ics, `Maths_Clinic_Schedule_${todayISO()}.ics`);
+  showToast(`📅 Exported ${list.length} upcoming reminder${list.length === 1 ? "" : "s"} (.ics) with automatic phone alarms!`);
+  launchMathSparkles();
+}
+
+function buildEventWhatsAppMessage(ev) {
+  const portalUrl = window.location.href.split("#")[0];
+  return [
+    `🔔 *THE MATHS CLINIC — REMINDER*`,
+    ``,
+    `*${ev.type}:* ${ev.title}`,
+    `📅 *Date:* ${formatHumanDate(ev.date)}`,
+    `⏰ *Time:* ${ev.time || "TBA"} (${ev.duration || 60} mins)`,
+    `🎯 *For:* ${getTargetAudienceLabel(ev.target)}`,
+    ev.location ? `📍 *Venue / Link:* ${ev.location}` : "",
+    ev.notes ? `📌 *Preparation:* ${ev.notes}` : "",
+    ``,
+    `Open the portal to tap *Set Phone Alarm (.ics)* so your phone rings automatically:`,
+    portalUrl
+  ].filter(line => line !== "").join("\n");
+}
+
+function shareEventWhatsApp(eventId) {
+  const ev = (appState.events || []).find(x => x.id === eventId);
+  if (!ev) return;
+  const msg = buildEventWhatsAppMessage(ev);
+  let phoneParam = "";
+  const stu = appState.students.find(s => s.id === ev.target);
+  if (stu && stu.phone) {
+    const digits = stu.phone.replace(/\D/g, "");
+    if (digits.length >= 9) phoneParam = digits;
+  }
+  const waUrl = phoneParam
+    ? `https://wa.me/${phoneParam}?text=${encodeURIComponent(msg)}`
+    : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  window.open(waUrl, "_blank", "noopener");
+}
+
+function copyEventReminder(eventId) {
+  const ev = (appState.events || []).find(x => x.id === eventId);
+  if (!ev) return;
+  const msg = buildEventWhatsAppMessage(ev);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msg).then(() => showToast("📋 Reminder message copied — paste straight into WhatsApp!"));
+  } else {
+    showToast("Copy unavailable on this browser; use the WhatsApp button instead.");
+  }
+}
+
+function enableBrowserReminders() {
+  if (typeof Notification === "undefined") {
+    showToast("This browser does not support popup alerts — use Set Phone Alarm (.ics) instead.");
+    return;
+  }
+  Notification.requestPermission().then(perm => {
+    if (perm === "granted") {
+      showToast("🔔 Live in-app alerts enabled!");
+      try {
+        new Notification("The Maths Clinic Reminders Active", {
+          body: "You will be notified immediately when your tutor posts new tests or lessons while the portal is open.",
+          icon: "./icon-192.png"
+        });
+      } catch (e) {}
+    } else {
+      showToast("Popup permission declined — Set Phone Alarm (.ics) still works on every phone!");
+    }
+    renderNotifDrawerBody();
+  });
+}
+
+function notifyStudentOfNewCloudEvents(prevEventIds) {
+  const stu = getStudentById(activeStudentId);
+  if (!stu) return;
+  const newlyAdded = getEventsForStudent(stu).filter(ev => !prevEventIds.has(ev.id) && !getEventTimingMeta(ev).isPast);
+  if (!newlyAdded.length) return;
+  const latest = newlyAdded[0];
+  showToast(`🔔 New Reminder: ${latest.title} (${formatHumanDate(latest.date)} · ${latest.time})`);
+  if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+    try {
+      new Notification(`Maths Clinic: ${latest.type}`, {
+        body: `${latest.title} — ${formatHumanDate(latest.date)} at ${latest.time}`,
+        icon: "./icon-192.png"
+      });
+    } catch (e) {}
+  }
+}
+
+function populateEventTargetSelect() {
+  const sel = document.getElementById("ev-target");
+  if (!sel) return;
+  const prev = sel.value || "ALL";
+  sel.innerHTML = `
+    <option value="ALL">All Enrolled Students</option>
+    <option value="O-Level">All O-Level Students</option>
+    <option value="O-Level Syllabus A">O-Level Syllabus A (4075)</option>
+    <option value="O-Level Syllabus B">O-Level Syllabus B (4004)</option>
+    <option value="A-Level">A-Level (6042 / 9709)</option>
+  `;
+  if (appState.students.length) {
+    const grp = document.createElement("optgroup");
+    grp.label = "Individual Student";
+    appState.students.forEach(s => {
+      grp.appendChild(new Option(`${s.name} (${s.code} · ${s.syllabus})`, s.id));
+    });
+    sel.appendChild(grp);
+  }
+  if (Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+}
+
+function saveEventReminder(e) {
+  e.preventDefault();
+  const editId = document.getElementById("ev-edit-id").value;
+  const title = document.getElementById("ev-title").value.trim();
+  const type = document.getElementById("ev-type").value;
+  const target = document.getElementById("ev-target").value;
+  const date = document.getElementById("ev-date").value;
+  const time = document.getElementById("ev-time").value || "14:00";
+  const duration = parseInt(document.getElementById("ev-duration").value, 10) || 60;
+  const location = document.getElementById("ev-location").value.trim();
+  const notes = document.getElementById("ev-notes").value.trim();
+  if (!title || !date) return;
+
+  if (!Array.isArray(appState.events)) appState.events = [];
+
+  if (editId) {
+    const idx = appState.events.findIndex(x => x.id === editId);
+    if (idx !== -1) {
+      appState.events[idx] = { ...appState.events[idx], title, type, target, date, time, duration, location, notes, updatedAt: todayISO() };
+      showToast(`Updated event "${title}".`);
+    }
+  } else {
+    appState.events.unshift({
+      id: uid("ev"),
+      title, type, target, date, time, duration, location, notes,
+      createdAt: todayISO()
+    });
+    showToast(`🔔 Published "${title}" — live on students' phones now!`);
+    launchMathSparkles();
+  }
+
+  resetEventForm();
+  persistState();
+  renderAll();
+}
+
+function editEventReminder(eventId) {
+  const ev = (appState.events || []).find(x => x.id === eventId);
+  if (!ev) return;
+  document.getElementById("ev-edit-id").value = ev.id;
+  document.getElementById("ev-title").value = ev.title || "";
+  document.getElementById("ev-type").value = ev.type || "Test / Exam";
+  populateEventTargetSelect();
+  document.getElementById("ev-target").value = ev.target || "ALL";
+  document.getElementById("ev-date").value = ev.date || todayISO();
+  document.getElementById("ev-time").value = ev.time || "14:00";
+  document.getElementById("ev-duration").value = String(ev.duration || 60);
+  document.getElementById("ev-location").value = ev.location || "";
+  document.getElementById("ev-notes").value = ev.notes || "";
+  document.getElementById("event-form-title").textContent = `Edit Event: ${ev.title}`;
+  document.getElementById("ev-submit-btn").textContent = "Save Event Changes";
+  document.getElementById("ev-cancel-btn").classList.remove("hidden");
+  document.getElementById("event-form").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function resetEventForm() {
+  const form = document.getElementById("event-form");
+  if (form) form.reset();
+  const editEl = document.getElementById("ev-edit-id");
+  if (editEl) editEl.value = "";
+  const dEl = document.getElementById("ev-date");
+  if (dEl) dEl.value = addDaysISO(todayISO(), 1);
+  const tEl = document.getElementById("ev-time");
+  if (tEl) tEl.value = "14:00";
+  const durEl = document.getElementById("ev-duration");
+  if (durEl) durEl.value = "60";
+  const titleEl = document.getElementById("event-form-title");
+  if (titleEl) titleEl.textContent = "Schedule Test, Lesson or Event";
+  const subEl = document.getElementById("ev-submit-btn");
+  if (subEl) subEl.textContent = "🔔 Publish Event & Notify Students";
+  const canEl = document.getElementById("ev-cancel-btn");
+  if (canEl) canEl.classList.add("hidden");
+}
+
+function deleteEventReminder(eventId, btn) {
+  if (btn && btn.dataset.armed !== "true") {
+    btn.dataset.armed = "true";
+    btn.textContent = "Confirm?";
+    return;
+  }
+  appState.events = (appState.events || []).filter(x => x.id !== eventId);
+  persistState();
+  renderAll();
+  showToast("Event reminder deleted.");
+}
+
+function renderAdminEvents() {
+  const wrap = document.getElementById("admin-events-wrap");
+  if (!wrap) return;
+  const mode = document.getElementById("ev-filter-mode")?.value || "UPCOMING";
+  const all = [...(appState.events || [])].sort((a, b) => getEventDateTimeObj(a).start.getTime() - getEventDateTimeObj(b).start.getTime());
+  const list = all.filter(ev => {
+    const past = getEventTimingMeta(ev).isPast;
+    if (mode === "UPCOMING") return !past;
+    if (mode === "PAST") return past;
+    return true;
+  });
+
+  if (list.length === 0) {
+    wrap.innerHTML = `<div class="empty-state"><h3>No ${mode === "PAST" ? "Past" : "Scheduled"} Events Yet</h3><p>Create a test, lesson, or revision session on the left. It syncs straight to students' Notification Bell &amp; Dashboard with one-tap phone alarms (.ics) and WhatsApp broadcast.</p></div>`;
+    return;
+  }
+
+  wrap.innerHTML = `<div style="display:grid; gap:0.75rem;">${list.map(ev => {
+    const meta = getEventTimingMeta(ev);
+    return `
+      <div class="event-item-card" style="flex-direction:column; align-items:stretch;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
+          <div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.35rem; align-items:center; margin-bottom:4px;">
+              <span class="tag ${getEventTypeTagClass(ev.type)}">${escapeHtml(ev.type)}</span>
+              <span class="tag tag-navy">🎯 ${escapeHtml(getTargetAudienceLabel(ev.target))}</span>
+              <span class="event-countdown-pill ${meta.cls}">${escapeHtml(meta.label)}</span>
+            </div>
+            <div style="font-family:var(--font-headline); font-weight:800; font-size:1rem; color:var(--on-surface);">${escapeHtml(ev.title)}</div>
+            <div style="font-size:0.82rem; color:var(--on-surface-variant); margin-top:2px;">
+              ${formatHumanDate(ev.date)} · ${escapeHtml(ev.time || "")} (${ev.duration || 60} min)${ev.location ? " · 📍 " + escapeHtml(ev.location) : ""}
+            </div>
+            ${ev.notes ? `<div style="font-size:0.83rem; color:var(--on-surface); margin-top:5px;">📌 ${escapeHtml(ev.notes)}</div>` : ``}
+          </div>
+        </div>
+        <div class="btn-row" style="padding-top:0.5rem; border-top:1px solid var(--outline-variant);">
+          <button type="button" class="btn btn-ok btn-sm" onclick="shareEventWhatsApp('${ev.id}')">📲 Send to WhatsApp</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copyEventReminder('${ev.id}')">📋 Copy Text</button>
+          <button type="button" class="btn btn-gold btn-sm" onclick="downloadEventICS('${ev.id}')">📅 .ICS Alarm</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="editEventReminder('${ev.id}')">Edit</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="deleteEventReminder('${ev.id}', this)">Delete</button>
+        </div>
+      </div>
+    `;
+  }).join("")}</div>`;
+}
+
+
 function renderAll() {
   populateStudentSelects();
   renderOverview();
@@ -7382,6 +8339,8 @@ function renderAll() {
   renderParentPortal();
   renderSettings();
   renderTopicsCovered();
+  renderAdminEvents();
+  updateNotifBellUI();
 }
 
 
@@ -7493,7 +8452,7 @@ function registerServiceWorker() {
 }
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") { closeInstallModal(); closeInfographicLightbox(); }
+  if (e.key === "Escape") { closeInstallModal(); closeInfographicLightbox(); closeNotifDrawer(); }
 });
 
 window.addEventListener("DOMContentLoaded", () => {
@@ -7510,6 +8469,8 @@ window.addEventListener("DOMContentLoaded", () => {
     const el = document.getElementById(id);
     if (el) el.value = todayISO();
   });
+  const evDateEl = document.getElementById("ev-date");
+  if (evDateEl) evDateEl.value = addDaysISO(todayISO(), 1);
   const feeEndEl = document.getElementById("fee-end-date");
   if (feeEndEl) feeEndEl.value = addOneMonthMinusOneDay(todayISO());
   const attWeek = document.getElementById("att-week");
