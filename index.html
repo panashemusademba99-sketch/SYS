@@ -4957,27 +4957,58 @@ function showToast(msg) {
   window._toastTimer = setTimeout(() => bar.classList.remove("visible"), 3400);
 }
 
+function sanitizeForFirestore(val) {
+  if (Array.isArray(val)) {
+    return val.map(item => {
+      // Firestore strictly forbids nested arrays (Array inside Array)
+      if (Array.isArray(item)) return JSON.stringify(item);
+      return sanitizeForFirestore(item);
+    });
+  }
+  if (val && typeof val === "object") {
+    const out = {};
+    Object.keys(val).forEach(k => {
+      if (val[k] !== undefined) out[k] = sanitizeForFirestore(val[k]);
+    });
+    return out;
+  }
+  return val;
+}
+
 function persistState() {
+  // Clean any legacy nested arrays on assignmentSubmissions before saving
+  if (Array.isArray(appState.assignmentSubmissions)) {
+    appState.assignmentSubmissions.forEach(s => {
+      if (Array.isArray(s.inlineAnnotations)) {
+        s.inlineAnnotationsJson = JSON.stringify(s.inlineAnnotations);
+        delete s.inlineAnnotations;
+      }
+    });
+  }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
   } catch (e) { console.warn("localStorage save failed:", e); }
-  if (cloudDocRef) {
-    cloudDocRef.set({
-      payload: JSON.parse(JSON.stringify(appState)),
-      updatedAt: new Date().toISOString()
-    }).then(() => {
-      setCloudStatusUI("live", "Cloud Live");
-    }).catch((err) => {
-      console.error("Firestore save failed:", err);
-      setCloudStatusUI("error", "Cloud Error");
-      showToast("Saved on this device, but cloud sync failed. Check Firestore Rules.");
-    });
-  }
   try {
     if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === "function") {
       window.notebookAppApi.setAppState(appState);
     }
   } catch (e) {}
+  if (cloudDocRef) {
+    const safePayload = sanitizeForFirestore(JSON.parse(JSON.stringify(appState)));
+    return cloudDocRef.set({
+      payload: safePayload,
+      updatedAt: new Date().toISOString()
+    }).then(() => {
+      setCloudStatusUI("live", "Cloud Live");
+      return { ok: true };
+    }).catch((err) => {
+      console.error("Firestore save failed:", err);
+      setCloudStatusUI("error", "Cloud Error");
+      showToast("Saved locally, but Cloud sync failed: " + (err && err.message ? err.message : "Check connection."));
+      return { ok: false, error: err };
+    });
+  }
+  return Promise.resolve({ ok: true });
 }
 
 function loadState() {
@@ -9467,6 +9498,7 @@ async function saveSubmissionPhotos(subId, photosArr) {
 async function saveMarkedSubmissionBundle(subId, markedPhotos, annotations) {
   const cleanMarked = Array.isArray(markedPhotos) ? markedPhotos.slice(0, 2) : [];
   const cleanAnn = Array.isArray(annotations) ? annotations.slice(0, 2) : [];
+  const annJson = JSON.stringify(cleanAnn);
   const prev = submissionBundleMemoryCache[subId] || { photos: submissionPhotosMemoryCache[subId] || [] };
   submissionBundleMemoryCache[subId] = {
     photos: prev.photos || [],
@@ -9483,32 +9515,73 @@ async function saveMarkedSubmissionBundle(subId, markedPhotos, annotations) {
     localStorage.setItem(SUB_MARKED_LOCAL_STORAGE, JSON.stringify(map));
   } catch (e) { console.warn("Local marked photo cache full:", e); }
 
+  // Store annotationsJson (a string, NOT a nested array!) so Firestore always accepts it
   const cloudOk = await writePhotoDocToCloud(subId, {
     markedPhotos: cleanMarked,
-    annotations: cleanAnn,
+    annotationsJson: annJson,
     markedUpdatedAt: new Date().toISOString()
   });
 
   if (cloudOk) {
-    return { cloudOk: true, inlineMarkedPhotos: [], inlineAnnotations: cleanAnn };
+    return { cloudOk: true, inlineMarkedPhotos: [], inlineAnnotationsJson: annJson };
   }
 
-  const compactMarked = [];
-  for (const mUrl of cleanMarked) {
-    compactMarked.push(await recompressDataUrl(mUrl, 820, 0.56));
+  // If separate photo doc is blocked by Firestore rules, we don't duplicate a second giant base64 image in main_state;
+  // instead we store the tiny annotationsJson string (~1 KB) and render the red-pen ticks directly onto inlinePhotos!
+  return { cloudOk: false, inlineMarkedPhotos: [], inlineAnnotationsJson: annJson };
+}
+
+function parseAnnotationsField(rawJson, legacyArr) {
+  if (typeof rawJson === "string" && rawJson.trim()) {
+    try {
+      const p = JSON.parse(rawJson);
+      if (Array.isArray(p)) return p;
+    } catch (e) {}
   }
-  return { cloudOk: false, inlineMarkedPhotos: compactMarked, inlineAnnotations: cleanAnn };
+  if (Array.isArray(legacyArr)) return legacyArr;
+  return [];
+}
+
+function renderAnnotatedDataUrl(baseDataUrl, pageAnnotations) {
+  return new Promise((resolve) => {
+    if (!baseDataUrl || !Array.isArray(pageAnnotations) || pageAnnotations.length === 0) {
+      resolve(baseDataUrl);
+      return;
+    }
+    const img = new Image();
+    img.onerror = () => resolve(baseDataUrl);
+    img.onload = () => {
+      try {
+        const off = document.createElement("canvas");
+        off.width = img.naturalWidth || img.width || 800;
+        off.height = img.naturalHeight || img.height || 600;
+        const ctx = off.getContext("2d");
+        ctx.drawImage(img, 0, 0, off.width, off.height);
+        drawAnnotationsOnContext(ctx, off.width, off.height, pageAnnotations);
+        resolve(off.toDataURL("image/jpeg", 0.74));
+      } catch (e) {
+        resolve(baseDataUrl);
+      }
+    };
+    img.src = baseDataUrl;
+  });
 }
 
 async function loadSubmissionPhotoBundle(subId) {
   const sub = (appState.assignmentSubmissions || []).find(s => s.id === subId);
   const inlinePhotos = sub && Array.isArray(sub.inlinePhotos) ? sub.inlinePhotos : [];
   const inlineMarked = sub && Array.isArray(sub.inlineMarkedPhotos) ? sub.inlineMarkedPhotos : [];
-  const inlineAnn = sub && Array.isArray(sub.inlineAnnotations) ? sub.inlineAnnotations : [];
+  const inlineAnn = sub ? parseAnnotationsField(sub.inlineAnnotationsJson, sub.inlineAnnotations) : [];
 
-  if (submissionBundleMemoryCache[subId] && Array.isArray(submissionBundleMemoryCache[subId].photos) && submissionBundleMemoryCache[subId].photos.length) {
+  if (
+    submissionBundleMemoryCache[subId] &&
+    Array.isArray(submissionBundleMemoryCache[subId].photos) &&
+    submissionBundleMemoryCache[subId].photos.length &&
+    (submissionBundleMemoryCache[subId].markedPhotos.length || !sub || !sub.hasMarkedPhotos)
+  ) {
     return submissionBundleMemoryCache[subId];
   }
+
   const localOrig = getLocalPhotosMap()[subId];
   const localMarked = getLocalMarkedMap()[subId];
   let bundle = {
@@ -9525,7 +9598,8 @@ async function loadSubmissionPhotoBundle(subId) {
         const d = snapTop.data();
         if (Array.isArray(d.photos) && d.photos.length) bundle.photos = d.photos;
         if (Array.isArray(d.markedPhotos) && d.markedPhotos.length) bundle.markedPhotos = d.markedPhotos;
-        if (Array.isArray(d.annotations) && d.annotations.length) bundle.annotations = d.annotations;
+        const parsedTopAnn = parseAnnotationsField(d.annotationsJson, d.annotations);
+        if (parsedTopAnn.length) bundle.annotations = parsedTopAnn;
       }
     } catch (e) {}
   }
@@ -9538,9 +9612,19 @@ async function loadSubmissionPhotoBundle(subId) {
         const d = snapSub.data();
         if (!bundle.photos.length && Array.isArray(d.photos) && d.photos.length) bundle.photos = d.photos;
         if (!bundle.markedPhotos.length && Array.isArray(d.markedPhotos) && d.markedPhotos.length) bundle.markedPhotos = d.markedPhotos;
-        if (!bundle.annotations.length && Array.isArray(d.annotations) && d.annotations.length) bundle.annotations = d.annotations;
+        const parsedSubAnn = parseAnnotationsField(d.annotationsJson, d.annotations);
+        if (!bundle.annotations.length && parsedSubAnn.length) bundle.annotations = parsedSubAnn;
       }
     } catch (e) {}
+  }
+
+  // 3. If markedPhotos wasn't stored separately (inline fallback), render red-pen ticks directly from photos + annotations!
+  if (!bundle.markedPhotos.length && bundle.photos.length && bundle.annotations.some(a => Array.isArray(a) && a.length)) {
+    const renderedPages = [];
+    for (let i = 0; i < bundle.photos.length; i++) {
+      renderedPages.push(await renderAnnotatedDataUrl(bundle.photos[i], bundle.annotations[i] || []));
+    }
+    bundle.markedPhotos = renderedPages;
   }
 
   submissionPhotosMemoryCache[subId] = bundle.photos;
@@ -10648,7 +10732,7 @@ async function openAdminMarkingDesk(subId) {
         <div class="form-row">
           <div class="field">
             <label for="grade-score">Final Score (out of ${asgn.totalMarks})</label>
-            <input type="number" id="grade-score" min="0" max="${asgn.totalMarks}" step="0.5" value="${sub.score !== undefined && sub.score !== null ? sub.score : ""}" required placeholder="e.g. ${Math.round(asgn.totalMarks * 0.8)}">
+            <input type="number" id="grade-score" min="0" max="${asgn.totalMarks}" step="any" value="${sub.score !== undefined && sub.score !== null ? sub.score : ""}" required placeholder="e.g. ${Math.round(asgn.totalMarks * 0.8)}">
           </div>
           <div class="field">
             <label for="grade-marked-by">Marked By Label</label>
@@ -10911,10 +10995,15 @@ async function publishMarkedGrade(e, subId) {
   if (!asgn) return;
 
   const btn = document.getElementById("btn-publish-grade");
-  if (btn) { btn.disabled = true; btn.textContent = "Saving marked script…"; }
+  if (btn) { btn.disabled = true; btn.textContent = "Publishing grade…"; }
 
   try {
     const score = parseFloat(document.getElementById("grade-score").value);
+    if (isNaN(score)) {
+      showToast("Please enter a valid numeric score.");
+      if (btn) { btn.disabled = false; btn.textContent = "✅ Approve & Publish Grade to Student"; }
+      return;
+    }
     const totalMarks = asgn.totalMarks || 25;
     const pct = totalMarks > 0 ? Math.round((score / totalMarks) * 100) : 0;
     const feedback = document.getElementById("grade-feedback").value.trim();
@@ -10923,22 +11012,19 @@ async function publishMarkedGrade(e, subId) {
 
     // Flatten red-pen canvas annotations onto marked JPEGs if photos exist
     let hasMarkedScript = false;
+    delete sub.inlineAnnotations; // Never keep nested arrays on sub
     if (redPenState.subId === sub.id && redPenState.photos.length > 0) {
       const totalAnns = redPenState.annotations.reduce((s, arr) => s + (Array.isArray(arr) ? arr.length : 0), 0);
       if (totalAnns > 0) {
         const markedDataUrls = flattenAllMarkedPagesToDataUrls();
         const mkRes = await saveMarkedSubmissionBundle(sub.id, markedDataUrls, redPenState.annotations);
-        if (mkRes && !mkRes.cloudOk) {
-          sub.inlineMarkedPhotos = mkRes.inlineMarkedPhotos;
-          sub.inlineAnnotations = mkRes.inlineAnnotations;
-        } else {
-          sub.inlineMarkedPhotos = [];
-          sub.inlineAnnotations = [];
-        }
+        sub.inlineMarkedPhotos = mkRes && !mkRes.cloudOk ? mkRes.inlineMarkedPhotos : [];
+        sub.inlineAnnotationsJson = mkRes ? mkRes.inlineAnnotationsJson : JSON.stringify(redPenState.annotations);
         hasMarkedScript = true;
       } else {
         await saveMarkedSubmissionBundle(sub.id, [], redPenState.annotations);
         sub.inlineMarkedPhotos = [];
+        sub.inlineAnnotationsJson = "[]";
       }
     }
 
@@ -10947,7 +11033,7 @@ async function publishMarkedGrade(e, subId) {
     sub.totalMarks = totalMarks;
     sub.pct = pct;
     sub.feedback = feedback;
-    sub.aiBreakdown = activeAiBreakdownDraft || sub.aiBreakdown || [];
+    sub.aiBreakdown = Array.isArray(activeAiBreakdownDraft) ? activeAiBreakdownDraft : (Array.isArray(sub.aiBreakdown) ? sub.aiBreakdown : []);
     sub.markedBy = markedBy;
     sub.markedAt = todayISO();
     sub.hasMarkedPhotos = hasMarkedScript;
@@ -10973,13 +11059,17 @@ async function publishMarkedGrade(e, subId) {
     }
 
     closeAdminMarkingDesk();
-    persistState();
+    const syncRes = await persistState();
     renderAll();
-    showToast(`✅ Published grade (${score}/${totalMarks} · ${pct}%)${hasMarkedScript ? " + Red-Pen Marked Script" : ""} to the student's portal!`);
-    launchMathSparkles();
+    if (syncRes && !syncRes.ok) {
+      showToast("Grade saved locally, but cloud sync had an error: " + (syncRes.error?.message || "Check connection"));
+    } else {
+      showToast(`✅ Published grade (${score}/${totalMarks} · ${pct}%)${hasMarkedScript ? " + Red-Pen Marked Script" : ""} to the student's portal!`);
+      launchMathSparkles();
+    }
   } catch (err) {
     console.error("Publish grade error:", err);
-    showToast("Could not publish grade. Please try again.");
+    showToast("Could not publish grade: " + (err && err.message ? err.message : "Unknown error"));
     if (btn) { btn.disabled = false; btn.textContent = "✅ Approve & Publish Grade to Student"; }
   }
 }
