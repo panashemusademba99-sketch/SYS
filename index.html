@@ -3005,6 +3005,161 @@
       text-align: center;
     }
 
+  
+    /* =========================================================================
+       ADMIN GOOGLE DRIVE -> ASSIGNMENT QUESTION EXTRACTOR (GEMINI AI)
+       ========================================================================= */
+    .drive-extractor-card {
+      background: linear-gradient(135deg, rgba(15, 29, 56, 0.04) 0%, rgba(109, 40, 217, 0.06) 55%, rgba(232, 184, 73, 0.09) 100%);
+      border: 1.5px solid #cbd5e1;
+      border-top: 3px solid #6d28d9;
+      border-radius: 14px;
+      padding: 0.95rem 1rem;
+      display: grid;
+      gap: 0.72rem;
+    }
+    [data-theme="chalkboard"] .drive-extractor-card {
+      background: linear-gradient(135deg, rgba(29, 48, 80, 0.8) 0%, rgba(52, 31, 92, 0.45) 100%);
+      border-color: #3b5075;
+      border-top-color: #a78bfa;
+    }
+    .drv-ext-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    .drv-ext-body {
+      display: grid;
+      gap: 0.68rem;
+    }
+    .drv-ext-paper-box {
+      border: 1px solid var(--outline-variant);
+      border-radius: 10px;
+      background: var(--surface-container-low);
+      overflow: hidden;
+    }
+    .drv-ext-paper-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.42rem 0.68rem;
+      background: var(--surface-container);
+      border-bottom: 1px solid var(--outline-variant);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .drv-ext-paper-list {
+      max-height: 185px;
+      overflow-y: auto;
+      display: grid;
+    }
+    .drv-ext-paper-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      padding: 0.48rem 0.68rem;
+      border-bottom: 1px solid var(--outline-variant);
+      font-size: 0.79rem;
+      cursor: pointer;
+      transition: background-color 120ms ease;
+    }
+    .drv-ext-paper-row:last-child { border-bottom: none; }
+    .drv-ext-paper-row:hover { background: var(--primary-container); }
+    .drv-ext-paper-row.picked { background: var(--gold-soft); }
+    [data-theme="chalkboard"] .drv-ext-paper-row.picked { background: rgba(232, 184, 73, 0.16); }
+    .drv-ext-paper-row input[type="checkbox"] {
+      width: 17px !important;
+      min-height: 17px !important;
+      height: 17px !important;
+      margin: 2px 0 0 !important;
+      flex-shrink: 0;
+    }
+    .drv-ext-paper-meta {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      gap: 2px;
+    }
+    .drv-ext-paper-title {
+      font-weight: 700;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+    .drv-ext-paper-sub {
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+      line-height: 1.2;
+    }
+    .drv-ext-local-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .drv-ext-file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px solid var(--primary);
+      border-radius: 999px;
+      padding: 0.22rem 0.62rem;
+      font-size: 0.73rem;
+      font-weight: 700;
+      max-width: 100%;
+    }
+    .drv-ext-file-chip button {
+      border: none;
+      background: transparent;
+      color: var(--error);
+      font-weight: 800;
+      font-size: 0.85rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    .drv-ext-status {
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      border-left: 4px solid var(--primary);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      display: grid;
+      gap: 0.45rem;
+    }
+    .drv-ext-status.ok {
+      border-left-color: var(--secondary);
+      background: var(--secondary-container);
+    }
+    .drv-ext-status.warn {
+      border-left-color: #d97706;
+      background: var(--gold-soft);
+    }
+    .drv-ext-status.error {
+      border-left-color: var(--error);
+      background: var(--error-container);
+      color: var(--error);
+    }
+    .drv-ext-status.busy {
+      border-left-color: #6d28d9;
+      background: rgba(109, 40, 217, 0.08);
+    }
+    @keyframes flashPasteGlow {
+      0% { box-shadow: 0 0 0 0 rgba(21, 128, 93, 0.55); border-color: #15805d; }
+      55% { box-shadow: 0 0 0 6px rgba(21, 128, 93, 0.16); border-color: #15805d; }
+      100% { box-shadow: none; }
+    }
+    .flash-pasted {
+      animation: flashPasteGlow 1400ms ease;
+    }
+
   </style>
 </head>
 <body>
@@ -4391,6 +4546,13 @@
             </select>
           </div>
         </div>
+        <div class="field" style="margin-top:0.75rem;">
+          <label for="adm-drive-key">Google Drive API Key (Optional — for 1-click PDF fetch straight from Drive)</label>
+          <input type="password" id="adm-drive-key" placeholder="Optional AIzaSy... key with Google Drive API enabled (stays private on this device)">
+          <div style="font-size:0.74rem; color:rgba(241,245,249,0.78); margin-top:2px;">
+            Leave blank to try your Gemini key automatically. If direct Google Drive fetching is blocked, enable <em>Google Drive API</em> on that Cloud project (with papers set to <em>Anyone with the link → Viewer</em>) — or simply use the instant PDF/Photo picker in the extractor.
+          </div>
+        </div>
         <div class="btn-row" style="margin-top:0.85rem;">
           <button type="button" class="btn btn-gold btn-sm" onclick="saveAdminGeminiConfig()">Save Key on This Device</button>
           <button type="button" class="btn btn-gemini btn-sm" id="btn-test-gemini" onclick="testAdminGeminiConnection()">Test Gemini Connection</button>
@@ -4445,6 +4607,85 @@
               <input type="time" id="asgn-due-time" value="18:00" required>
             </div>
           </div>
+          <!-- Admin-Only Gemini Google Drive Homework Extractor (NEVER visible to students) -->
+          <div class="drive-extractor-card" id="admin-drive-extractor-card">
+            <div class="drv-ext-head">
+              <div>
+                <span class="tag tag-navy" style="font-size:0.62rem;">🔒 Admin-Only · Drive → Assignment</span>
+                <div style="font-family:var(--font-headline); font-weight:800; font-size:0.96rem; color:var(--on-surface); margin-top:3px;">✨ Extract Questions from Google Drive</div>
+                <div style="font-size:0.75rem; color:var(--on-surface-variant);">Type the homework topic (e.g. <em>surds and fractions</em>) and let Gemini pull matching questions straight into the student box below.</div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-drv-ext" style="min-height:30px; padding:0.2rem 0.55rem; font-size:0.7rem;" onclick="toggleDriveExtractorBody()">Hide ▴</button>
+            </div>
+
+            <div class="drv-ext-body" id="drv-ext-body">
+              <div class="field">
+                <label for="drv-ext-topic">Homework Topic / Keywords Needed</label>
+                <input type="text" id="drv-ext-topic" oninput="onDriveExtractorTopicInput()" placeholder="e.g. Surds and fractions, Circle theorems, Indices &amp; logs">
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="drv-ext-level">Level Filter</label>
+                  <select id="drv-ext-level" onchange="renderDriveExtractorMatches()">
+                    <option value="AUTO">Auto (Match Assign To)</option>
+                    <option value="O-Level">O-Level (4004 / 4075)</option>
+                    <option value="A-Level">A-Level (6042 / 9709)</option>
+                    <option value="ALL">All Levels</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="drv-ext-count">No. of Questions</label>
+                  <select id="drv-ext-count">
+                    <option value="3">3 questions</option>
+                    <option value="5" selected>5 questions</option>
+                    <option value="6">6 questions</option>
+                    <option value="8">8 questions</option>
+                    <option value="10">10 questions</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="drv-ext-paper-box">
+                <div class="drv-ext-paper-bar">
+                  <span id="drv-ext-paper-summary">Matching Past Papers from Vault (0/3 selected)</span>
+                  <button type="button" id="btn-drv-show-all" onclick="toggleExtractorShowAllPapers()" style="border:none; background:transparent; color:var(--primary); font-weight:800; font-size:0.72rem; cursor:pointer; padding:0;">Show all</button>
+                </div>
+                <div class="drv-ext-paper-list" id="drv-ext-paper-list"></div>
+              </div>
+
+              <div class="field">
+                <label for="drv-ext-custom-url">Or Paste Any Google Drive Paper Link (Optional)</label>
+                <input type="url" id="drv-ext-custom-url" placeholder="https://drive.google.com/file/d/... or Google Doc URL">
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.45rem;">
+                <input type="file" id="drv-ext-local-files" accept=".pdf,application/pdf,image/*" multiple class="hidden" onchange="handleDriveExtractorLocalFiles(event)">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="triggerDriveExtractorFilePicker()">📄 Pick PDF / Photo(s) from Drive or Phone</button>
+                <span style="font-size:0.71rem; color:var(--on-surface-variant);">Instant fallback if Drive blocks direct fetch (max 14 MB total).</span>
+              </div>
+              <div class="drv-ext-local-chips hidden" id="drv-ext-local-chips"></div>
+
+              <div style="display:flex; flex-wrap:wrap; gap:0.9rem; font-size:0.78rem; font-weight:600; color:var(--on-surface);">
+                <label style="display:inline-flex; align-items:center; gap:0.38rem; cursor:pointer; text-transform:none; letter-spacing:0;">
+                  <input type="checkbox" id="drv-ext-fill-scheme" checked style="width:16px; min-height:16px; height:16px; margin:0;">
+                  <span>Auto-fill 🔒 Hidden Marking Scheme</span>
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:0.38rem; cursor:pointer; text-transform:none; letter-spacing:0;">
+                  <input type="checkbox" id="drv-ext-append" style="width:16px; min-height:16px; height:16px; margin:0;">
+                  <span>Append below existing questions</span>
+                </label>
+              </div>
+
+              <div class="btn-row">
+                <button type="button" class="btn btn-gemini btn-sm" id="btn-drv-extract" onclick="extractQuestionsFromDriveWithGemini('extract')">✨ Extract from Google Drive &amp; Paste</button>
+                <button type="button" class="btn btn-gold btn-sm" id="btn-drv-generate" onclick="extractQuestionsFromDriveWithGemini('generate')">✨ Exam-Style (No PDF)</button>
+              </div>
+
+              <div id="drv-ext-status" class="hidden"></div>
+            </div>
+          </div>
+
           <div class="field">
             <label for="asgn-instructions">Assignment Questions &amp; Instructions (Visible to Students)</label>
             <textarea id="asgn-instructions" style="min-height:125px;" required placeholder="1. Solve 2x² - 7x + 3 = 0 by factorisation. [3]&#10;2. Use the quadratic formula to solve x² + 4x - 2 = 0 to 2 d.p. [4]&#10;Show all clear steps of your working."></textarea>
@@ -6219,6 +6460,7 @@ function refreshInfographicTopicSuggestions() {
     topics = Array.from(new Set([...SYLLABUS_TOPICS["O-Level Syllabus B"], ...SYLLABUS_TOPICS["O-Level Syllabus A"], ...SYLLABUS_TOPICS["A-Level"]]));
   }
   dl.innerHTML = topics.map(t => `<option value="${escapeHtml(t)}"></option>`).join("");
+  if (typeof renderDriveExtractorMatches === "function") renderDriveExtractorMatches();
 }
 
 function toggleInfographicPublisher() {
@@ -9768,6 +10010,7 @@ function renderAdminEvents() {
 
 /* ==================== ASSIGNMENTS, STUDENT SUBMISSIONS & ADMIN-ONLY GEMINI AI MARKER ==================== */
 const ADMIN_GEMINI_KEY_STORAGE = "math_clinic_admin_gemini_key_v1";
+const ADMIN_DRIVE_KEY_STORAGE = "math_clinic_admin_drive_key_v1";
 const ADMIN_GEMINI_MODEL_STORAGE = "math_clinic_admin_gemini_model_v1";
 const SUB_PHOTOS_LOCAL_STORAGE = "math_clinic_sub_photos_v1";
 let adminAsgnTab = "manage";
@@ -9780,6 +10023,11 @@ let submissionPhotosMemoryCache = {};
 function getAdminGeminiKey() {
   if (sessionRole !== "admin") return "";
   try { return (localStorage.getItem(ADMIN_GEMINI_KEY_STORAGE) || "").trim(); } catch (e) { return ""; }
+}
+
+function getAdminDriveKey() {
+  if (sessionRole !== "admin") return "";
+  try { return (localStorage.getItem(ADMIN_DRIVE_KEY_STORAGE) || "").trim(); } catch (e) { return ""; }
 }
 
 function getAdminGeminiModel() {
@@ -9797,11 +10045,13 @@ function updateAdminGeminiStatusUI() {
   const key = getAdminGeminiKey();
   const model = getAdminGeminiModel();
   const keyInp = document.getElementById("adm-gemini-key");
+  const drvKeyInp = document.getElementById("adm-drive-key");
   const modSel = document.getElementById("adm-gemini-model");
   const badge = document.getElementById("gemini-status-badge");
   const setSum = document.getElementById("settings-gemini-summary");
 
   if (keyInp && document.activeElement !== keyInp) keyInp.value = key;
+  if (drvKeyInp && document.activeElement !== drvKeyInp) drvKeyInp.value = getAdminDriveKey();
   if (modSel) modSel.value = model;
   if (badge) {
     if (key) {
@@ -9844,10 +10094,13 @@ function openGeminiConfigCard() {
 function saveAdminGeminiConfig() {
   if (sessionRole !== "admin") return;
   const key = (document.getElementById("adm-gemini-key")?.value || "").trim();
+  const drvKey = (document.getElementById("adm-drive-key")?.value || "").trim();
   const model = document.getElementById("adm-gemini-model")?.value || "gemini-4-hydrogen";
   try {
     if (key) localStorage.setItem(ADMIN_GEMINI_KEY_STORAGE, key);
     else localStorage.removeItem(ADMIN_GEMINI_KEY_STORAGE);
+    if (drvKey) localStorage.setItem(ADMIN_DRIVE_KEY_STORAGE, drvKey);
+    else localStorage.removeItem(ADMIN_DRIVE_KEY_STORAGE);
     localStorage.setItem(ADMIN_GEMINI_MODEL_STORAGE, model);
   } catch (e) {}
   updateAdminGeminiStatusUI();
@@ -9856,11 +10109,16 @@ function saveAdminGeminiConfig() {
 
 function clearAdminGeminiConfig() {
   if (sessionRole !== "admin") return;
-  try { localStorage.removeItem(ADMIN_GEMINI_KEY_STORAGE); } catch (e) {}
+  try {
+    localStorage.removeItem(ADMIN_GEMINI_KEY_STORAGE);
+    localStorage.removeItem(ADMIN_DRIVE_KEY_STORAGE);
+  } catch (e) {}
   const inp = document.getElementById("adm-gemini-key");
   if (inp) inp.value = "";
+  const drvInp = document.getElementById("adm-drive-key");
+  if (drvInp) drvInp.value = "";
   updateAdminGeminiStatusUI();
-  showToast("Gemini API key removed from this browser.");
+  showToast("Gemini & Drive API keys removed from this browser.");
 }
 
 async function callGeminiGenerateContent(apiKey, model, payloadBody) {
@@ -10482,6 +10740,7 @@ function resetAssignmentForm() {
   if (sb) sb.textContent = "📋 Post Assignment to Students";
   const cb = document.getElementById("asgn-cancel-btn");
   if (cb) cb.classList.add("hidden");
+  if (typeof resetDriveExtractorTempState === "function") resetDriveExtractorTempState();
 }
 
 function deleteAssignment(asgnId, btn) {
@@ -10594,6 +10853,580 @@ function populateMarkingAssignmentFilter() {
     sel.add(new Option(`${a.title} (Due ${formatHumanDate(a.dueDate)})`, a.id));
   });
   if (Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+}
+
+/* ==================== ADMIN-ONLY: GOOGLE DRIVE -> GEMINI QUESTION EXTRACTOR ==================== */
+const DRV_EXT_MAX_BYTES = 14 * 1024 * 1024; // 14 MB safe inline PDF limit for Gemini REST API
+const DRV_EXT_MAX_FILES = 3;
+let selectedExtractorDriveIds = new Set();
+let extractorLocalFiles = []; // [{ name, mimeType, size, base64 }]
+let extractorShowAllPapers = false;
+let drvExtFilterTimer = null;
+
+function toggleDriveExtractorBody() {
+  const body = document.getElementById("drv-ext-body");
+  const btn = document.getElementById("btn-toggle-drv-ext");
+  if (!body || !btn) return;
+  const hiding = !body.classList.contains("hidden");
+  body.classList.toggle("hidden", hiding);
+  btn.textContent = hiding ? "Open ▾" : "Hide ▴";
+}
+
+function resetDriveExtractorTempState() {
+  selectedExtractorDriveIds.clear();
+  extractorLocalFiles = [];
+  const topicEl = document.getElementById("drv-ext-topic");
+  if (topicEl) topicEl.value = "";
+  const urlEl = document.getElementById("drv-ext-custom-url");
+  if (urlEl) urlEl.value = "";
+  const fileEl = document.getElementById("drv-ext-local-files");
+  if (fileEl) fileEl.value = "";
+  const stEl = document.getElementById("drv-ext-status");
+  if (stEl) { stEl.className = "hidden"; stEl.innerHTML = ""; }
+  renderExtractorLocalChips();
+  renderDriveExtractorMatches();
+}
+
+function getEffectiveExtractorLevel() {
+  const selVal = document.getElementById("drv-ext-level")?.value || "AUTO";
+  if (selVal === "O-Level" || selVal === "A-Level" || selVal === "ALL") return selVal;
+  const target = document.getElementById("asgn-target")?.value || "ALL";
+  if (target === "A-Level") return "A-Level";
+  if (target.startsWith("O-Level")) return "O-Level";
+  const stu = appState.students.find(s => s.id === target);
+  if (stu) return stu.syllabus.includes("A-Level") ? "A-Level" : "O-Level";
+  return "ALL";
+}
+
+function onDriveExtractorTopicInput() {
+  clearTimeout(drvExtFilterTimer);
+  drvExtFilterTimer = setTimeout(() => {
+    renderDriveExtractorMatches();
+  }, 120);
+}
+
+function scoreDriveFileForTopic(file, query) {
+  const hay = `${file.title || ""} ${file.summary || ""} ${file.code || ""}`.toLowerCase();
+  const stopWords = new Set(["and", "the", "from", "with", "for", "on", "of", "in", "to", "a", "an", "past", "paper", "papers", "questions", "question", "extract", "give", "me", "homework"]);
+  const words = String(query || "").toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !stopWords.has(w));
+  let score = 0;
+
+  // Boost matches against actual topic keywords
+  words.forEach(w => {
+    const stem = w.length > 4 && w.endsWith("s") ? w.slice(0, -1) : w;
+    if (hay.includes(w)) score += 10;
+    else if (hay.includes(stem)) score += 7;
+  });
+
+  // Slight boost for topical, worked solutions, and recent exam papers (lighter than huge textbooks)
+  if (/worked|solution|topical|revision|study pack/i.test(hay)) score += 3;
+  if (/2026|2025|2024/i.test(hay)) score += 2;
+  if (/paper 1|paper 2/i.test(hay)) score += 1;
+  if (/textbook|backhouse|ngm|new general/i.test(hay)) score -= 3;
+  if (file.kind === "doc") score += 2;
+  return score;
+}
+
+function getRankedDriveFilesForExtractor() {
+  const effLevel = getEffectiveExtractorLevel();
+  const query = (document.getElementById("drv-ext-topic")?.value || "").trim();
+  const all = getAllDriveFiles().filter(f => effLevel === "ALL" || f.level === effLevel);
+  return all
+    .map(f => ({ file: f, score: scoreDriveFileForTopic(f, query) }))
+    .sort((a, b) => {
+      const aSel = selectedExtractorDriveIds.has(a.file.driveId) ? 1000 : 0;
+      const bSel = selectedExtractorDriveIds.has(b.file.driveId) ? 1000 : 0;
+      if (bSel !== aSel) return bSel - aSel;
+      return b.score - a.score;
+    })
+    .map(x => x.file);
+}
+
+function renderDriveExtractorMatches() {
+  const listEl = document.getElementById("drv-ext-paper-list");
+  const sumEl = document.getElementById("drv-ext-paper-summary");
+  const showBtn = document.getElementById("btn-drv-show-all");
+  if (!listEl) return;
+
+  const ranked = getRankedDriveFilesForExtractor();
+  const limit = extractorShowAllPapers ? ranked.length : Math.min(8, ranked.length);
+  const shown = ranked.slice(0, limit);
+  const selCnt = selectedExtractorDriveIds.size;
+
+  if (sumEl) {
+    const lvlLabel = getEffectiveExtractorLevel();
+    sumEl.textContent = `${lvlLabel === "ALL" ? "All" : lvlLabel} Vault Papers (${selCnt}/${DRV_EXT_MAX_FILES} selected · ${ranked.length} available)`;
+  }
+  if (showBtn) {
+    showBtn.classList.toggle("hidden", ranked.length <= 8);
+    showBtn.textContent = extractorShowAllPapers ? "Show top 8" : `Show all (${ranked.length})`;
+  }
+
+  if (!shown.length) {
+    listEl.innerHTML = `<div style="padding:0.75rem; font-size:0.78rem; color:var(--on-surface-variant);">No past papers found for this filter. Paste a Drive link or pick a PDF directly.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = shown.map(f => {
+    const cleanId = String(f.driveId || "").replace(/[^a-zA-Z0-9_-]/g, "");
+    const checked = selectedExtractorDriveIds.has(cleanId);
+    const openUrl = f.kind === "doc"
+      ? `https://docs.google.com/document/d/${cleanId}/view`
+      : `https://drive.google.com/file/d/${cleanId}/view`;
+    return `
+      <label class="drv-ext-paper-row ${checked ? "picked" : ""}">
+        <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleExtractorDriveFile('${cleanId}', this)">
+        <span class="drv-ext-paper-meta">
+          <span class="drv-ext-paper-title">${escapeHtml(f.title)}</span>
+          <span class="drv-ext-paper-sub">
+            <span class="tag ${f.kind === "doc" ? "tag-ok" : "tag-navy"}" style="font-size:0.58rem; padding:1px 5px;">${f.kind === "doc" ? "DOC" : "PDF"}</span>
+            <span class="tag" style="font-size:0.58rem; padding:1px 5px;">${escapeHtml(f.code || f.level)}</span>
+            ${escapeHtml((f.summary || "").slice(0, 75))}${(f.summary || "").length > 75 ? "…" : ""}
+          </span>
+        </span>
+        <a href="${openUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation();" title="Inspect file in Google Drive" style="font-size:0.76rem; color:var(--primary); text-decoration:none; padding:2px 5px; font-weight:700;">↗</a>
+      </label>
+    `;
+  }).join("");
+}
+
+function toggleExtractorDriveFile(driveId, chkEl) {
+  if (!driveId) return;
+  if (selectedExtractorDriveIds.has(driveId)) {
+    selectedExtractorDriveIds.delete(driveId);
+  } else {
+    if (selectedExtractorDriveIds.size >= DRV_EXT_MAX_FILES) {
+      if (chkEl) chkEl.checked = false;
+      showToast(`Select up to ${DRV_EXT_MAX_FILES} past papers at a time so Gemini reads them fast & accurately.`);
+      return;
+    }
+    selectedExtractorDriveIds.add(driveId);
+  }
+  renderDriveExtractorMatches();
+}
+
+function toggleExtractorShowAllPapers() {
+  extractorShowAllPapers = !extractorShowAllPapers;
+  renderDriveExtractorMatches();
+}
+
+function triggerDriveExtractorFilePicker() {
+  const inp = document.getElementById("drv-ext-local-files");
+  if (inp) inp.click();
+}
+
+function formatBytesShort(bytes) {
+  if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function fileToBase64Raw(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read file bytes."));
+    reader.onload = () => {
+      const res = String(reader.result || "");
+      const idx = res.indexOf(",");
+      resolve(idx !== -1 ? res.slice(idx + 1) : res);
+    };
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function handleDriveExtractorLocalFiles(event) {
+  const files = Array.from((event && event.target && event.target.files) || []);
+  if (!files.length) return;
+  let totalBytes = extractorLocalFiles.reduce((s, f) => s + (f.size || 0), 0);
+
+  for (const file of files) {
+    if (extractorLocalFiles.length >= DRV_EXT_MAX_FILES) {
+      showToast(`Maximum ${DRV_EXT_MAX_FILES} files can be attached at once.`);
+      break;
+    }
+    const mime = file.type || (file.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "");
+    if (mime !== "application/pdf" && !mime.startsWith("image/")) {
+      showToast(`Skipped "${file.name}" — please pick PDF or photo files.`);
+      continue;
+    }
+    if (totalBytes + file.size > DRV_EXT_MAX_BYTES) {
+      showToast(`"${file.name}" exceeds the 14 MB combined limit — pick a smaller past paper PDF or a screenshot of the page.`);
+      continue;
+    }
+    try {
+      const base64 = await fileToBase64Raw(file);
+      extractorLocalFiles.push({ name: file.name, mimeType: mime, size: file.size, base64 });
+      totalBytes += file.size;
+    } catch (err) {
+      console.warn("Could not read local file:", err);
+      showToast(`Could not read "${file.name}".`);
+    }
+  }
+  event.target.value = "";
+  renderExtractorLocalChips();
+  if (extractorLocalFiles.length) {
+    setDriveExtractorStatus("ok", `<span><strong>Ready to extract!</strong> ${extractorLocalFiles.length} file(s) loaded (${formatBytesShort(totalBytes)}). Tap <strong>✨ Extract from Google Drive &amp; Paste</strong> to pull matching questions verbatim.</span>`);
+  }
+}
+
+function renderExtractorLocalChips() {
+  const wrap = document.getElementById("drv-ext-local-chips");
+  if (!wrap) return;
+  if (!extractorLocalFiles.length) {
+    wrap.classList.add("hidden");
+    wrap.innerHTML = "";
+    return;
+  }
+  wrap.classList.remove("hidden");
+  wrap.innerHTML = extractorLocalFiles.map((f, idx) => `
+    <span class="drv-ext-file-chip">
+      <span>${f.mimeType === "application/pdf" ? "📄" : "🖼️"} ${escapeHtml(f.name)} · ${formatBytesShort(f.size)}</span>
+      <button type="button" onclick="removeExtractorLocalFile(${idx})" title="Remove file">×</button>
+    </span>
+  `).join("");
+}
+
+function removeExtractorLocalFile(idx) {
+  extractorLocalFiles.splice(idx, 1);
+  renderExtractorLocalChips();
+}
+
+function setDriveExtractorStatus(kind, htmlMsg) {
+  const el = document.getElementById("drv-ext-status");
+  if (!el) return;
+  el.className = "drv-ext-status " + (kind || "");
+  el.innerHTML = htmlMsg;
+}
+
+async function fetchGoogleDriveFileForGemini(fileMeta, apiKey) {
+  const cleanId = String(fileMeta.driveId || "").replace(/[^a-zA-Z0-9_-]/g, "");
+  if (!cleanId) return { ok: false, reason: "Invalid Google Drive file link." };
+  if (!apiKey) return { ok: false, reason: "No API key available to request Drive file." };
+
+  const isDoc = fileMeta.kind === "doc";
+  const url = isDoc
+    ? `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(cleanId)}/export?mimeType=text%2Fplain&key=${encodeURIComponent(apiKey)}`
+    : `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(cleanId)}?alt=media&key=${encodeURIComponent(apiKey)}`;
+
+  try {
+    const resp = await fetch(url);
+    if (!resp.ok) {
+      let errMsg = `HTTP ${resp.status}`;
+      try {
+        const errJson = await resp.json();
+        if (errJson && errJson.error && errJson.error.message) errMsg = errJson.error.message;
+      } catch (e) {}
+      if (resp.status === 403) {
+        if (/has not been used|not enabled|API_KEY_SERVICE_BLOCKED/i.test(errMsg)) {
+          return { ok: false, code: "DRIVE_API_OFF", reason: "Google Drive API is not enabled on this API key's Google Cloud project yet." };
+        }
+        return { ok: false, code: "FORBIDDEN", reason: `Drive denied access (${errMsg}). Make sure this file is shared as "Anyone with the link → Viewer".` };
+      }
+      if (resp.status === 404) {
+        return { ok: false, code: "NOT_FOUND", reason: "File not found or not shared publicly as 'Anyone with the link → Viewer'." };
+      }
+      return { ok: false, code: "HTTP_ERR", reason: errMsg };
+    }
+
+    if (isDoc) {
+      const text = await resp.text();
+      return { ok: true, kind: "text", name: fileMeta.title, text: text.slice(0, 60000) };
+    }
+    const blob = await resp.blob();
+    if (blob.size > DRV_EXT_MAX_BYTES) {
+      return {
+        ok: false,
+        code: "TOO_LARGE",
+        reason: `"${fileMeta.title}" is ${formatBytesShort(blob.size)} (over the 14 MB limit for direct browser extraction). Pick a single exam paper PDF instead of a full textbook.`
+      };
+    }
+    const base64 = await fileToBase64Raw(blob);
+    return { ok: true, kind: "pdf", name: fileMeta.title, mimeType: "application/pdf", base64, size: blob.size };
+  } catch (err) {
+    return { ok: false, code: "NETWORK_CORS", reason: "Browser could not download the Drive file directly (network/CORS block)." };
+  }
+}
+
+function flashPastedTextarea(el) {
+  if (!el) return;
+  el.classList.remove("flash-pasted");
+  void el.offsetWidth;
+  el.classList.add("flash-pasted");
+}
+
+async function extractQuestionsFromDriveWithGemini(mode) {
+  if (sessionRole !== "admin") return;
+
+  const apiKey = getAdminGeminiKey();
+  if (!apiKey) {
+    openGeminiConfigCard();
+    showToast("Paste your free Google AI Studio Gemini API key first.");
+    return;
+  }
+
+  const topicQuery = (document.getElementById("drv-ext-topic")?.value || "").trim();
+  if (!topicQuery) {
+    setDriveExtractorStatus("warn", `<span>Type the homework topic first — for example: <strong>Surds and fractions</strong> or <strong>Circle theorems</strong>.</span>`);
+    document.getElementById("drv-ext-topic")?.focus();
+    return;
+  }
+
+  const qCount = parseInt(document.getElementById("drv-ext-count")?.value || "5", 10) || 5;
+  const effLevel = getEffectiveExtractorLevel();
+  const fillScheme = Boolean(document.getElementById("drv-ext-fill-scheme")?.checked);
+  const appendMode = Boolean(document.getElementById("drv-ext-append")?.checked);
+  const customUrl = (document.getElementById("drv-ext-custom-url")?.value || "").trim();
+
+  const btnExtract = document.getElementById("btn-drv-extract");
+  const btnGen = document.getElementById("btn-drv-generate");
+  if (btnExtract) btnExtract.disabled = true;
+  if (btnGen) btnGen.disabled = true;
+
+  try {
+    const sourceTargets = [];
+    const customDriveId = customUrl ? extractDriveId(customUrl) : "";
+    if (customUrl) {
+      if (/\/folders\//i.test(customUrl)) {
+        setDriveExtractorStatus("warn", `<span>That link points to a <strong>Google Drive folder</strong>. Please paste a link to a single PDF/Google Doc file — or tick specific past papers from the Vault list above.</span>`);
+        return;
+      }
+      if (!customDriveId) {
+        setDriveExtractorStatus("warn", `<span>Could not read a valid Google Drive file ID from that link. Paste a standard Drive share URL.</span>`);
+        return;
+      }
+      sourceTargets.push({
+        driveId: customDriveId,
+        kind: customUrl.includes("/document/d/") ? "doc" : "pdf",
+        title: "Custom Google Drive Paper",
+        code: "Custom Link",
+        level: effLevel === "ALL" ? "O-Level / A-Level" : effLevel
+      });
+    }
+
+    const allDrive = getAllDriveFiles();
+    selectedExtractorDriveIds.forEach(dId => {
+      if (!sourceTargets.some(t => t.driveId === dId)) {
+        const match = allDrive.find(f => f.driveId === dId);
+        if (match) sourceTargets.push(match);
+      }
+    });
+
+    // If user didn't tick any box in Extract mode and didn't upload a local file, auto-try the top-ranked Vault paper
+    if (mode === "extract" && !extractorLocalFiles.length && !sourceTargets.length) {
+      const ranked = getRankedDriveFilesForExtractor();
+      if (ranked.length) sourceTargets.push(ranked[0]);
+    }
+
+    const loadedSources = [];
+    const fetchErrors = [];
+
+    if (mode === "extract") {
+      // Priority 1: Locally picked PDF / Photos (instant, zero CORS issues!)
+      if (extractorLocalFiles.length > 0) {
+        extractorLocalFiles.forEach(f => {
+          loadedSources.push({ kind: f.mimeType === "application/pdf" ? "pdf" : "image", name: f.name, mimeType: f.mimeType, base64: f.base64 });
+        });
+        setDriveExtractorStatus("busy", `<span>✨ Gemini is reading <strong>${extractorLocalFiles.length} attached file(s)</strong> and extracting questions on <em>${escapeHtml(topicQuery)}</em>…</span>`);
+      } else if (sourceTargets.length > 0) {
+        const driveKey = getAdminDriveKey() || apiKey;
+        let totalBytes = 0;
+        for (const target of sourceTargets.slice(0, DRV_EXT_MAX_FILES)) {
+          setDriveExtractorStatus("busy", `<span>📥 Fetching <strong>${escapeHtml(target.title)}</strong> from Google Drive…</span>`);
+          const res = await fetchGoogleDriveFileForGemini(target, driveKey);
+          if (res.ok) {
+            if (res.size && totalBytes + res.size > DRV_EXT_MAX_BYTES) {
+              fetchErrors.push({ title: target.title, reason: `Skipped — combined PDFs exceed 14 MB limit.`, driveId: target.driveId, kind: target.kind });
+              continue;
+            }
+            if (res.size) totalBytes += res.size;
+            loadedSources.push({ ...res, code: target.code });
+          } else {
+            fetchErrors.push({ title: target.title, reason: res.reason, code: res.code, driveId: target.driveId, kind: target.kind });
+          }
+        }
+
+        if (!loadedSources.length) {
+          const firstErr = fetchErrors[0] || { reason: "Could not read Google Drive file from this browser." };
+          const linksHtml = fetchErrors.slice(0, 2).map(fe => {
+            const cleanId = String(fe.driveId || "").replace(/[^a-zA-Z0-9_-]/g, "");
+            const openUrl = fe.kind === "doc"
+              ? `https://docs.google.com/document/d/${cleanId}/view`
+              : `https://drive.google.com/file/d/${cleanId}/view`;
+            return `<a href="${openUrl}" target="_blank" rel="noopener" style="color:var(--primary); font-weight:700;">Open ${escapeHtml(fe.title)} ↗</a>`;
+          }).join(" · ");
+
+          setDriveExtractorStatus("warn", `
+            <div><strong>Direct Google Drive download blocked:</strong> ${escapeHtml(firstErr.reason)}</div>
+            <div style="font-size:0.76rem;">${linksHtml ? `${linksHtml}<br>` : ""}Use either instant option below (no setup required):</div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="triggerDriveExtractorFilePicker()">📄 Pick PDF / Photos from Drive App</button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="extractQuestionsFromDriveWithGemini('generate')">✨ Generate Exam-Style Questions Instead</button>
+            </div>
+            <div style="font-size:0.72rem; opacity:0.85;">Tip: For 1-click auto-fetch later, enable <strong>Google Drive API</strong> in Google Cloud Console on your key's project (or paste a Drive API key in <em>✨ Gemini AI Settings</em>) and share papers as <em>Anyone with the link → Viewer</em>.</div>
+          `);
+          return;
+        }
+        setDriveExtractorStatus("busy", `<span>✨ Gemini is scanning <strong>${loadedSources.length} Drive document(s)</strong> for questions on <em>${escapeHtml(topicQuery)}</em>…</span>`);
+      }
+    } else {
+      setDriveExtractorStatus("busy", `<span>✨ Gemini is crafting ${qCount} ZIMSEC/Cambridge exam-style questions on <em>${escapeHtml(topicQuery)}</em>…</span>`);
+    }
+
+    const isVerbatim = mode === "extract" && loadedSources.length > 0;
+    const refTitles = sourceTargets.map(t => `${t.title} [${t.code || t.level}]`).join("; ");
+    const availableTopics = effLevel === "A-Level"
+      ? SYLLABUS_TOPICS["A-Level"].join(" | ")
+      : Array.from(new Set([...SYLLABUS_TOPICS["O-Level Syllabus B"], ...SYLLABUS_TOPICS["O-Level Syllabus A"]])).join(" | ");
+
+    const promptLines = [
+      `You are an expert ZIMSEC & Cambridge Mathematics teacher preparing a homework assignment for Mathematics Clinic (${effLevel === "ALL" ? "O-Level 4004/4075 & A-Level 6042" : effLevel}).`,
+      `REQUESTED HOMEWORK TOPIC: ${topicQuery}`,
+      `TARGET NUMBER OF QUESTIONS: up to ${qCount} questions`,
+      ``,
+      isVerbatim
+        ? `SOURCE TASK (STRICT EXTRACTION): Inspect the attached past paper PDF(s)/image(s)/text carefully. Extract REAL verbatim questions (or sub-parts) that directly test "${topicQuery}". Preserve exact numbers, expressions, wording, and mark allocations [marks] from the paper. Include the source paper/question reference in parentheses right after each question (e.g. "(June 2025 4004/1 Q4)"). If fewer than ${qCount} exact matches exist in the attached file(s), extract ALL real matches found and optionally add a clearly labelled "(Extra practice)" section ONLY if 0 real matches were found.`
+        : `GENERATION TASK (NO PDF READ): Write ${qCount} realistic ZIMSEC/Cambridge ${effLevel === "ALL" ? "O-Level" : effLevel} exam-style questions testing "${topicQuery}" (calibrated in style to: ${refTitles || "ZIMSEC 4004 / 6042 past papers"}). Include fair [mark] allocations per question and progress from easier to harder.`,
+      ``,
+      `FORMATTING RULES (CRITICAL — PLAIN TEXT DISPLAY FOR STUDENTS):`,
+      `- Do NOT use LaTeX syntax (NO \\frac, NO \\sqrt, NO $...$ delimiters). Use clean Unicode math symbols instead: √, ², ³, ⁴, ×, ÷, −, ±, ≤, ≥, ≠, π, θ, °, ½, ⅓, ¼, →.`,
+      `- Write fractions cleanly as (2/3) or 2 1/3 so they render crisply on every phone screen.`,
+      `- Number questions clearly (1., 2., 3., ...) separated by a blank line, ending with [marks].`,
+      `- Include a brief 1-line student instruction at the bottom (e.g. "Show all clear working steps (M1/A1). Upload a clear photo of your handwritten exercise book.").`,
+      `- Pick the best matching "syllabusTopic" from: ${availableTopics}`,
+      ``,
+      `Return ONLY valid JSON matching this exact schema:`,
+      `{`,
+      `  "suggestedTitle": "Short clear assignment title mentioning the topic",`,
+      `  "syllabusTopic": "Closest syllabus topic from the list above",`,
+      `  "sourceUsed": "${isVerbatim ? "exact filenames/papers extracted from" : "Exam-style generated for topic"}",`,
+      `  "matchedCount": <integer number of questions returned>,`,
+      `  "totalMarks": <integer sum of marks across all questions>,`,
+      `  "questionsText": "Full student-ready plain-text questions with [marks]",`,
+      fillScheme ? `  "markingScheme": "Concise step-by-step model answers with M1/A1/B1 marks for every question",` : `  "markingScheme": "",`,
+      `  "note": "Brief 1-sentence note (e.g. noting if any diagram/table from the PDF was skipped or summarized)"`,
+      `}`
+    ];
+
+    const parts = [{ text: promptLines.join("\n") }];
+    loadedSources.forEach((srcItem, idx) => {
+      if (srcItem.kind === "text") {
+        parts.push({ text: `\n--- SOURCE DOCUMENT ${idx + 1}: ${srcItem.name} ---\n${srcItem.text}` });
+      } else {
+        parts.push({ text: `\n--- SOURCE FILE ${idx + 1}: ${srcItem.name} ---` });
+        parts.push({ inline_data: { mime_type: srcItem.mimeType, data: srcItem.base64 } });
+      }
+    });
+
+    const reqBody = {
+      contents: [{ parts }],
+      generationConfig: {
+        temperature: isVerbatim ? 0.15 : 0.4,
+        responseMimeType: "application/json"
+      }
+    };
+
+    let activeModel = getAdminGeminiModel();
+    let apiRes = await callGeminiGenerateContent(apiKey, activeModel, reqBody);
+    if (!apiRes.ok && activeModel !== "gemini-3.5-flash-lite") {
+      const errMsg = String(apiRes.data?.error?.message || "");
+      if (/no longer available|not found|not available on the free|deprecated|quota/i.test(errMsg) || apiRes.status === 404 || apiRes.status === 403) {
+        const fbRes = await callGeminiGenerateContent(apiKey, "gemini-3.5-flash-lite", reqBody);
+        if (fbRes.ok) {
+          apiRes = fbRes;
+          activeModel = "gemini-3.5-flash-lite";
+          try { localStorage.setItem(ADMIN_GEMINI_MODEL_STORAGE, activeModel); } catch (e) {}
+          updateAdminGeminiStatusUI();
+        }
+      }
+    }
+
+    const data = apiRes.data;
+    if (!apiRes.ok) {
+      throw new Error((data && data.error && data.error.message) || `Gemini API error (${apiRes.status})`);
+    }
+
+    const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error("Gemini did not return structured JSON — try again with a narrower topic or fewer pages.");
+    const parsed = JSON.parse(jsonMatch[0]);
+
+    const qText = String(parsed.questionsText || "").trim();
+    if (!qText) throw new Error("No questions were returned for that topic.");
+
+    const instrEl = document.getElementById("asgn-instructions");
+    const schemeEl = document.getElementById("asgn-scheme");
+    const marksEl = document.getElementById("asgn-marks");
+    const titleEl = document.getElementById("asgn-title");
+    const topicEl = document.getElementById("asgn-topic");
+    const driveUrlEl = document.getElementById("asgn-drive-url");
+
+    const parsedMarks = parseInt(parsed.totalMarks, 10) || 0;
+    if (instrEl) {
+      if (appendMode && instrEl.value.trim()) {
+        instrEl.value = instrEl.value.trim() + "\n\n" + qText;
+      } else {
+        instrEl.value = qText;
+      }
+      flashPastedTextarea(instrEl);
+    }
+
+    if (fillScheme && schemeEl && parsed.markingScheme) {
+      const mScheme = String(parsed.markingScheme).trim();
+      if (appendMode && schemeEl.value.trim()) {
+        schemeEl.value = schemeEl.value.trim() + "\n\n" + mScheme;
+      } else {
+        schemeEl.value = mScheme;
+      }
+      flashPastedTextarea(schemeEl);
+    }
+
+    if (marksEl && parsedMarks > 0) {
+      if (appendMode && instrEl && instrEl.value.trim() !== qText) {
+        marksEl.value = String((parseInt(marksEl.value, 10) || 0) + parsedMarks);
+      } else {
+        marksEl.value = String(parsedMarks);
+      }
+    }
+
+    if (titleEl && !titleEl.value.trim() && parsed.suggestedTitle) {
+      titleEl.value = String(parsed.suggestedTitle).trim();
+    }
+    if (topicEl && !topicEl.value.trim() && parsed.syllabusTopic) {
+      topicEl.value = String(parsed.syllabusTopic).trim();
+    }
+    if (driveUrlEl && !driveUrlEl.value.trim() && isVerbatim && sourceTargets.length === 1 && !extractorLocalFiles.length) {
+      const t0 = sourceTargets[0];
+      const cleanId = String(t0.driveId || "").replace(/[^a-zA-Z0-9_-]/g, "");
+      if (cleanId) {
+        driveUrlEl.value = t0.kind === "doc"
+          ? `https://docs.google.com/document/d/${cleanId}/view`
+          : `https://drive.google.com/file/d/${cleanId}/view`;
+      }
+    }
+
+    const cntLabel = parsed.matchedCount || qCount;
+    const modeLabel = isVerbatim
+      ? `✅ Extracted ${cntLabel} question(s) from ${escapeHtml(parsed.sourceUsed || "source file(s)")}`
+      : `✨ Generated ${cntLabel} exam-style question(s) (no PDF loaded)`;
+    const skipNotice = fetchErrors.length
+      ? `<div style="font-size:0.73rem; opacity:0.85;">Note: ${fetchErrors.length} selected Drive file(s) could not be fetched directly.</div>`
+      : "";
+    setDriveExtractorStatus(isVerbatim ? "ok" : "warn", `
+      <div><strong>${modeLabel}</strong> (${parsedMarks || "—"} marks) via <code>${escapeHtml(activeModel)}</code>.</div>
+      <div style="font-size:0.75rem;">${escapeHtml(parsed.note || "Review the pasted questions below (and the hidden marking scheme) before posting to students.")}</div>
+      ${skipNotice}
+    `);
+
+    if (instrEl) instrEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    showToast(`✨ Pasted ${cntLabel} ${isVerbatim ? "extracted" : "exam-style"} question(s) into Assignment Questions!`);
+    launchMathSparkles();
+  } catch (err) {
+    console.error("Drive question extractor error:", err);
+    setDriveExtractorStatus("error", `<span><strong>Extraction failed:</strong> ${escapeHtml(err.message || "Check your API key, internet connection, or try picking a smaller PDF.")}</span>`);
+  } finally {
+    if (btnExtract) btnExtract.disabled = false;
+    if (btnGen) btnGen.disabled = false;
+  }
 }
 
 /* ==================== ADMIN: SUBMISSIONS & GEMINI AI MARKING DESK ==================== */
