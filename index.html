@@ -4546,11 +4546,31 @@
             </select>
           </div>
         </div>
-        <div class="field" style="margin-top:0.75rem;">
-          <label for="adm-drive-key">Google Drive API Key (Optional — for 1-click PDF fetch straight from Drive)</label>
-          <input type="password" id="adm-drive-key" placeholder="Optional AIzaSy... key with Google Drive API enabled (stays private on this device)">
-          <div style="font-size:0.74rem; color:rgba(241,245,249,0.78); margin-top:2px;">
-            Leave blank to try your Gemini key automatically. If direct Google Drive fetching is blocked, enable <em>Google Drive API</em> on that Cloud project (with papers set to <em>Anyone with the link → Viewer</em>) — or simply use the instant PDF/Photo picker in the extractor.
+        <div id="adm-drive-bridge-section" style="margin-top:0.85rem; padding-top:0.8rem; border-top:1px solid rgba(232,184,73,0.3); display:grid; gap:0.65rem;">
+          <div>
+            <span class="tag tag-gold" style="background:rgba(109,40,217,0.35); color:#ede9fe; border-color:#a78bfa; font-size:0.62rem;">1-Click Drive Auto-Fetch · Docs &amp; PDFs</span>
+            <div style="font-size:0.76rem; color:rgba(241,245,249,0.84); margin-top:4px;">
+              Google Drive rejects API keys on Google Docs (requiring OAuth 2.0) and restricts direct browser downloads. Paste a free <strong>Google Apps Script Web App</strong> URL from your own account (<code>script.google.com</code>) to fetch both <strong>Google Docs and PDFs</strong> in 1 click without OAuth popups.
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="adm-bridge-url">Apps Script Drive Bridge URL (ends in /exec)</label>
+              <input type="url" id="adm-bridge-url" placeholder="https://script.google.com/macros/s/.../exec">
+            </div>
+            <div class="field">
+              <label for="adm-bridge-token">Bridge Secret Passcode (Private Admin Device Only)</label>
+              <input type="password" id="adm-bridge-token" placeholder="Choose any passcode e.g. clinic-2026">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-sm" style="color:#f6d57f; border-color:rgba(232,184,73,0.65);" onclick="copyAppsScriptBridgeCode()">📋 Copy Apps Script Code</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-test-bridge" style="color:#ffffff; border-color:rgba(255,255,255,0.42);" onclick="testAdminDriveBridge()">Test Drive Bridge</button>
+            <span id="adm-bridge-status-tag" class="tag" style="background:rgba(255,255,255,0.1); color:#cbd5e1; border-color:rgba(255,255,255,0.25);">Not Set</span>
+          </div>
+          <div class="field" style="margin-top:0.2rem;">
+            <label for="adm-drive-key">Alternative: Google Drive API Key (PDFs Only — Docs Need Bridge Above)</label>
+            <input type="password" id="adm-drive-key" placeholder="Optional Cloud API key with Drive API enabled (public PDFs only)">
           </div>
         </div>
         <div class="btn-row" style="margin-top:0.85rem;">
@@ -10011,6 +10031,8 @@ function renderAdminEvents() {
 /* ==================== ASSIGNMENTS, STUDENT SUBMISSIONS & ADMIN-ONLY GEMINI AI MARKER ==================== */
 const ADMIN_GEMINI_KEY_STORAGE = "math_clinic_admin_gemini_key_v1";
 const ADMIN_DRIVE_KEY_STORAGE = "math_clinic_admin_drive_key_v1";
+const ADMIN_BRIDGE_URL_STORAGE = "math_clinic_admin_bridge_url_v1";
+const ADMIN_BRIDGE_TOKEN_STORAGE = "math_clinic_admin_bridge_token_v1";
 const ADMIN_GEMINI_MODEL_STORAGE = "math_clinic_admin_gemini_model_v1";
 const SUB_PHOTOS_LOCAL_STORAGE = "math_clinic_sub_photos_v1";
 let adminAsgnTab = "manage";
@@ -10030,6 +10052,16 @@ function getAdminDriveKey() {
   try { return (localStorage.getItem(ADMIN_DRIVE_KEY_STORAGE) || "").trim(); } catch (e) { return ""; }
 }
 
+function getAdminBridgeUrl() {
+  if (sessionRole !== "admin") return "";
+  try { return (localStorage.getItem(ADMIN_BRIDGE_URL_STORAGE) || "").trim(); } catch (e) { return ""; }
+}
+
+function getAdminBridgeToken() {
+  if (sessionRole !== "admin") return "";
+  try { return (localStorage.getItem(ADMIN_BRIDGE_TOKEN_STORAGE) || "").trim(); } catch (e) { return ""; }
+}
+
 function getAdminGeminiModel() {
   try {
     const saved = localStorage.getItem(ADMIN_GEMINI_MODEL_STORAGE) || "";
@@ -10046,12 +10078,37 @@ function updateAdminGeminiStatusUI() {
   const model = getAdminGeminiModel();
   const keyInp = document.getElementById("adm-gemini-key");
   const drvKeyInp = document.getElementById("adm-drive-key");
+  const brUrlInp = document.getElementById("adm-bridge-url");
+  const brTokInp = document.getElementById("adm-bridge-token");
+  const brTag = document.getElementById("adm-bridge-status-tag");
   const modSel = document.getElementById("adm-gemini-model");
   const badge = document.getElementById("gemini-status-badge");
   const setSum = document.getElementById("settings-gemini-summary");
+  const brUrl = getAdminBridgeUrl();
+  const brTok = getAdminBridgeToken();
 
   if (keyInp && document.activeElement !== keyInp) keyInp.value = key;
   if (drvKeyInp && document.activeElement !== drvKeyInp) drvKeyInp.value = getAdminDriveKey();
+  if (brUrlInp && document.activeElement !== brUrlInp) brUrlInp.value = brUrl;
+  if (brTokInp && document.activeElement !== brTokInp) brTokInp.value = brTok;
+  if (brTag) {
+    if (brUrl && brTok) {
+      brTag.textContent = "✓ Bridge Saved";
+      brTag.style.background = "rgba(21, 128, 93, 0.35)";
+      brTag.style.color = "#a7f3d0";
+      brTag.style.borderColor = "#34d399";
+    } else if (brUrl) {
+      brTag.textContent = "Add Passcode";
+      brTag.style.background = "rgba(217, 119, 6, 0.3)";
+      brTag.style.color = "#fde68a";
+      brTag.style.borderColor = "#f59e0b";
+    } else {
+      brTag.textContent = "Not Set";
+      brTag.style.background = "rgba(255,255,255,0.1)";
+      brTag.style.color = "#cbd5e1";
+      brTag.style.borderColor = "rgba(255,255,255,0.25)";
+    }
+  }
   if (modSel) modSel.value = model;
   if (badge) {
     if (key) {
@@ -10095,16 +10152,23 @@ function saveAdminGeminiConfig() {
   if (sessionRole !== "admin") return;
   const key = (document.getElementById("adm-gemini-key")?.value || "").trim();
   const drvKey = (document.getElementById("adm-drive-key")?.value || "").trim();
+  const brUrl = (document.getElementById("adm-bridge-url")?.value || "").trim();
+  const brTok = (document.getElementById("adm-bridge-token")?.value || "").trim();
   const model = document.getElementById("adm-gemini-model")?.value || "gemini-4-hydrogen";
   try {
     if (key) localStorage.setItem(ADMIN_GEMINI_KEY_STORAGE, key);
     else localStorage.removeItem(ADMIN_GEMINI_KEY_STORAGE);
     if (drvKey) localStorage.setItem(ADMIN_DRIVE_KEY_STORAGE, drvKey);
     else localStorage.removeItem(ADMIN_DRIVE_KEY_STORAGE);
+    if (brUrl) localStorage.setItem(ADMIN_BRIDGE_URL_STORAGE, brUrl);
+    else localStorage.removeItem(ADMIN_BRIDGE_URL_STORAGE);
+    if (brTok) localStorage.setItem(ADMIN_BRIDGE_TOKEN_STORAGE, brTok);
+    else localStorage.removeItem(ADMIN_BRIDGE_TOKEN_STORAGE);
     localStorage.setItem(ADMIN_GEMINI_MODEL_STORAGE, model);
   } catch (e) {}
   updateAdminGeminiStatusUI();
-  showToast(key ? `✨ Gemini AI key saved privately on this admin device (${model}).` : "Gemini API key cleared.");
+  if (typeof renderDriveExtractorMatches === "function") renderDriveExtractorMatches();
+  showToast(key ? `✨ Settings saved privately on this admin device (${model}).` : "Settings updated on this device.");
 }
 
 function clearAdminGeminiConfig() {
@@ -10112,13 +10176,122 @@ function clearAdminGeminiConfig() {
   try {
     localStorage.removeItem(ADMIN_GEMINI_KEY_STORAGE);
     localStorage.removeItem(ADMIN_DRIVE_KEY_STORAGE);
+    localStorage.removeItem(ADMIN_BRIDGE_URL_STORAGE);
+    localStorage.removeItem(ADMIN_BRIDGE_TOKEN_STORAGE);
   } catch (e) {}
-  const inp = document.getElementById("adm-gemini-key");
-  if (inp) inp.value = "";
-  const drvInp = document.getElementById("adm-drive-key");
-  if (drvInp) drvInp.value = "";
+  ["adm-gemini-key", "adm-drive-key", "adm-bridge-url", "adm-bridge-token"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
   updateAdminGeminiStatusUI();
-  showToast("Gemini & Drive API keys removed from this browser.");
+  if (typeof renderDriveExtractorMatches === "function") renderDriveExtractorMatches();
+  showToast("Gemini & Drive Bridge settings removed from this browser.");
+}
+
+function buildAppsScriptBridgeSource(passcode) {
+  const safeToken = String(passcode || "CHANGE-ME-2026").replace(/\/g, "\\").replace(/"/g, '\"');
+  return [
+    '// Mathematics Clinic — Read-Only Google Drive Bridge (Docs & PDFs)',
+    '// Deploy at https://script.google.com as: Web app | Execute as: Me | Who has access: Anyone',
+    'const SECRET_TOKEN = "' + safeToken + '";',
+    'const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10 MB cap for fast mobile transfers',
+    '',
+    'function jsonOut(obj) {',
+    '  return ContentService.createTextOutput(JSON.stringify(obj))',
+    '    .setMimeType(ContentService.MimeType.JSON);',
+    '}',
+    '',
+    'function doGet(e) {',
+    '  try {',
+    '    const p = (e && e.parameter) ? e.parameter : {};',
+    '    if (!SECRET_TOKEN || SECRET_TOKEN === "CHANGE-ME-2026" || p.token !== SECRET_TOKEN) {',
+    '      return jsonOut({ ok: false, error: "Invalid or missing bridge passcode." });',
+    '    }',
+    '    if (p.action === "ping") {',
+    '      return jsonOut({ ok: true, message: "Drive Bridge ready!" });',
+    '    }',
+    '    const id = String(p.id || "").replace(/[^a-zA-Z0-9_-]/g, "");',
+    '    if (!id) return jsonOut({ ok: false, error: "Missing Drive file ID." });',
+    '    const file = DriveApp.getFileById(id);',
+    '    const mime = file.getMimeType();',
+    '    const name = file.getName();',
+    '    if (mime === "application/vnd.google-apps.document") {',
+    '      const text = DocumentApp.openById(id).getBody().getText();',
+    '      return jsonOut({ ok: true, kind: "text", name: name, text: text.slice(0, 60000) });',
+    '    }',
+    '    if (mime === "application/pdf" || mime.indexOf("image/") === 0) {',
+    '      const size = file.getSize();',
+    '      if (size > MAX_PDF_BYTES) {',
+    '        return jsonOut({ ok: false, code: "TOO_LARGE", error: name + " is over 10 MB — pick a single past paper PDF instead of a full textbook." });',
+    '      }',
+    '      const bytes = file.getBlob().getBytes();',
+    '      return jsonOut({ ok: true, kind: mime === "application/pdf" ? "pdf" : "image", name: name, mimeType: mime, size: size, base64: Utilities.base64Encode(bytes) });',
+    '    }',
+    '    return jsonOut({ ok: false, error: "Unsupported file type: " + mime });',
+    '  } catch (err) {',
+    '    return jsonOut({ ok: false, error: String(err && err.message ? err.message : err) });',
+    '  }',
+    '}'
+  ].join("
+");
+}
+
+function copyAppsScriptBridgeCode() {
+  if (sessionRole !== "admin") return;
+  const tokInput = (document.getElementById("adm-bridge-token")?.value || "").trim();
+  const code = buildAppsScriptBridgeSource(tokInput || getAdminBridgeToken() || "clinic-2026");
+  if (!tokInput && !getAdminBridgeToken()) {
+    const tokEl = document.getElementById("adm-bridge-token");
+    if (tokEl) tokEl.value = "clinic-2026";
+    saveAdminGeminiConfig();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code).then(() => {
+      showToast("📋 Copied Apps Script Bridge code! Paste at script.google.com and deploy as Web App.");
+    }).catch(() => {
+      window.prompt("Copy this Google Apps Script code:", code);
+    });
+  } else {
+    window.prompt("Copy this Google Apps Script code:", code);
+  }
+}
+
+async function testAdminDriveBridge() {
+  if (sessionRole !== "admin") return;
+  saveAdminGeminiConfig();
+  const brUrl = getAdminBridgeUrl();
+  const brTok = getAdminBridgeToken();
+  if (!brUrl) {
+    showToast("Paste your deployed Apps Script Web App URL (ending in /exec) first.");
+    return;
+  }
+  if (!/^https:\/\/script\.google\.com\/macros\/s\//i.test(brUrl)) {
+    showToast("Use the Web App URL starting with https://script.google.com/macros/s/ and ending in /exec.");
+    return;
+  }
+  const btn = document.getElementById("btn-test-bridge");
+  if (btn) { btn.disabled = true; btn.textContent = "Testing…"; }
+  try {
+    const sep = brUrl.includes("?") ? "&" : "?";
+    const resp = await fetch(`${brUrl}${sep}action=ping&token=${encodeURIComponent(brTok)}`, { redirect: "follow" });
+    const data = await resp.json();
+    if (!data || !data.ok) {
+      throw new Error((data && data.error) || "Bridge returned an unexpected response.");
+    }
+    showToast("✅ Drive Bridge connected! 1-click Google Docs & PDF extraction is ready.");
+    launchMathSparkles();
+  } catch (err) {
+    console.error("Drive Bridge test failed:", err);
+    showToast("Drive Bridge test failed: " + (err.message || "Check URL, passcode, and Who has access = Anyone."));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Test Drive Bridge"; }
+  }
+}
+
+function openDriveBridgeSetup() {
+  openGeminiConfigCard();
+  const sec = document.getElementById("adm-drive-bridge-section");
+  if (sec) sec.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 async function callGeminiGenerateContent(apiKey, model, payloadBody) {
@@ -10923,7 +11096,8 @@ function scoreDriveFileForTopic(file, query) {
   if (/2026|2025|2024/i.test(hay)) score += 2;
   if (/paper 1|paper 2/i.test(hay)) score += 1;
   if (/textbook|backhouse|ngm|new general/i.test(hay)) score -= 3;
-  if (file.kind === "doc") score += 2;
+  const hasBridge = Boolean(getAdminBridgeUrl() && getAdminBridgeToken());
+  if (file.kind === "doc" && !hasBridge) score -= 2;
   return score;
 }
 
@@ -10979,7 +11153,7 @@ function renderDriveExtractorMatches() {
         <span class="drv-ext-paper-meta">
           <span class="drv-ext-paper-title">${escapeHtml(f.title)}</span>
           <span class="drv-ext-paper-sub">
-            <span class="tag ${f.kind === "doc" ? "tag-ok" : "tag-navy"}" style="font-size:0.58rem; padding:1px 5px;">${f.kind === "doc" ? "DOC" : "PDF"}</span>
+            <span class="tag ${f.kind === "doc" ? (getAdminBridgeUrl() ? "tag-ok" : "tag-gold") : "tag-navy"}" style="font-size:0.58rem; padding:1px 5px;">${f.kind === "doc" ? (getAdminBridgeUrl() ? "DOC · 1-Click" : "DOC · Bridge/Upload") : "PDF"}</span>
             <span class="tag" style="font-size:0.58rem; padding:1px 5px;">${escapeHtml(f.code || f.level)}</span>
             ${escapeHtml((f.summary || "").slice(0, 75))}${(f.summary || "").length > 75 ? "…" : ""}
           </span>
@@ -11100,13 +11274,57 @@ function setDriveExtractorStatus(kind, htmlMsg) {
 
 async function fetchGoogleDriveFileForGemini(fileMeta, apiKey) {
   const cleanId = String(fileMeta.driveId || "").replace(/[^a-zA-Z0-9_-]/g, "");
-  if (!cleanId) return { ok: false, reason: "Invalid Google Drive file link." };
-  if (!apiKey) return { ok: false, reason: "No API key available to request Drive file." };
+  if (!cleanId) return { ok: false, code: "BAD_ID", reason: "Invalid Google Drive file link." };
 
   const isDoc = fileMeta.kind === "doc";
-  const url = isDoc
-    ? `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(cleanId)}/export?mimeType=text%2Fplain&key=${encodeURIComponent(apiKey)}`
-    : `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(cleanId)}?alt=media&key=${encodeURIComponent(apiKey)}`;
+  const bridgeUrl = getAdminBridgeUrl();
+  const bridgeToken = getAdminBridgeToken();
+
+  // Priority 1: Free Google Apps Script Web App Bridge (works for BOTH Google Docs & PDFs, no OAuth popup!)
+  if (bridgeUrl && bridgeToken) {
+    try {
+      const sep = bridgeUrl.includes("?") ? "&" : "?";
+      const brResp = await fetch(
+        `${bridgeUrl}${sep}id=${encodeURIComponent(cleanId)}&token=${encodeURIComponent(bridgeToken)}`,
+        { redirect: "follow" }
+      );
+      const data = await brResp.json().catch(() => null);
+      if (!data) {
+        return { ok: false, code: "BRIDGE_BAD_JSON", reason: "Drive Bridge did not return JSON. Verify the Web App is deployed with 'Who has access: Anyone'." };
+      }
+      if (!data.ok) {
+        return { ok: false, code: data.code || "BRIDGE_ERR", reason: data.error || "Drive Bridge could not read that file." };
+      }
+      if (data.kind === "text") {
+        return { ok: true, kind: "text", name: data.name || fileMeta.title, text: String(data.text || "").slice(0, 60000) };
+      }
+      if (data.base64) {
+        return {
+          ok: true,
+          kind: data.kind || "pdf",
+          name: data.name || fileMeta.title,
+          mimeType: data.mimeType || "application/pdf",
+          base64: data.base64,
+          size: Number(data.size) || 0
+        };
+      }
+      return { ok: false, code: "BRIDGE_EMPTY", reason: "Drive Bridge returned an empty file." };
+    } catch (err) {
+      return { ok: false, code: "BRIDGE_NET", reason: "Could not reach your Drive Bridge URL. Check internet, passcode, and deployment settings." };
+    }
+  }
+
+  // Priority 2: Direct Drive API v3 works ONLY for publicly shared binary PDFs (files.export for Google Docs strictly requires OAuth 2.0)
+  if (isDoc) {
+    return {
+      ok: false,
+      code: "DOC_NEEDS_BRIDGE",
+      reason: "Google Drive API rejects API keys on Google Docs (files.export requires OAuth 2.0). Set up the free 1-click Drive Bridge in ✨ Gemini AI Settings, or pick a PDF/photo directly."
+    };
+  }
+
+  if (!apiKey) return { ok: false, code: "NO_KEY", reason: "No API key available to request Drive file." };
+  const url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(cleanId)}?alt=media&key=${encodeURIComponent(apiKey)}`;
 
   try {
     const resp = await fetch(url);
@@ -11116,11 +11334,18 @@ async function fetchGoogleDriveFileForGemini(fileMeta, apiKey) {
         const errJson = await resp.json();
         if (errJson && errJson.error && errJson.error.message) errMsg = errJson.error.message;
       } catch (e) {}
+      if (resp.status === 401 || /API keys are not supported|UNAUTHENTICATED/i.test(errMsg)) {
+        return {
+          ok: false,
+          code: "API_KEY_UNSUPPORTED",
+          reason: "This key cannot fetch Google Drive files directly (API key rejected with 401). Use the free 1-click Drive Bridge in ✨ Gemini AI Settings, or pick the PDF/photos from your Drive app."
+        };
+      }
       if (resp.status === 403) {
         if (/has not been used|not enabled|API_KEY_SERVICE_BLOCKED/i.test(errMsg)) {
           return { ok: false, code: "DRIVE_API_OFF", reason: "Google Drive API is not enabled on this API key's Google Cloud project yet." };
         }
-        return { ok: false, code: "FORBIDDEN", reason: `Drive denied access (${errMsg}). Make sure this file is shared as "Anyone with the link → Viewer".` };
+        return { ok: false, code: "FORBIDDEN", reason: `Drive denied access (${errMsg}). Make sure this PDF is shared as "Anyone with the link → Viewer".` };
       }
       if (resp.status === 404) {
         return { ok: false, code: "NOT_FOUND", reason: "File not found or not shared publicly as 'Anyone with the link → Viewer'." };
@@ -11128,10 +11353,6 @@ async function fetchGoogleDriveFileForGemini(fileMeta, apiKey) {
       return { ok: false, code: "HTTP_ERR", reason: errMsg };
     }
 
-    if (isDoc) {
-      const text = await resp.text();
-      return { ok: true, kind: "text", name: fileMeta.title, text: text.slice(0, 60000) };
-    }
     const blob = await resp.blob();
     if (blob.size > DRV_EXT_MAX_BYTES) {
       return {
@@ -11261,8 +11482,9 @@ async function extractQuestionsFromDriveWithGemini(mode) {
             <div class="btn-row">
               <button type="button" class="btn btn-secondary btn-sm" onclick="triggerDriveExtractorFilePicker()">📄 Pick PDF / Photos from Drive App</button>
               <button type="button" class="btn btn-gold btn-sm" onclick="extractQuestionsFromDriveWithGemini('generate')">✨ Generate Exam-Style Questions Instead</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openDriveBridgeSetup()">⚙️ Set Up 1-Click Drive Bridge</button>
             </div>
-            <div style="font-size:0.72rem; opacity:0.85;">Tip: For 1-click auto-fetch later, enable <strong>Google Drive API</strong> in Google Cloud Console on your key's project (or paste a Drive API key in <em>✨ Gemini AI Settings</em>) and share papers as <em>Anyone with the link → Viewer</em>.</div>
+            <div style="font-size:0.72rem; opacity:0.85;">Why this happens: Google Drive's API does <strong>not</strong> accept API keys for Google Docs (<code>files.export</code> requires OAuth 2.0) and restricts Gemini AI Studio keys. Deploying the free <strong>Apps Script Drive Bridge</strong> in <em>✨ Gemini AI Settings</em> unlocks 1-click fetching for both Docs &amp; PDFs.</div>
           `);
           return;
         }
